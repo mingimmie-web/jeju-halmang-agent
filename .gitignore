@@ -26,3 +26,6 @@ config.local.js
 .dev.vars
 .clasprc.json
 service-account*.json
+*.env
+keys.*
+apikey*
