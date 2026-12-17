@@ -192,6 +192,7 @@
           <a class="btn p" href="#photo">메뉴판 사진으로 풀기<small>모르는 글자가 있을 때</small></a>
           <a class="btn g" href="#today">있는 곳 고르기<small>그 자리에서 쓰는 말 배우기</small></a>
         </div>
+        <p class="small" style="margin-top:14px"><a href="taste.html" style="color:var(--acc);font-weight:700">질문 4개로 내게 맞게 시작하기 →</a></p>
       </div>
       <div class="hello" aria-label="숨비 할망의 인사">
         <div class="row">
@@ -406,6 +407,7 @@
   startQuiz();
 
   /* 나 (시작과 설정) */
+  var pl=store.get('place',null); if(pl){var pb=$('.chip[data-s="'+pl+'"]'); if(pb) pb.click(); store.set('place',null);}
   var range=$('#goal'); range.value=goal; $('#goalout').textContent=goal;
   range.addEventListener('input',function(){$('#goalout').textContent=range.value});
   $$('input[name=kind]').forEach(function(r){r.addEventListener('change',function(){range.value=r.value;$('#goalout').textContent=r.value})});
