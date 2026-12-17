@@ -151,6 +151,9 @@
   .qtrack i{display:block;height:100%;background:var(--tang);border-radius:999px}
   .sec h2{letter-spacing:-.01em}
   .goalmini{display:none}
+  .card .scene,.card .tip{margin:8px 0 0;font-size:16px;color:var(--soft)}
+  .aitag{display:inline-block;margin-top:8px;font-size:13px;font-weight:700;background:#FFF1C9;border:1.5px solid #C98A00;color:#6b4a00;border-radius:999px;padding:1px 10px}
+  .wcg{margin:0 0 12px;font-weight:700}
   @media (max-width:600px){
     .top{background:var(--cream);color:var(--sea);border-bottom:1px solid var(--line)}
     .top .wrap{justify-content:space-between}
@@ -291,6 +294,7 @@
   </div>
 </footer>
 
+<script src="config.js"></script>
 <script>
 (function(){
   var $ = function(s){return document.querySelector(s)};
@@ -324,10 +328,55 @@
   function showGoal(){ var g='오늘 '+learned.length+'마디 / '+goal+'마디'; $('#goalbar').textContent = g; $('#goalmini').textContent = '오늘 '+learned.length+' / '+goal+'마디'; }
   showGoal();
 
+  /* AI 단어 카드 설명 (config.js의 aiEnabled가 true일 때만. 실패하면 고정 문구 그대로) */
+  var CFG=window.HALMANG_CONFIG||{aiEnabled:false};
+  var MAT={"혼저옵서":{"id":1,"제주어":"혼저옵서","뜻":"어서 오세요","난이도":"쉬움","태그":["인사","환영"],"사용 장면":"가게나 집에 손님이 들어올 때 주인이 건네는 인사","높임·대상":"손님에게 하는 높임말","예문":"혼저 옵서예.","예문 출처":"초안(처음 작성)","확인 상태":"확인 필요"},"고맙수다":{"id":2,"제주어":"고맙수다","뜻":"고맙습니다","난이도":"쉬움","태그":["감사","인사"],"사용 장면":"계산하고 나올 때나 도움을 받았을 때","높임·대상":"높임말","예문":"고맙수다, 삼춘.","예문 출처":"초안(처음 작성)","확인 상태":"확인 필요"},"하영":{"id":3,"제주어":"하영","뜻":"많이","난이도":"쉬움","태그":["일상","음식"],"사용 장면":"음식을 더 권하거나 “많이 주세요” 할 때","높임·대상":"높임·반말 구분 없는 부사(뒤 말의 어미가 정함)","예문":"하영 먹읍서.","예문 출처":"초안(처음 작성)","확인 상태":"확인 필요"},"놀멍 쉬멍":{"id":4,"제주어":"놀멍 쉬멍","뜻":"놀면서 쉬면서","난이도":"보통","태그":["여유","일상"],"사용 장면":"일정을 느긋하게 잡자고 하거나 천천히 가라고 권할 때","높임·대상":"친근한 권유(손윗사람에게는 높임 어미를 붙임)","예문":"놀멍 쉬멍 갑서.","예문 출처":"초안(처음 작성)","확인 상태":"확인 필요"},"밥 먹언?":{"id":5,"제주어":"밥 먹언?","뜻":"밥 먹었니?","난이도":"보통","태그":["안부","일상"],"사용 장면":"집이나 이웃에서 식사 여부로 안부를 물을 때","높임·대상":"반말(손윗사람에게는 쓰지 않음)","예문":"삼춘, 밥 먹었수광?","예문 출처":"AI 작성","확인 상태":"확인 필요"},"폭삭 속았수다":{"id":6,"제주어":"폭삭 속았수다","뜻":"수고 많으셨습니다","난이도":"보통","태그":["인사","감사"],"사용 장면":"일을 마친 사람에게 고마움과 위로를 전할 때","높임·대상":"높임말","예문":"오늘도 폭삭 속았수다.","예문 출처":"AI 작성","확인 상태":"확인 필요"}};
+  var wcCache={}, wcToken=0;
+  function wcRequest(s,list){
+    var t=store.get('taste',null)||{};
+    var p={place:s,goal:goal}; if(t.kind)p.kind=t.kind;
+    return {feature:'word-card',profile:p,words:list.map(function(j){return MAT[j]})};
+  }
+  /* 답 검사: 보낸 단어의 id만, 길이 제한, 새 제주어 투(…수다/우꽈/읍서 등)가 섞이면 버림 */
+  function wcValidate(r,req){
+    if(!r||typeof r!=='object'||!Array.isArray(r.cards)||!r.cards.length)return null;
+    var ids={},allow=[];req.words.forEach(function(w){ids[w.id]=w;allow.push(w['제주어']);if(w['예문'])allow.push(w['예문'])});
+    var seen={},out=[];
+    for(var n=0;n<r.cards.length;n++){
+      var c=r.cards[n];
+      if(!c||!ids[c.id]||seen[c.id]||typeof c.scene!=='string'||!c.scene||c.scene.length>140||(c.tip!==undefined&&(typeof c.tip!=='string'||c.tip.length>100)))return null;
+      var txt=(c.scene+' '+(c.tip||''));allow.forEach(function(a){txt=txt.split(a).join('')});
+      if(/(수다|우꽈|수광|읍서|쿠다|햄수|마씸|마씀)/.test(txt))return null;
+      seen[c.id]=1;out.push(c);
+    }
+    var g=typeof r.greeting==='string'&&r.greeting.length<=100?r.greeting:'';
+    return {greeting:g,cards:out};
+  }
+  function wcApply(v,list){
+    if(v.greeting){var g=$('#wcg');if(g)g.textContent=v.greeting}
+    v.cards.forEach(function(c){
+      var j=list.filter(function(k){return MAT[k].id===c.id})[0];
+      var el=document.querySelector('#suggest .card[data-j="'+j+'"]'); if(!el)return;
+      var u=el.querySelector('.use'); if(u)u.textContent=c.scene;
+      if(c.tip){var p=document.createElement('p');p.className='tip';p.textContent=c.tip;u.insertAdjacentElement('afterend',p)}
+      var b=document.createElement('span');b.className='aitag';b.textContent='AI 작성 · 확인 필요';el.appendChild(b);
+    });
+  }
+  function wcFill(s,list){
+    if(!CFG.aiEnabled||!CFG.endpoint||typeof fetch!=='function'||(CFG.features&&CFG.features.wordCard===false))return;
+    var req=wcRequest(s,list),key=JSON.stringify(req),token=++wcToken;
+    function done(v){ if(token===wcToken&&v)wcApply(v,list) }
+    if(wcCache[key]){done(wcCache[key]);return}
+    var ctl=new AbortController(),tm=setTimeout(function(){ctl.abort()},CFG.timeoutMs||15000);
+    fetch(CFG.endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(req),signal:ctl.signal})
+      .then(function(r){if(!r.ok)throw 0;return r.json()})
+      .then(function(j){clearTimeout(tm);var v=wcValidate(j,req);if(v){wcCache[key]=v;done(v)}},function(){clearTimeout(tm)});
+  }
+
   /* 오늘 */
   function card(j){
     var w=W[j];
-    return '<div class="card"><p class="tag">할망이 고른 말</p><h3>'+esc(j)+'</h3><p class="mean">'+esc(w.ko)+'</p><p class="small">'+esc(w.use)+'</p><p class="src">단어장에서 찾았어 (사전 검증 전)</p></div>';
+    return '<div class="card" data-j="'+esc(j)+'"><p class="tag">할망이 고른 말</p><h3>'+esc(j)+'</h3><p class="mean">'+esc(w.ko)+'</p><p class="small use">'+esc(w.use)+'</p><p class="src">단어장에서 찾았어 (사전 검증 전)</p></div>';
   }
   $$('.chip').forEach(function(b){
     b.addEventListener('click',function(){
@@ -336,10 +385,11 @@
       var s=b.getAttribute('data-s'), list=S[s];
       list.forEach(function(j){ if(learned.indexOf(j)<0) learned.push(j); });
       store.set('learned',learned); showGoal();
-      var html='<h3 style="font-size:24px;margin-bottom:6px">'+esc(s)+'에 가면 이 말부터</h3><p class="lead" style="margin-bottom:14px">많이 알아도 입에 안 붙으면 소용없어. '+(list.length>1?'두 마디':'한 마디')+'만 알려 줄게.</p><div class="grid2">'+list.map(card).join('')+'</div>';
+      var html='<h3 style="font-size:24px;margin-bottom:6px">'+esc(s)+'에 가면 이 말부터</h3><p class="wcg" id="wcg"></p><p class="lead" style="margin-bottom:14px">많이 알아도 입에 안 붙으면 소용없어. '+(list.length>1?'두 마디':'한 마디')+'만 알려 줄게.</p><div class="grid2">'+list.map(card).join('')+'</div>';
       html+='<div class="actions"><a class="btn s" href="#photo">메뉴판 사진으로 풀기</a><a class="btn" href="#quiz">배운 말 복습하기</a></div>';
       if(learned.length>=goal) html+='<p class="goal" style="margin-top:18px">오늘 목표를 다 채웠네! 폭삭 속았수다 <small style="font-weight:400">(수고 많으셨습니다)</small></p>';
       $('#suggest').innerHTML=html;
+      wcFill(s,list);
     });
   });
 

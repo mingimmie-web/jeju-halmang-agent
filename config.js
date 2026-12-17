@@ -5,7 +5,8 @@
 window.HALMANG_CONFIG = {
   aiEnabled: false,          // true로 바꾸면 아래 endpoint로 AI 추천을 요청합니다
   endpoint: '',              // 예: 'https://내-서버/api/recommend' (키를 가진 중간 서버)
-  timeoutMs: 15000,          // 이 시간 안에 답이 없으면 규칙 추천으로 대신합니다
-  maxWords: 3,               // 추천할 단어 수
+  timeoutMs: 15000,          // 이 시간 안에 답이 없으면 고정 문구/규칙 추천으로 대신합니다
+  maxWords: 3,               // (추천 기능) 추천할 단어 수
+  features: { recommend: true, wordCard: true }, // 기능별 켜고 끄기 (aiEnabled가 true일 때만 의미 있음)
   systemPromptFile: 'prompts/system-prompt.md' // 서버가 읽어서 AI에게 매번 보내는 고정 지시
 };

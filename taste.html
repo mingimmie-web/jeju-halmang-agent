@@ -113,7 +113,7 @@ var WORDS=[{"id":1,"j":"혼저옵서","m":"어서 오세요","s":["식당","시�
   var CFG=window.HALMANG_CONFIG||{aiEnabled:false};
   function profile(){return {kind:Q[0].o[A.kind][0],place:Q[1].o[A.place][0],goal:Q[2].o[A.time][2],topic:Q[3].o[A.topic][0]}}
   /* AI에 보낼 요청: 취향 + 후보 단어 (고정 지시는 서버가 prompts/system-prompt.md에서 붙임) */
-  function buildRequest(){return {profile:profile(),candidates:WORDS.map(function(w){return {id:w.id,'제주어':w.j,'뜻':w.m,'상황':w.s,'난이도':w.d,'태그':w.t}})}}
+  function buildRequest(){return {feature:'recommend',profile:profile(),candidates:WORDS.map(function(w){return {id:w.id,'제주어':w.j,'뜻':w.m,'상황':w.s,'난이도':w.d,'태그':w.t}})}}
   /* AI 답 검사: 형식이 틀리거나 후보에 없는 단어가 있으면 버리고 규칙 추천으로 대신함 */
   function validate(r){
     if(!r||!Array.isArray(r.words)||!r.words.length||r.words.length>(CFG.maxWords||3))return null;
@@ -143,7 +143,7 @@ var WORDS=[{"id":1,"j":"혼저옵서","m":"어서 오세요","s":["식당","시�
   }
   function fillRec(){
     var box=$('#recslot');
-    if(!CFG.aiEnabled||!CFG.endpoint){
+    if(!CFG.aiEnabled||!CFG.endpoint||(CFG.features&&CFG.features.recommend===false)){
       box.innerHTML='<div class="ai"><b>AI 추천</b> · 아직 연결 안 함. 지금은 점수 규칙으로 고른 결과를 보여 줘요.</div>'+ruleHtml();return;
     }
     box.innerHTML='<div class="ai" role="status"><b>AI 추천</b> · 할망이 생각하는 중이여…</div>';
