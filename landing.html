@@ -22,6 +22,10 @@
   .btn{font:inherit;font-weight:700;font-size:19px;min-height:52px;padding:0 32px;border-radius:14px;border:2px solid var(--sea);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;background:var(--sea);color:var(--cream)}
   .btn:hover{filter:brightness(1.1)}
   .btn.tang{background:var(--tang);color:var(--sea);border-color:var(--tang)}
+  .btn.big{min-height:64px;font-size:22px;padding:0 40px;gap:10px;box-shadow:0 6px 0 #b9712f}
+  .btn.big:active{transform:translateY(3px);box-shadow:0 3px 0 #b9712f}
+  .cta{display:flex;flex-wrap:wrap;align-items:center;gap:14px 24px}
+  .more{color:var(--cream);font-weight:700;font-size:17px;padding:10px 4px;min-height:44px;display:inline-flex;align-items:center}
   .btn.sm{min-height:44px;font-size:16px;padding:0 20px}
 
   /* 맨 위 */
@@ -30,10 +34,10 @@
   .brand{font-family:'Noto Serif KR',Georgia,serif;font-weight:700;font-size:20px}
   .hero{background:var(--sea);color:var(--cream);padding:48px 0 72px;overflow:hidden}
   .hero .wrap{display:grid;grid-template-columns:1fr 1.15fr;gap:40px;align-items:center}
-  .hero .eyebrow{color:var(--tang)}
+  .hero .eyebrow{color:var(--tang);font-size:17px}
   .hero h1{font-size:56px;margin-bottom:12px}
   .hero .one{font-family:'Noto Serif KR',Georgia,serif;font-weight:700;font-size:28px;color:var(--tang);margin-bottom:14px;line-height:1.4;text-wrap:balance}
-  .hero .sub{font-size:19px;margin-bottom:26px;max-width:460px}
+  .hero .sub{font-size:19px;margin-bottom:30px;max-width:460px}
   .kw{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:28px}
   .kw span{border:2px solid var(--tang);border-radius:999px;padding:3px 16px;font-weight:700;font-size:15px}
   .hero .note{font-size:15px;color:var(--softl);margin-top:14px}
@@ -43,7 +47,7 @@
   .browser .bar{background:var(--sand);border-bottom:3px solid var(--sea);display:flex;align-items:center;gap:7px;padding:8px 12px}
   .browser .bar i{width:11px;height:11px;border-radius:50%;background:var(--soft);opacity:.55;display:block}
   .browser .bar span{flex:1;margin-left:8px;background:var(--cream);border-radius:8px;font-size:13px;color:var(--soft);padding:2px 10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .phone{background:var(--sea);border:3px solid var(--sea);border-radius:34px;padding:10px;width:100%;max-width:270px;box-shadow:0 18px 40px rgba(18,52,59,.28);position:relative}
+  .phone{background:var(--sea);border:3px solid var(--sea);border-radius:34px;padding:10px;width:100%;max-width:240px;box-shadow:0 18px 40px rgba(18,52,59,.28);position:relative}
   .phone::before{content:"";position:absolute;top:5px;left:50%;width:56px;height:5px;margin-left:-28px;border-radius:5px;background:#3d5c62}
   .phone img{border-radius:24px;width:100%;aspect-ratio:1/2;object-fit:cover;object-position:top}
   .devices{position:relative;padding-bottom:40px}
@@ -53,7 +57,7 @@
   .devices .phone img{border-radius:17px}
 
   /* 구역 */
-  .sec{padding:68px 0}
+  .sec{padding:56px 0}
   .sec.alt{background:var(--sand)}
   .sec h2{font-size:34px;margin-bottom:10px}
   .lead{color:var(--soft);max-width:640px;margin-bottom:30px}
@@ -62,16 +66,18 @@
 
   /* 페르소나 */
   .people{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
-  .person{background:var(--cream);border:2px solid var(--sea);border-radius:20px;padding:22px}
-  .avatar{width:56px;height:56px;border-radius:50%;background:var(--tang);border:3px solid var(--sea);display:flex;align-items:center;justify-content:center;font-family:'Noto Serif KR',Georgia,serif;font-weight:700;font-size:24px;margin-bottom:12px}
-  .person h3{font-size:24px}
-  .person .who{font-size:15px;font-weight:700;color:var(--acc);margin-bottom:8px}
+  .person{background:var(--cream);border:2px solid var(--sea);border-radius:20px;padding:20px 22px;display:grid;grid-template-columns:56px 1fr;gap:4px 14px;align-items:center}
+  .person .head{grid-column:2}
+  .person .body{grid-column:1/-1;margin-top:6px}
+  .avatar{width:56px;height:56px;border-radius:50%;background:var(--tang);border:3px solid var(--sea);display:flex;align-items:center;justify-content:center;font-family:'Noto Serif KR',Georgia,serif;font-weight:700;font-size:24px}
+  .person h3{font-size:22px;line-height:1.2}
+  .person .who{font-size:15px;font-weight:700;color:var(--acc)}
   .person .say{font-weight:700;margin-bottom:6px}
   .person .small{font-size:16px;color:var(--soft)}
   .fine{font-size:15px;color:var(--soft);margin-top:18px}
 
   /* 기능 */
-  .feat{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:center;padding:36px 0}
+  .feat{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:center;padding:24px 0}
   .feat+.feat{border-top:2px dashed #c9bb9c}
   .feat.rev .shot{order:2}
   .feat .num{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:50%;background:var(--sea);color:var(--cream);font-weight:700;font-size:20px;margin-bottom:12px}
@@ -121,6 +127,8 @@
   }
   @media (max-width:480px){
     .btn{width:100%}
+    .cta{flex-direction:column;align-items:stretch;gap:6px}
+    .more{justify-content:center}
     .brand{font-size:17px}
     .top .btn{width:auto}
   }
@@ -144,9 +152,8 @@
         <p class="eyebrow">혼저옵서, 제주어 · 제주어 학습 웹사이트</p>
         <h1 id="h1">숨비 할망 Agent</h1>
         <p class="one">지금 필요한 제주어, 할망이 알려 줘요.</p>
-        <p class="sub">메뉴판 앞에서 멈칫했나요? 있는 곳을 고르거나 사진을 올리면, 다정한 길동무 숨비 할망이 곁에서 먼저 말을 건네요.</p>
-        <div class="kw" aria-label="분위기 키워드"><span>따뜻한</span><span>곁에 있는</span><span>믿음직한</span></div>
-        <a class="btn tang" href="index.html">둘러보기</a>
+        <p class="sub">메뉴판 앞에서 멈칫했다면, 사진을 올리거나 있는 곳을 골라 보세요. 다정한 길동무 숨비 할망이 먼저 말을 건네요.</p>
+        <div class="cta"><a class="btn tang big" href="index.html">둘러보기 <span aria-hidden="true">→</span></a><a class="more" href="#features">기능 먼저 보기 ↓</a></div>
         <p class="note">휴대폰과 컴퓨터 어디서든 열려요. 설치도 가입도 필요 없어요.</p>
       </div>
       <div class="devices">
@@ -170,24 +177,18 @@
       <div class="people">
         <article class="person">
           <div class="avatar" aria-hidden="true">지</div>
-          <h3>지은</h3>
-          <p class="who">제주 여행자 · 25세</p>
-          <p class="say">“메뉴판 글자가 뭔 뜻인지 모르겠어.”</p>
-          <p class="small">휴대폰으로 사진 한 장 올리고, 식당에서 쓰는 말을 한두 마디 배워 가요. 하루 5마디면 충분해요.</p>
+          <div class="head"><h3>지은</h3><p class="who">제주 여행자 · 25세</p></div>
+          <div class="body"><p class="say">“메뉴판 글자가 뭔 뜻인지 모르겠어.”</p><p class="small">휴대폰으로 사진 한 장 올리고, 식당에서 쓰는 말을 한두 마디 배워 가요. 하루 5마디면 충분해요.</p></div>
         </article>
         <article class="person">
           <div class="avatar" aria-hidden="true">도</div>
-          <h3>도윤</h3>
-          <p class="who">제주 초·중학생</p>
-          <p class="say">“할머니 말씀을 더 알아듣고 싶어.”</p>
-          <p class="small">태블릿이나 컴퓨터로 하루 10마디씩 천천히. 틀려도 괜찮은 퀴즈로 복습해요.</p>
+          <div class="head"><h3>도윤</h3><p class="who">제주 초·중학생</p></div>
+          <div class="body"><p class="say">“할머니 말씀을 더 알아듣고 싶어.”</p><p class="small">태블릿이나 컴퓨터로 하루 10마디씩 천천히. 틀려도 괜찮은 퀴즈로 복습해요.</p></div>
         </article>
         <article class="person">
           <div class="avatar" aria-hidden="true">민</div>
-          <h3>민서</h3>
-          <p class="who">제주 이주민</p>
-          <p class="say">“이웃이 하는 말을 알아듣고 싶어요.”</p>
-          <p class="small">이웃과 대화할 때 자주 듣는 표현을 꾸준히 익혀요. 컴퓨터와 휴대폰 어느 쪽이든 편해요.</p>
+          <div class="head"><h3>민서</h3><p class="who">제주 이주민</p></div>
+          <div class="body"><p class="say">“이웃이 하는 말을 알아듣고 싶어요.”</p><p class="small">이웃과 대화할 때 자주 듣는 표현을 꾸준히 익혀요. 컴퓨터와 휴대폰 어느 쪽이든 편해요.</p></div>
         </article>
       </div>
       <p class="fine">※ 세 사람은 기획서를 바탕으로 만든 가상 인물(가설)이에요. 실제 사용자 조사 결과가 아니에요.</p>
