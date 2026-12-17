@@ -200,7 +200,7 @@ var WORDS=[{"id":1,"j":"혼저옵서","m":"어서 오세요","s":["식당","시�
     list.forEach(function(r){SHOWN.push(r.w.id)});
     list.forEach(function(r,n){
       var line=r.why.length?r.why.slice(0,3).join(', ')+'이라 골랐어.':'다른 말과 균형을 맞추려고 골랐어.';
-      items.push({j:r.w.j,m:r.w.m,line:r.why.length?r.why.slice(0,2).join(', ')+'이라 골랐어.':line});
+      items.push({id:r.w.id,img:r.w.img||'',j:r.w.j,m:r.w.m,line:r.why.length?r.why.slice(0,2).join(', ')+'이라 골랐어.':line});
       h+='<div class="rec hasimg">'+pic(r.w)+'<div class="no">추천 '+(n+1)+' · 점수 '+r.sc+'점</div><div class="jj">'+esc(r.w.j)+'</div><div class="mm">'+esc(r.w.m)+'</div><p class="why">'+esc(line)+'</p><span class="chk">확인 필요 · 사전 대조 전</span></div>';
     });
     COPY=items;
@@ -210,7 +210,7 @@ var WORDS=[{"id":1,"j":"혼저옵서","m":"어서 오세요","s":["식당","시�
     var h='<h3 class="rt">할망이 고른 말<span class="aibadge">AI 추천</span></h3>';
     v.words.forEach(function(r,n){h+='<div class="rec hasimg">'+pic(r.w)+'<div class="no">추천 '+(n+1)+'</div><div class="jj">'+esc(r.w.j)+'</div><div class="mm">'+esc(r.w.m)+'</div><p class="why">'+esc(r.reason)+'</p>'+(r.scene?'<p class="scene">'+esc(r.scene)+'</p>':'')+'<span class="chk">확인 필요 · 사전 대조 전</span></div>'});
     v.words.forEach(function(r){SHOWN.push(r.w.id)});
-    COPY=v.words.map(function(r){return {j:r.w.j,m:r.w.m,line:String(r.reason).split(/(?<=[.!?])\s+/)[0]}});
+    COPY=v.words.map(function(r){return {id:r.w.id,img:r.w.img||'',j:r.w.j,m:r.w.m,line:String(r.reason).split(/(?<=[.!?])\s+/)[0]}});
     return h+(v.closing?'<p class="closing">'+esc(v.closing)+'</p>':'')+copyBtn();
   }
   function fillRec(){
@@ -232,12 +232,12 @@ var WORDS=[{"id":1,"j":"혼저옵서","m":"어서 오세요","s":["식당","시�
      +'<div><dt>먼저 열어 줄 곳</dt><dd>'+esc(place[0])+'</dd></div>'
      +'<div><dt>하루 목표</dt><dd>'+time[2]+'마디 ('+esc(time[0])+')</dd></div>'
      +'<div><dt>궁금한 말</dt><dd>'+esc(topic[0])+'</dd></div></dl>'
-     +'<p class="note">추천은 점수 규칙으로 고른 시안이에요(docs/추천규칙.md). 단어는 모두 사전 확인 전이라, 오늘 화면에는 ‘먼저 열어 줄 곳’과 ‘하루 목표’만 반영돼요.</p>'
+     +'<p class="note">추천은 점수 규칙으로 고른 시안이에요(docs/추천규칙.md). 단어는 모두 사전 확인 전이에요. ‘오늘 화면으로 가기’를 누르면 위에서 고른 말과 ‘먼저 열어 줄 곳’, ‘하루 목표’가 오늘 화면에 그대로 이어져요.</p>'
      +'<div class="nav"><button class="btn" id="back">이전</button><button class="btn p" id="go">오늘 화면으로 가기</button></div>';
     fillRec();
     $('#back').addEventListener('click',function(){i=Q.length-1;render()});
     $('#go').addEventListener('click',function(){
-      try{localStorage.setItem('goal',JSON.stringify(time[2]));localStorage.setItem('place',JSON.stringify(place[0]));localStorage.setItem('taste',JSON.stringify({kind:kind[0],topic:topic[0]}))}catch(e){}
+      try{localStorage.setItem('goal',JSON.stringify(time[2]));localStorage.setItem('place',JSON.stringify(place[0]));localStorage.setItem('taste',JSON.stringify({kind:kind[0],topic:topic[0]}));if(COPY.length)localStorage.setItem('rec',JSON.stringify(COPY.map(function(r){return {id:r.id,j:r.j,m:r.m,line:r.line,img:r.img}})));else localStorage.removeItem('rec')}catch(e){}
       location.href='index.html#today';
     });
   }

@@ -71,6 +71,19 @@
   .chip[aria-pressed="true"]{background:var(--tang)}
   .goal{display:inline-block;background:var(--sea);color:var(--cream);border-radius:999px;padding:4px 18px;font-weight:700;margin-bottom:18px}
   .empty{color:var(--soft)}
+  .myrec{background:#fff;border-radius:20px;padding:14px 16px;box-shadow:0 8px 24px rgba(18,52,59,.1);margin:0 0 20px}
+  .myrec h3{font-size:20px;margin:0 0 2px}
+  .myrec .sub{margin:0 0 10px;font-size:15px;color:var(--soft)}
+  .myrec ul{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+  .myrec li{display:grid;grid-template-columns:64px 1fr;gap:12px;align-items:center;border-top:1px solid var(--line);padding-top:10px}
+  .myrec li:first-child{border-top:0;padding-top:0}
+  .myrec li.noimg{grid-template-columns:1fr}
+  .myrec img{width:64px;height:64px;border-radius:12px;object-fit:cover;border:1.5px solid var(--line);display:block}
+  .myrec b.j{font-family:'Noto Serif KR',Georgia,serif;font-size:22px}
+  .myrec .m{font-weight:700;margin-left:6px}
+  .myrec .ln{display:block;font-size:15px;color:var(--soft);margin-top:2px}
+  .myrec .ai{display:block;font-size:11px;line-height:1.3;margin-top:2px;color:var(--soft);text-align:center}
+  .myrec .re{display:inline-block;margin-top:10px;font-weight:700;color:var(--acc)}
   .actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:16px}
   .notice{font-size:15px;color:var(--soft);margin-top:14px}
 
@@ -221,6 +234,7 @@
       <h2 id="today-t">오늘은 어디 가 볼까?</h2>
       <p class="lead">지금 어디 있는지 눌러 봐. 할망이 그 자리에서 쓰는 말을 한두 마디 알려 줄게.</p>
       <p class="goal" id="goalbar">오늘 0마디 / 5마디</p>
+      <div class="myrec" id="myrec" hidden></div>
       <div class="chips" role="group" aria-label="지금 있는 곳 고르기">
         <button class="chip" data-s="식당" aria-pressed="false">식당</button>
         <button class="chip" data-s="시장" aria-pressed="false">시장</button>
@@ -379,6 +393,19 @@
       .then(function(r){if(!r.ok)throw 0;return r.json()})
       .then(function(j){clearTimeout(tm);var v=wcValidate(j,req);if(v){wcCache[key]=v;done(v)}else wl(false)},function(){clearTimeout(tm);wl(false)});
   }
+
+  /* 취향 입력에서 고른 말을 오늘 화면에 이어서 보여 주기 */
+  (function(){
+    var rec=store.get('rec',null),box=document.getElementById('myrec');
+    if(!box||!Array.isArray(rec)||!rec.length)return;
+    var h='<h3>취향으로 고른 말</h3><p class="sub">질문에 답한 대로 할망이 고른 말이야. 모두 사전 확인 전이야.</p><ul>';
+    rec.forEach(function(r){
+      var img=r.img&&/^images\/thumb\/[a-z-]+\.jpg$/.test(r.img)?r.img:'';
+      h+='<li'+(img?'':' class="noimg"')+'>'+(img?'<div><img src="'+img+'" alt="" width="64" height="64"><span class="ai">AI로 만든 이미지</span></div>':'')+'<div><b class="j">'+esc(r.j)+'</b><span class="m">'+esc(r.m)+'</span><span class="ln">'+esc(r.line||'')+'</span></div></li>';
+    });
+    box.innerHTML=h+'</ul><a class="re" href="taste.html">다시 고르기 →</a>';
+    box.hidden=false;
+  })();
 
   /* 오늘 */
   function card(j){
