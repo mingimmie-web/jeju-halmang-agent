@@ -19,3 +19,10 @@ desktop.ini
 node_modules/
 *.log
 *.tmp
+
+# 개인 설정·키가 들어갈 수 있는 파일 (config.js는 키 없이 공개해도 되는 설정만 둡니다)
+config.local.js
+*.local.*
+.dev.vars
+.clasprc.json
+service-account*.json
