@@ -39,6 +39,13 @@
   .sum div:last-child{border-bottom:0}
   .sum dt{color:var(--soft);font-size:15px}.sum dd{margin:0;font-weight:700;text-align:right}
   .note{font-size:15px;color:var(--soft);margin:0 0 16px}
+  h3.rt{font-family:'Noto Serif KR',Georgia,serif;font-size:22px;margin:0 0 10px}
+  .rec{background:#fff;border-radius:20px;padding:16px 18px;box-shadow:0 8px 24px rgba(18,52,59,.1);margin-bottom:12px}
+  .rec .no{font-size:13px;font-weight:700;color:var(--acc)}
+  .rec .jj{font-family:'Noto Serif KR',Georgia,serif;font-weight:700;font-size:28px;line-height:1.3}
+  .rec .mm{font-weight:700}
+  .rec .why{margin:6px 0 0;color:var(--soft);font-size:15.5px}
+  .rec .chk{display:inline-block;margin-top:8px;font-size:13px;font-weight:700;background:#FFF1C9;border:1.5px solid #C98A00;color:#6b4a00;border-radius:999px;padding:1px 10px}
   @media (max-width:480px){h2{font-size:23px}.nav .btn:not(.p){padding:0 18px}}
 </style>
 </head>
@@ -58,6 +65,22 @@
     {k:'time',say:'하루에 시간은 얼마나 낼 수 있어?',sub:'하루에 낼 수 있는 시간을 알려 주세요.',t:'하루에 시간은 얼마나 있어요?',o:[['5분','하루 5마디, 가볍게',5],['10분','하루 7마디, 차근차근',7],['15분','하루 10마디, 든든하게',10]]},
     {k:'topic',say:'마지막이여. 어떤 말이 궁금해?',sub:'마지막이에요. 어떤 말이 궁금하세요?',t:'어떤 말이 궁금해요?',o:[['먹는 이야기','메뉴판과 음식 이름'],['인사와 고마움','먼저 건네는 말'],['바다와 해녀','물질과 바다 이야기'],['동네 이야기','골목과 이웃 사이 말']]}
   ];
+var WORDS=[{"id":1,"j":"혼저옵서","m":"어서 오세요","s":["식당","시장","이웃"],"d":"쉬움","u":["여행자","학생","이주민"],"t":["인사","환영"],"i":"가게 문을 열면 제일 먼저 듣는 인사야.","f":true},{"id":2,"j":"고맙수다","m":"고맙습니다","s":["식당","시장","바다","이웃"],"d":"쉬움","u":["여행자","학생","이주민"],"t":["감사","인사"],"i":"고마울 때 건네는 말이야.","f":false},{"id":3,"j":"하영","m":"많이","s":["식당","시장","집"],"d":"쉬움","u":["여행자","학생","이주민"],"t":["일상","음식"],"i":"‘많이’라는 뜻으로 할망이 자주 쓰는 말이야.","f":true},{"id":4,"j":"놀멍 쉬멍","m":"놀면서 쉬면서","s":["바다","집"],"d":"보통","u":["여행자","학생","이주민"],"t":["여유","일상"],"i":"느긋하게 쉬어 가는 제주의 맛이 담긴 말이야.","f":false},{"id":5,"j":"밥 먹언?","m":"밥 먹었니?","s":["집","이웃"],"d":"보통","u":["학생","이주민"],"t":["안부","일상"],"i":"집이나 이웃에서 안부를 물을 때 쓰는 말이야.","f":true},{"id":6,"j":"폭삭 속았수다","m":"수고 많으셨습니다","s":["이웃","식당","집"],"d":"보통","u":["여행자","학생","이주민"],"t":["인사","감사"],"i":"하루를 마무리할 때 건네는 따뜻한 인사야.","f":true},{"id":7,"j":"삼춘","m":"어르신(웃어른)을 부르는 말","s":["이웃","시장","식당"],"d":"쉬움","u":["여행자","학생","이주민"],"t":["호칭","인사"],"i":"나이 든 어른을 다정하게 부르는 말이야.","f":true},{"id":8,"j":"마씸","m":"(높임) ~요","s":["이웃","시장"],"d":"보통","u":["이주민","학생"],"t":["높임말","일상"],"i":"문장 끝에 붙여 높여 주는 말씨야.","f":true},{"id":9,"j":"게메마씸","m":"글쎄요","s":["이웃"],"d":"보통","u":["이주민"],"t":["대화","일상"],"i":"바로 대답하기 곤란할 때 쓰는 말이야.","f":false},{"id":10,"j":"무사","m":"왜","s":["이웃","집"],"d":"쉬움","u":["학생","이주민"],"t":["대화","일상"],"i":"이유를 물을 때 쓰는 말이야.","f":false},{"id":11,"j":"호꼼","m":"조금","s":["식당","시장"],"d":"쉬움","u":["여행자","학생","이주민"],"t":["주문","일상"],"i":"양을 말할 때 쓰는 말이야.","f":true},{"id":12,"j":"이디","m":"여기","s":["시장","바다"],"d":"쉬움","u":["여행자"],"t":["위치","일상"],"i":"‘여기’라고 가리킬 때 쓰는 말이야.","f":false},{"id":13,"j":"바당","m":"바다","s":["바다"],"d":"쉬움","u":["여행자","학생","이주민"],"t":["바다","일상"],"i":"제주 사람들에게는 삶의 터전인 바다야.","f":false},{"id":14,"j":"물질","m":"해녀가 바다에서 해산물을 따는 일","s":["바다"],"d":"보통","u":["여행자","학생"],"t":["바다","해녀"],"i":"해녀 삼춘들이 숨 참고 바다에 들어가는 일이야.","f":true},{"id":15,"j":"좀녀","m":"해녀","s":["바다"],"d":"보통","u":["여행자","학생"],"t":["바다","해녀","호칭"],"i":"제주에서는 해녀를 이렇게도 불러.","f":true},{"id":16,"j":"하르방","m":"할아버지","s":["이웃"],"d":"쉬움","u":["여행자","학생"],"t":["호칭","가족"],"i":"돌하르방의 그 하르방이야.","f":false},{"id":17,"j":"할망","m":"할머니","s":["이웃"],"d":"쉬움","u":["여행자","학생"],"t":["호칭","가족"],"i":"바로 나, 숨비 할망의 할망이지.","f":false},{"id":18,"j":"올레","m":"큰길에서 집 대문까지 이어지는 좁은 골목길","s":["이웃","집"],"d":"보통","u":["여행자","이주민"],"t":["동네","길"],"i":"집 앞으로 이어지는 작은 골목이야.","f":true},{"id":19,"j":"정짓간","m":"부엌","s":["집"],"d":"보통","u":["학생","이주민"],"t":["집","일상"],"i":"옛날 집에서 밥 짓던 부엌을 이렇게 불러.","f":false},{"id":20,"j":"몸국","m":"모자반(몸)을 넣어 돼지고기 육수에 끓인 국","s":["식당"],"d":"보통","u":["여행자"],"t":["음식","메뉴판"],"i":"모자반과 돼지고기가 어우러진 제주 잔칫집 국이야.","f":true},{"id":21,"j":"빙떡","m":"메밀 부침에 무나물을 넣어 만 떡","s":["식당","시장"],"d":"보통","u":["여행자"],"t":["음식","메뉴판"],"i":"메밀로 얇게 부쳐 돌돌 만 떡이야.","f":false},{"id":22,"j":"고기국수","m":"돼지고기 육수로 만든 국수","s":["식당"],"d":"쉬움","u":["여행자"],"t":["음식","메뉴판"],"i":"제주에서 많이 먹는 돼지고기 국수야.","f":true},{"id":23,"j":"보말","m":"바다 고둥","s":["식당","바다"],"d":"보통","u":["여행자"],"t":["음식","바다","메뉴판"],"i":"보말국, 보말칼국수에 들어가는 바다 고둥이야.","f":false},{"id":24,"j":"각재기","m":"전갱이","s":["식당"],"d":"어려움","u":["여행자"],"t":["음식","바다","메뉴판"],"i":"각재기국에 들어가는 생선이야.","f":true},{"id":25,"j":"멜","m":"멸치","s":["식당","시장"],"d":"보통","u":["여행자"],"t":["음식","바다","메뉴판"],"i":"멜국이나 멜튀김에서 만나는 멸치야.","f":false},{"id":26,"j":"오메기떡","m":"차조(오메기)로 만든 떡","s":["시장"],"d":"쉬움","u":["여행자"],"t":["음식","간식","메뉴판"],"i":"차조로 만든 떡이야. 시장에서 많이 팔아.","f":false},{"id":27,"j":"깅이","m":"게","s":["바다"],"d":"보통","u":["여행자","학생"],"t":["바다","생물"],"i":"바닷가 바위 틈에서 볼 수 있는 게야.","f":false},{"id":28,"j":"괜당","m":"괜히","s":["이웃"],"d":"보통","u":["이주민","학생"],"t":["대화","일상"],"i":"괜히 그러는 마음을 말할 때 써.","f":false}];
+  var MAP={kind:['여행자','학생','이주민'],topic:[['음식','메뉴판','주문'],['인사','감사','환영'],['바다','해녀'],['동네','길','호칭','안부','대화']]};
+  var DIFF={5:{'쉬움':2,'보통':1,'어려움':0},7:{'쉬움':2,'보통':2,'어려움':0},10:{'쉬움':1,'보통':2,'어려움':2}};
+  function recommend(){
+    var kind=MAP.kind[A.kind],place=Q[1].o[A.place][0],goal=Q[2].o[A.time][2],tags=MAP.topic[A.topic],tname=Q[3].o[A.topic][0];
+    return WORDS.map(function(w){
+      var sc=0,why=[];
+      if(w.s.indexOf(place)>=0){sc+=3;why.push(place+'에서 쓰는 말')}
+      var hit=w.t.filter(function(t){return tags.indexOf(t)>=0});
+      if(hit.length){sc+=3;why.push(tname+'에 맞는 말')}
+      if(w.u.indexOf(kind)>=0){sc+=2;why.push(Q[0].o[A.kind][0]+'에게 어울리는 말')}
+      var dp=DIFF[goal][w.d]; if(dp){sc+=dp;why.push(w.d==='쉬움'?'하루 '+goal+'마디에 부담 없는 쉬운 말':'하루 '+goal+'마디에 알맞은 말')}
+      if(w.f)sc-=1;
+      return {w:w,sc:sc,why:why};
+    }).sort(function(a,b){return b.sc-a.sc||a.w.id-b.w.id}).slice(0,3);
+  }
   var A={},i=0,$=function(s){return document.querySelector(s)};
   function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
   function render(){
@@ -79,17 +102,25 @@
     window.scrollTo(0,0);
   }
   function pick(k){var q=Q.filter(function(x){return x.k===k})[0];return q.o[A[k]]}
+  function recHtml(){
+    var h='<h3 class="rt">할망이 고른 말 3개</h3>';
+    recommend().forEach(function(r,n){
+      var line=r.why.length?r.why.join(', ')+'이라 골랐어.':'다른 말과 균형을 맞추려고 골랐어.';
+      h+='<div class="rec"><div class="no">추천 '+(n+1)+' · 점수 '+r.sc+'점</div><div class="jj">'+esc(r.w.j)+'</div><div class="mm">'+esc(r.w.m)+'</div><p class="why">'+esc(line)+'</p><span class="chk">확인 필요 · 사전 대조 전</span></div>';
+    });
+    return h;
+  }
   function done(){
     var kind=pick('kind'),place=pick('place'),time=pick('time'),topic=pick('topic');
     $('#prog').textContent='끝났어요';$('#bar').style.width='100%';
     $('#say').innerHTML='폭삭 속았수다! 다 골랐구나.<small>수고하셨어요! 다 골랐네요.</small>';
     $('#box').innerHTML='<h2>할망이 이렇게 준비할게</h2><p class="lead">고른 대로 오늘 화면을 맞춰 줄게.</p>'
-     +'<dl class="sum" style="margin-top:0">'
+     +recHtml()+'<h3 class="rt">고른 내용</h3><dl class="sum" style="margin-top:0">'
      +'<div><dt>길손</dt><dd>'+esc(kind[0])+'</dd></div>'
      +'<div><dt>먼저 열어 줄 곳</dt><dd>'+esc(place[0])+'</dd></div>'
      +'<div><dt>하루 목표</dt><dd>'+time[2]+'마디 ('+esc(time[0])+')</dd></div>'
      +'<div><dt>궁금한 말</dt><dd>'+esc(topic[0])+'</dd></div></dl>'
-     +'<p class="note">지금은 시안이라 ‘먼저 열어 줄 곳’과 ‘하루 목표’만 반영돼요. 궁금한 말은 단어장 사전 확인 뒤에 연결할게요.</p>'
+     +'<p class="note">추천은 점수 규칙으로 고른 시안이에요(docs/추천규칙.md). 단어는 모두 사전 확인 전이라, 오늘 화면에는 ‘먼저 열어 줄 곳’과 ‘하루 목표’만 반영돼요.</p>'
      +'<div class="nav"><button class="btn" id="back">이전</button><button class="btn p" id="go">오늘 화면으로 가기</button></div>';
     $('#back').addEventListener('click',function(){i=Q.length-1;render()});
     $('#go').addEventListener('click',function(){
