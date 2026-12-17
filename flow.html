@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>숨비 할망 Agent 메뉴 구조도</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700&family=Noto+Serif+KR:wght@700&display=swap">
+<style>
+  :root{--dark:#12343B;--cream:#FBF6EC;--sand:#F1E7D3;--acc:#B34A12;--accl:#F2A154;--soft:#3F5559}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--cream);color:var(--dark);font-family:'Noto Sans KR','Malgun Gothic',Arial,sans-serif;line-height:1.6}
+  main{max-width:1160px;margin:0 auto;padding:40px 24px 56px}
+  .why{max-width:760px}
+  .sw.add{background:#DCEFF2;border:3px solid #1B6B7A}
+  .node.add{background:#DCEFF2;color:var(--dark);border:3px solid #1B6B7A}
+  .node.add .tag{color:#1B6B7A}
+  .tab.add{background:#DCEFF2;font-size:19px}
+  h1{font-family:'Noto Serif KR',Georgia,serif;font-size:32px;margin:0 0 6px}
+  h2{font-family:'Noto Serif KR',Georgia,serif;font-size:22px;margin:0 0 8px}
+  .sub{color:var(--soft);margin:0 0 20px;font-size:17px}
+  .legend{display:flex;gap:28px;flex-wrap:wrap;margin:0 0 20px;font-size:16px}
+  .legend span{display:flex;align-items:center;gap:10px}
+  .sw{width:34px;height:20px;border-radius:6px}
+  .sw.solid{background:var(--dark);border:2px solid var(--dark)}
+  .sw.dash{background:transparent;border:2px dashed var(--soft)}
+  .stage{position:relative;width:960px;height:680px;background:var(--sand);border-radius:24px;overflow:hidden;max-width:100%}
+  svg{position:absolute;left:0;top:0}
+  .node{position:absolute;width:176px;border-radius:14px;padding:8px 10px;text-align:center;font-size:14px;line-height:1.35;display:flex;flex-direction:column;justify-content:center}
+  .node b{display:block;font-size:15px;line-height:1.3}
+  .must{background:var(--dark);color:var(--cream);border:2px solid var(--dark)}
+  .nice{background:var(--cream);color:var(--dark);border:3px dashed var(--soft)}
+  .tag{font-size:13px;font-weight:700;color:var(--accl)}
+  .nice .tag{color:var(--acc)}
+  .root{background:var(--dark);color:var(--cream);font-family:'Noto Serif KR',Georgia,serif;font-size:20px;font-weight:700;align-items:center;border-radius:16px}
+  .tab{background:var(--accl);color:var(--dark);font-weight:700;font-size:19px;align-items:center;border:2px solid var(--dark)}
+  .tab.nice{background:var(--cream);border:3px dashed var(--soft)}
+  .why{margin:24px 0 0;font-size:17px}
+  .why p{margin:0 0 6px;color:var(--soft)}
+  /* 이용 흐름도 */
+  :root{--red:#C62828;--redbg:#FDECEA}
+  .flowwrap{margin-top:64px}
+  .situation{background:var(--sand);border-radius:16px;padding:16px 22px;margin:8px 0 18px;font-size:17px}
+  .situation p{margin:0 0 4px}
+  .legend2{display:flex;gap:26px;flex-wrap:wrap;margin:0 0 16px;font-size:16px}
+  .legend2 span{display:flex;align-items:center;gap:10px}
+  .sw2{width:34px;height:20px;border-radius:6px}
+  .sw2.n{background:var(--dark)}
+  .sw2.d{background:var(--accl);clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);width:30px;height:24px;border-radius:0}
+  .sw2.r{background:var(--redbg);border:3px solid var(--red)}
+  .stage2{position:relative;width:1080px;height:730px;background:var(--cream);border:2px solid var(--dark);border-radius:20px;overflow:hidden;max-width:none}
+  .lane{position:absolute;top:0;height:730px;width:270px;border-right:2px dashed #D9CDB4}
+  .lane:nth-child(odd){background:#FFFCF6}
+  .lane h3{margin:0;padding:10px 0;text-align:center;font-size:16px;background:var(--sand);border-bottom:2px solid var(--dark)}
+  .fn{position:absolute;width:220px;border-radius:14px;padding:8px 12px;text-align:center;font-size:14px;line-height:1.4;display:flex;flex-direction:column;justify-content:center;background:var(--dark);color:var(--cream);border:2px solid var(--dark)}
+  .fn b{display:block;font-size:15px}
+  .fn.go{background:var(--accl);color:var(--dark)}
+  .fn.bad{background:var(--redbg);color:var(--dark);border:3px solid var(--red)}
+  .dec{position:absolute;width:220px;height:100px;background:var(--accl);clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);display:flex;align-items:center;justify-content:center;text-align:center;font-size:14px;font-weight:700;color:var(--dark);padding:0 46px;line-height:1.3}
+  .decbad{position:absolute;width:220px;height:100px;background:var(--red);clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)}
+  .num{position:absolute;width:30px;height:30px;border-radius:50%;background:var(--red);color:#fff;font-weight:700;font-size:16px;display:flex;align-items:center;justify-content:center;border:2px solid #fff;z-index:3}
+  .lbl{position:absolute;font-size:13px;font-weight:700;color:var(--soft);background:var(--cream);padding:0 4px;z-index:2}
+  .lbl.r{color:var(--red)}
+  .issues{margin:22px 0 0;padding:0;list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:12px 24px}
+  .issues li{display:flex;gap:12px;align-items:flex-start;background:var(--redbg);border:2px solid var(--red);border-radius:12px;padding:12px 16px;font-size:15px;line-height:1.5}
+  .issues .n{flex:none;width:28px;height:28px;border-radius:50%;background:var(--red);color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center}
+  .issues b{display:block;font-size:16px}
+  table.check{border-collapse:collapse;width:100%;font-size:15px;background:var(--cream)}
+  table.check th,table.check td{border:2px solid var(--dark);padding:12px 14px;text-align:left;vertical-align:top;line-height:1.6}
+  table.check th{background:var(--dark);color:var(--cream)}
+  table.check .n{display:inline-flex;width:22px;height:22px;border-radius:50%;background:var(--red);color:#fff;font-weight:700;font-size:13px;align-items:center;justify-content:center;margin-right:6px}
+  @media (max-width:1100px){.stage2,.stage{overflow-x:auto}}
+</style>
+</head>
+<body>
+<main>
+  <h1>숨비 할망 Agent 메뉴 구조도</h1>
+  <p class="sub">핵심 페르소나 지은(제주 여행자)이 스마트폰 하단 탭으로 쓰는 구성 (확정)</p>
+
+  <div class="legend">
+    <span><i class="sw solid"></i>꼭 필요 (4개)</span>
+    <span><i class="sw dash"></i>있으면 좋음 (점선)</span>
+    <span><i class="sw add"></i>다른 페르소나 점검으로 추가한 메뉴 (파랑 테두리)</span>
+  </div>
+
+  <div class="stage" role="img" aria-label="숨비 할망 Agent 아래 오늘, 사진, 복습, 찾기, 나 다섯 개 탭이 있고 각 탭 아래에 기능이 이어지는 나무 모양 구조도. 나 탭과 찾기 탭 아래의 번역·할망 대화, 목표 설정, 내 단어장은 다른 페르소나 점검으로 추가한 메뉴">
+    <svg width="960" height="680" viewBox="0 0 960 680" aria-hidden="true">
+      <g fill="none" stroke="#12343B" stroke-width="3">
+        <path d="M480 74 V112"/><path d="M95 112 H855"/>
+        <path d="M95 112 V150"/><path d="M285 112 V150"/><path d="M475 112 V150"/><path d="M665 112 V150"/><path d="M855 112 V150"/>
+        <path d="M95 210 V256"/><path d="M95 364 V396"/>
+        <path d="M285 210 V256"/>
+        <path d="M475 210 V256"/>
+        <path d="M665 210 V256"/>
+        <path d="M855 210 V256"/><path d="M855 364 V396"/>
+      </g>
+      <g fill="none" stroke="#3F5559" stroke-width="3" stroke-dasharray="8 7">
+        <path d="M95 504 V536"/><path d="M285 364 V396"/><path d="M475 364 V396"/><path d="M665 364 V396"/><path d="M855 504 V536"/>
+      </g>
+    </svg>
+    <div class="node root" style="left:330px;top:10px;width:300px;height:64px">숨비 할망 Agent</div>
+
+    <div class="node tab" style="left:10px;top:150px;height:60px">오늘</div>
+    <div class="node tab" style="left:200px;top:150px;height:60px">사진</div>
+    <div class="node tab" style="left:390px;top:150px;height:60px">복습</div>
+    <div class="node tab" style="left:580px;top:150px;height:60px">찾기</div>
+    <div class="node tab add" style="left:770px;top:150px;height:60px">나</div>
+
+    <div class="node must" style="left:10px;top:256px;height:108px"><span class="tag">꼭 필요 5</span><b>상황 고르기 버튼</b>식당·시장·바다, 집·이웃 누르기</div>
+    <div class="node must" style="left:10px;top:396px;height:108px"><span class="tag">꼭 필요 1</span><b>일정에 맞는 제주어 제안</b>뜻·예문 카드</div>
+    <div class="node nice" style="left:10px;top:536px;height:108px"><span class="tag">있으면 좋음</span><b>바로 써 먹는 한마디 카드</b></div>
+
+    <div class="node must" style="left:200px;top:256px;height:108px"><span class="tag">꼭 필요 2</span><b>사진으로 번역하기</b>간판·메뉴판 풀이</div>
+    <div class="node nice" style="left:200px;top:396px;height:108px"><span class="tag">있으면 좋음</span><b>출처와 확실도 표시</b>없으면 “확실하지 않음”</div>
+
+    <div class="node must" style="left:390px;top:256px;height:108px"><span class="tag">꼭 필요 3</span><b>복습 퀴즈</b>오늘 배운 말, 틀린 말</div>
+    <div class="node nice" style="left:390px;top:396px;height:108px"><span class="tag">있으면 좋음</span><b>공유 카드</b>오늘의 한마디 저장</div>
+
+    <div class="node add" style="left:580px;top:256px;height:108px"><span class="tag">추가 (기존 기능)</span><b>번역 · 할망과 대화</b>모르는 말을 직접 물어보기</div>
+    <div class="node nice" style="left:580px;top:396px;height:108px"><span class="tag">있으면 좋음</span><b>들은 말 찾기</b>들은 소리로 뜻 찾기</div>
+
+    <div class="node add" style="left:770px;top:256px;height:108px"><span class="tag">추가 (기존 기능)</span><b>유형·하루 목표 설정</b>여행자·학생·이주민, 5~10개</div>
+    <div class="node add" style="left:770px;top:396px;height:108px"><span class="tag">추가 (새 메뉴)</span><b>내 단어장</b>배운 말 모아 보기, 과제용</div>
+    <div class="node nice" style="left:770px;top:536px;height:108px"><span class="tag">나중에</span><b>수업용 모드</b>큰 화면, 함께 퀴즈</div>
+  </div>
+
+  <section class="why">
+    <h2>왜 이렇게 구성했나</h2>
+    <p>지은은 걸어 다니며 한 손으로 쓰므로, 화면 아래 탭 세 개(오늘, 사진, 복습)로 하루의 흐름인 “준비 → 길에서 → 저녁에 되새기기”를 그대로 따르게 했습니다.</p>
+    <p>꼭 필요한 기능 4개는 모두 이 세 탭 안에 들어가고, 일정을 쓰는 대신 상황을 눌러 바로 제안을 받도록 “오늘” 탭의 맨 앞에 두었습니다.</p>
+    <p>있으면 좋음 기능은 점선으로 두어 나중에 떼어 낼 수 있게 했고, 다른 페르소나를 점검해 “찾기”와 “나” 탭(파랑 테두리)을 더했습니다. 근거는 아래 흐름도 뒤의 점검표입니다.</p>
+  </section>
+
+  <section class="flowwrap">
+    <h2>이용 흐름도: 식당 메뉴판 앞의 지은</h2>
+    <div class="situation">
+      <p><b>상황</b>: 점심때 제주의 한 식당 앞. “혼저옵서” 인사를 듣고 들어왔는데, 메뉴판의 몸국과 빙떡이 무슨 음식인지 몰라 망설이고 있습니다.</p>
+      <p><b>하려는 일</b>: 메뉴판 속 모르는 말의 뜻을 알고, 마음 편히 주문하기</p>
+    </div>
+    <div class="legend2">
+      <span><i class="sw2 n"></i>화면에서 하는 일</span>
+      <span><i class="sw2 d"></i>선택 지점</span>
+      <span><i class="sw2 r"></i>헤맬 만한 지점 (빨강, 번호)</span>
+    </div>
+
+    <div class="stage2" role="img" aria-label="지은이 식당 앞에서 앱을 열고 메뉴판 사진을 올려 몸국과 빙떡의 뜻을 알고 주문하기까지의 흐름도. 선택 지점 두 곳과 헤맬 만한 지점 다섯 곳이 빨간색 번호로 표시되어 있음">
+      <div class="lane" style="left:0"><h3>식당 앞</h3></div>
+      <div class="lane" style="left:270px"><h3>오늘 탭</h3></div>
+      <div class="lane" style="left:540px"><h3>사진 탭</h3></div>
+      <div class="lane" style="left:810px"><h3>풀이 결과</h3></div>
+
+      <svg width="1080" height="730" viewBox="0 0 1080 730" aria-hidden="true">
+        <defs>
+          <marker id="ah" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0 0 L10 4 L0 8 Z" fill="#12343B"/></marker>
+          <marker id="ahr" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0 0 L10 4 L0 8 Z" fill="#C62828"/></marker>
+        </defs>
+        <g fill="none" stroke="#12343B" stroke-width="3" marker-end="url(#ah)">
+          <path d="M245 110 H295"/>
+          <path d="M405 150 V190"/>
+          <path d="M515 240 H565"/>
+          <path d="M405 290 V340"/>
+          <path d="M675 300 V340"/>
+          <path d="M785 390 H835"/>
+          <path d="M945 440 V500"/>
+          <path d="M945 590 V665 H245"/>
+        </g>
+        <g fill="none" stroke="#C62828" stroke-width="3" stroke-dasharray="8 6" marker-end="url(#ahr)">
+          <path d="M515 392 H545 V262 H565"/>
+          <path d="M945 440 V478 H675 V500"/>
+        </g>
+      </svg>
+
+      <!-- 식당 앞 -->
+      <div class="fn" style="left:25px;top:70px;height:80px"><b>시작</b>메뉴판의 몸국·빙떡을 몰라 망설임</div>
+      <div class="fn go" style="left:25px;top:620px;height:90px"><b>마침</b>뜻을 알고 주문하기</div>
+
+      <!-- 오늘 탭 -->
+      <div class="fn" style="left:295px;top:70px;height:80px"><b>앱 열기</b>오늘 탭이 첫 화면</div>
+      <div class="dec" style="left:295px;top:190px">무엇부터 할까?</div>
+      <div class="fn bad" style="left:295px;top:340px;height:105px"><b>상황 “식당” 누르기</b>식당에서 쓰는 말 카드가 나옴. 메뉴판 풀이는 없음</div>
+
+      <!-- 사진 탭 -->
+      <div class="fn bad" style="left:565px;top:200px;height:100px"><b>사진 탭: 메뉴판 찍기</b>카메라·앨범 허용 안내가 뜸</div>
+      <div class="fn bad" style="left:565px;top:340px;height:100px"><b>풀이 기다리기</b>AI가 읽는 동안 화면이 멈춘 듯함</div>
+      <div class="fn bad" style="left:565px;top:500px;height:90px"><b>단어장에 없는 말</b>“확실하지 않음”만 나오고 끝남</div>
+
+      <!-- 풀이 결과 -->
+      <div class="dec" style="left:835px;top:340px">단어장에 있나?</div>
+      <div class="fn" style="left:835px;top:500px;height:90px"><b>뜻·유래 카드</b>몸국, 빙떡 풀이를 읽음</div>
+
+      <div class="lbl" style="left:420px;top:158px">앱 열기</div>
+      <div class="lbl" style="left:420px;top:306px">상황 버튼</div>
+      <div class="lbl" style="left:518px;top:214px">사진 탭</div>
+      <div class="lbl r" style="left:550px;top:312px">다시 사진 탭으로</div>
+      <div class="lbl" style="left:700px;top:312px">올리기</div>
+      <div class="lbl" style="left:960px;top:452px">있음</div>
+      <div class="lbl r" style="left:790px;top:456px">없음</div>
+
+      <div class="num" style="left:482px;top:186px">1</div>
+      <div class="num" style="left:745px;top:192px">2</div>
+      <div class="num" style="left:745px;top:332px">3</div>
+      <div class="num" style="left:745px;top:492px">4</div>
+      <div class="num" style="left:470px;top:332px">5</div>
+    </div>
+
+    <ol class="issues">
+      <li><span class="n">1</span><div><b>첫 화면에서 사진 기능을 못 찾을 수 있음</b>지은의 목표는 메뉴판 풀이인데 오늘 탭 첫 화면은 “상황 고르기”가 눈에 띕니다. 오늘 탭에 “사진으로 풀기” 바로가기를 둡니다.</div></li>
+      <li><span class="n">2</span><div><b>카메라 허용 안내에서 멈칫함</b>처음 사진을 찍을 때 허용 팝업이 뜹니다. 왜 필요한지 한 줄로 먼저 알려 주고, 앨범에서 고르는 길도 함께 보여 줍니다.</div></li>
+      <li><span class="n">3</span><div><b>풀이를 기다리는 동안 불안함</b>AI가 읽는 몇 초 동안 반응이 없으면 멈춘 것으로 생각합니다. “할망이 메뉴판을 읽는 중이야” 같은 진행 문구를 보여 줍니다.</div></li>
+      <li><span class="n">4</span><div><b>“확실하지 않음”에서 막다른 길</b>지어내지 않는 것은 옳지만, 그다음 할 일이 없으면 지은이 포기합니다. “글자만 다시 찍기”, “할망에게 물어보기” 같은 다음 길을 함께 보여 줍니다.</div></li>
+      <li><span class="n">5</span><div><b>상황 버튼을 눌렀다가 원하던 것이 아님</b>식당 상황의 말이 나오지만 메뉴판 풀이는 아니라서, 사진 탭으로 되돌아가야 합니다. 식당 카드 맨 아래에 “메뉴판 사진으로 풀기”를 붙입니다.</div></li>
+    </ol>
+    <p class="sub" style="margin-top:14px">이 흐름은 설문이나 실제 사용 관찰이 아니라 기획서와 페르소나를 바탕으로 한 가설입니다. 사용해 보는 시험에서 실제로 헤매는 곳을 확인해야 합니다.</p>
+  </section>
+
+  <section class="flowwrap">
+    <h2>다른 페르소나가 같은 흐름을 따라가면</h2>
+    <p class="sub">도윤, 민서, 선우가 지은과 같은 길(앱 열기 → 오늘 탭 → 상황 또는 사진 → 결과)로 가 본 점검입니다. 설문이나 관찰이 아닌 가설입니다.</p>
+    <table class="check">
+      <tr><th>페르소나</th><th>가려는 일</th><th>막히는 곳</th><th>그래서 추가한 메뉴</th></tr>
+      <tr>
+        <td><b>도윤</b><br>13세 중학생</td>
+        <td>할머니가 하신 말이 무슨 뜻인지 알고, 과제에 쓸 예문 모으기</td>
+        <td><span class="n">A</span> 상황 버튼이 식당·시장·바다뿐이라 “집·가족”이 없음<br><span class="n">B</span> 할머니 말을 찾아줄 곳(찾기 탭)이 점선이라 아직 정해지지 않음<br><span class="n">C</span> 하루 목표 10개를 정하는 곳이 메뉴에 없음<br><span class="n">D</span> 과제에 쓸 말을 모아 볼 곳이 없음</td>
+        <td>오늘 탭 상황에 <b>집·이웃</b> 추가<br>찾기 탭에 <b>번역·할망과 대화</b><br>나 탭에 <b>유형·하루 목표 설정</b>, <b>내 단어장</b></td>
+      </tr>
+      <tr>
+        <td><b>민서</b><br>38세 이주민</td>
+        <td>이웃 어르신이 건넨 말의 뜻을 알고, 하루 10개씩 꾸준히 익히기</td>
+        <td><span class="n">E</span> 상황 버튼에 “이웃”이 없음<br><span class="n">F</span> 복습 탭은 “오늘” 배운 말만 보여 어제까지 배운 말을 볼 수 없음<br><span class="n">G</span> 사진 탭은 쓸 일이 거의 없음<br><span class="n">H</span> 처음 유형(이주민)을 고르는 곳이 없음</td>
+        <td>오늘 탭 상황에 <b>집·이웃</b> 추가<br>나 탭에 <b>내 단어장</b>(누적), <b>유형 설정</b></td>
+      </tr>
+      <tr>
+        <td><b>선우</b><br>44세 교사</td>
+        <td>수업에서 믿을 수 있는 제주어를 아이들과 함께 쓰기</td>
+        <td><span class="n">I</span> 수업용(큰 화면, 함께 퀴즈) 메뉴가 없음<br><span class="n">J</span> 하루 목표를 “직접 설정”하는 곳이 없음<br><span class="n">K</span> 믿을 만한지 보는 “출처와 확실도 표시”가 점선(있으면 좋음)이라 빠질 수 있음<br><span class="n">L</span> 오늘 탭 제안은 개인 일정 기준이라 수업에 맞지 않음</td>
+        <td>나 탭에 <b>유형·하루 목표 설정</b>(직접 설정)<br>나 탭에 <b>수업용 모드</b>(나중에, 점선)</td>
+      </tr>
+    </table>
+    <div class="situation" style="margin-top:18px">
+      <p><b>추가한 메뉴 요약</b></p>
+      <p>① <b>나 탭</b>(새 탭): 유형·하루 목표 설정(시험판에 이미 있는 기능), 내 단어장(새 기능 제안), 수업용 모드(나중에).</p>
+      <p>② <b>찾기 탭</b>에 번역·할망과 대화(시험판에 이미 있는 기능)를 넣어, 모르는 말을 직접 물어볼 길을 만들었습니다.</p>
+      <p>③ <b>오늘 탭 상황 버튼</b>에 집·이웃을 더했습니다. 메뉴가 아니라 선택지 내용의 추가입니다.</p>
+      <p><b>정하지 않은 것</b>: 선우에게 중요한 “출처와 확실도 표시”(K)는 지은 기준으로는 있으면 좋음이라 그대로 두었습니다. 교사 그룹을 첫 사용자로 삼는다면 꼭 필요로 올려야 합니다.</p>
+    </div>
+  </section>
+</main>
+</body>
+</html>
