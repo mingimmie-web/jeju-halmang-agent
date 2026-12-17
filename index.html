@@ -71,6 +71,7 @@
   .chip[aria-pressed="true"]{background:var(--tang)}
   .goal{display:inline-block;background:var(--sea);color:var(--cream);border-radius:999px;padding:4px 18px;font-weight:700;margin-bottom:18px}
   .empty{color:var(--soft)}
+  .actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:16px}
   .notice{font-size:15px;color:var(--soft);margin-top:14px}
 
   /* 사진 */
@@ -303,7 +304,7 @@
       list.forEach(function(j){ if(learned.indexOf(j)<0) learned.push(j); });
       store.set('learned',learned); showGoal();
       var html='<h3 style="font-size:24px;margin-bottom:6px">'+esc(s)+'에 가면 이 말부터</h3><p class="lead" style="margin-bottom:14px">많이 알아도 입에 안 붙으면 소용없어. '+(list.length>1?'두 마디':'한 마디')+'만 알려 줄게.</p><div class="grid2">'+list.map(card).join('')+'</div>';
-      html+='<p style="margin-top:18px"><a class="btn s" href="#photo">메뉴판 사진으로 풀기</a> <a class="btn" href="#quiz">배운 말 복습하기</a></p>';
+      html+='<div class="actions"><a class="btn s" href="#photo">메뉴판 사진으로 풀기</a><a class="btn" href="#quiz">배운 말 복습하기</a></div>';
       if(learned.length>=goal) html+='<p class="goal" style="margin-top:18px">오늘 목표를 다 채웠네! 폭삭 속았수다 <small style="font-weight:400">(수고 많으셨습니다)</small></p>';
       $('#suggest').innerHTML=html;
     });
@@ -319,7 +320,7 @@
     store.set('learned',learned); showGoal();
     out.innerHTML='<h3 style="font-size:24px;margin-bottom:6px">사진은 잘 받았어</h3><p class="lead" style="margin-bottom:12px">할망이 아직 글자는 못 읽어. 대신 식당에서 꼭 듣는 말부터 알려 줄게.</p>'
       +'<div class="grid2">'+S['식당'].map(card).join('')+'</div>'
-      +'<p style="margin-top:14px"><a class="btn p" href="#quiz">배운 말 복습하기</a> <button class="btn g" id="nofound">못 찾았을 때 보기</button></p>'
+      +'<div class="actions"><a class="btn p" href="#quiz">배운 말 복습하기</a><button class="btn g" id="nofound">못 찾았을 때 보기</button></div>'
       +'<p class="notice">고맙수다, 잘 먹고 와! <span>(고맙습니다)</span></p>';
     $('#nofound').addEventListener('click',notFoundState);
   }
@@ -367,7 +368,7 @@
   function endQ(){
     var score=qs.length-wrong.length;
     var list=wrong.length?'<p class="small" style="margin-top:8px">다시 볼 말: '+wrong.map(function(k){return esc(k)+' ('+esc(W[k].ko)+')'}).join(', ')+'</p>':'';
-    $('#quizbox').innerHTML='<h3 style="font-size:28px">오늘도 폭삭 속았수다</h3><p class="small">(수고 많으셨습니다)</p><p class="mean" style="margin-top:10px">'+score+' / '+qs.length+'개 맞혔어. 오늘 목표를 다 채웠네! 틀린 말은 다음에 다시 알려 줄게.</p>'+list+'<p style="margin-top:16px"><button class="btn p" id="again">한 번 더 풀기</button> <a class="btn" href="#top">오늘은 여기까지</a></p>';
+    $('#quizbox').innerHTML='<h3 style="font-size:28px">오늘도 폭삭 속았수다</h3><p class="small">(수고 많으셨습니다)</p><p class="mean" style="margin-top:10px">'+score+' / '+qs.length+'개 맞혔어. 오늘 목표를 다 채웠네! 틀린 말은 다음에 다시 알려 줄게.</p>'+list+'<div class="actions"><button class="btn p" id="again">한 번 더 풀기</button><a class="btn" href="#top">오늘은 여기까지</a></div>';
     $('#again').addEventListener('click',startQuiz);
   }
   startQuiz();
