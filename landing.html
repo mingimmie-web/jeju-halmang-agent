@@ -84,6 +84,16 @@
   .feat h3{font-size:30px;margin-bottom:10px}
   .feat p{font-size:18px;color:var(--soft);max-width:440px}
   .shot{display:flex;justify-content:center}
+  .duo{gap:16px;align-items:flex-start}
+  .duo figure{margin:0;flex:1 1 0;max-width:230px;text-align:center}
+  .duo .phone{max-width:none}
+  .duo figcaption{margin-top:12px;font-weight:700;font-size:16px;color:var(--soft)}
+  .feat.tstart{align-items:start}
+  .tlead{margin-top:6px}
+  .newlink{margin:16px 0 0}
+  .tlist{margin:14px 0 12px;padding-left:20px;color:var(--soft);font-size:17px}
+  .tlist li{margin:4px 0}
+  .tnote{font-size:15px;margin:0 0 20px}
   .shot .browser{width:100%}
 
   /* 숫자 */
@@ -154,6 +164,7 @@
         <p class="one">지금 필요한 제주어, 할망이 알려 줘요.</p>
         <p class="sub">메뉴판 앞에서 멈칫했다면, 사진을 올리거나 있는 곳을 골라 보세요. 다정한 길동무 숨비 할망이 먼저 말을 건네요.</p>
         <div class="cta"><a class="btn tang big" href="index.html">둘러보기 <span aria-hidden="true">→</span></a><a class="more" href="#features">기능 먼저 보기 ↓</a></div>
+        <p class="newlink"><a class="more" href="taste.html">새 기능 · 질문 4개로 내게 맞는 말 받기 →</a></p>
         <p class="note">휴대폰과 컴퓨터 어디서든 열려요. 설치도 가입도 필요 없어요.</p>
       </div>
       <div class="devices">
@@ -231,6 +242,30 @@
         </div>
         <div class="shot">
           <div class="phone"><img src="images/quiz-phone.png" alt="휴대폰 화면: ‘놀멍 쉬멍’이 무슨 뜻일까 퀴즈에서 정답 ‘놀면서 쉬면서’가 초록색으로 표시되고 ‘맞았어! 잘 기억했네.’가 보인다." width="780" height="1560"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 새 기능: 취향 입력 -->
+  <section class="sec" id="taste" aria-labelledby="t-t">
+    <div class="wrap">
+      <p class="eyebrow">새로 생긴 기능</p>
+      <h2 id="t-t">질문 4개로 내게 맞는 말 받기</h2>
+      <div class="feat tstart">
+        <div>
+          <p class="tlead">어떤 길손인지, 어디서 쓸 말인지, 하루에 얼마나 낼 수 있는지, 어떤 말이 궁금한지. 네 가지만 고르면 할망이 말 3개를 골라 줘요.</p>
+          <ul class="tlist">
+            <li>마음에 안 들면 <b>다시 받기</b>, 답을 바꾸려면 <b>입력 바꾸기</b></li>
+            <li><b>결과 복사하기</b>로 친구에게 카톡으로 보내기</li>
+            <li>고른 말은 오늘 화면에 그대로 이어져요</li>
+          </ul>
+          <p class="tnote">지금은 점수 규칙으로 골라요(AI는 아직 연결 전). 말은 모두 사전 확인 전이에요.</p>
+          <a class="btn tang big" href="taste.html">질문 4개 시작하기 <span aria-hidden="true">→</span></a>
+        </div>
+        <div class="shot duo">
+          <figure><div class="phone"><img src="images/feature-taste-input.png" alt="휴대폰 화면: 질문 2/4 ‘어디서 쓸 말이 필요해요?’에서 식당이 선택되어 있다." width="780" height="1560" loading="lazy"></div><figcaption>① 질문에 답해요</figcaption></figure>
+          <figure><div class="phone"><img src="images/feature-taste-result.png" alt="휴대폰 화면: 할망이 고른 말 3개 중 고기국수와 몸국 카드가 그림과 함께 보인다." width="780" height="1560" loading="lazy"></div><figcaption>② 말 3개를 받아요</figcaption></figure>
         </div>
       </div>
     </div>
