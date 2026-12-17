@@ -1,0 +1,21 @@
+# 비밀 파일 (API 키, 토큰, 비밀번호)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+secrets.*
+credentials.json
+*.secret
+
+# 운영체제·편집기 파일
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+
+# 의존성, 로그, 임시 파일
+node_modules/
+*.log
+*.tmp
