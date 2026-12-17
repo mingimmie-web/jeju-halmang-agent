@@ -45,6 +45,8 @@
   .rec .jj{font-family:'Noto Serif KR',Georgia,serif;font-weight:700;font-size:28px;line-height:1.3}
   .rec .mm{font-weight:700}
   .rec .why{margin:6px 0 0;color:var(--soft);font-size:15.5px}
+  .copyrow{margin:6px 0 14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}.copyrow .btn{min-height:44px}.copyrow .cmsg{font-weight:700;color:var(--soft)}
+  .copybox{width:100%;min-height:150px;border:1.5px solid var(--line);border-radius:12px;padding:10px;font:inherit;font-size:15px}
   .rec .chk{display:inline-block;margin-top:8px;font-size:13px;font-weight:700;background:#FFF1C9;border:1.5px solid #C98A00;color:#6b4a00;border-radius:999px;padding:1px 10px}
   .ai{background:#fff;border:1.5px dashed var(--soft);border-radius:16px;padding:12px 16px;margin-bottom:14px;font-size:15.5px;color:var(--soft)}
   .ai b{color:var(--sea)}
@@ -116,6 +118,23 @@ var WORDS=[{"id":1,"j":"혼저옵서","m":"어서 오세요","s":["식당","시�
   var CFG=window.HALMANG_CONFIG||{aiEnabled:false};
   function profile(){return {kind:Q[0].o[A.kind][0],place:Q[1].o[A.place][0],goal:Q[2].o[A.time][2],topic:Q[3].o[A.topic][0]}}
   /* AI에 보낼 요청: 취향 + 후보 단어 (고정 지시는 서버가 prompts/system-prompt.md에서 붙임) */
+  /* 결과 복사하기: 친구에게 카톡으로 보내기 좋은 글 */
+  var COPY=[],SITE_URL='https://mingimmie-web.github.io/jeju-halmang-agent/';
+  function josa(s){var c=s.charCodeAt(s.length-1);return (c>=0xAC00&&c<=0xD7A3&&(c-0xAC00)%28===0)?'를':'을'}
+  function copyText(){
+    var kind=pick('kind')[0];
+    var out=[kind+josa(kind)+' 위한 오늘의 제주어 '+COPY.length+'마디',''];
+    COPY.forEach(function(r,n){out.push((n+1)+'. '+r.j+' · '+r.m);out.push('   '+r.line)});
+    out.push('','(사전 확인 전인 말이에요)','숨비 할망 Agent · '+SITE_URL);
+    return out.join('\n');
+  }
+  function copyBtn(){return COPY.length?'<div class="copyrow"><button class="btn" id="copy" type="button">결과 복사하기</button><span class="cmsg" id="cmsg" role="status"></span></div><div id="cbox"></div>':''}
+  document.addEventListener('click',function(e){
+    if(!e.target||e.target.id!=='copy')return;
+    var txt=copyText(),msg=$('#cmsg');
+    function fail(){msg.textContent='자동 복사가 안 돼요. 아래 글을 눌러서 직접 복사해 주세요.';var b=$('#cbox');b.innerHTML='<textarea class="copybox" readonly></textarea>';var ta=b.firstChild;ta.value=txt;ta.focus();ta.select()}
+    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(function(){msg.textContent='복사했어요! 카톡에 붙여 넣어 보세요.'},fail)}else fail();
+  });
   function buildRequest(){return {feature:'recommend',profile:profile(),candidates:WORDS.map(function(w){return {id:w.id,'제주어':w.j,'뜻':w.m,'상황':w.s,'난이도':w.d,'태그':w.t,'먼저 확인':w.f}})}}
   /* AI 답 검사: 형식이 틀리거나 후보에 없는 단어가 있으면 버리고 규칙 추천으로 대신함 */
   function validate(r){
@@ -133,16 +152,20 @@ var WORDS=[{"id":1,"j":"혼저옵서","m":"어서 오세요","s":["식당","시�
   }
   function ruleHtml(){
     var h='<h3 class="rt">할망이 고른 말 3개</h3>';
+    var items=[];
     recommend().forEach(function(r,n){
       var line=r.why.length?r.why.slice(0,3).join(', ')+'이라 골랐어.':'다른 말과 균형을 맞추려고 골랐어.';
+      items.push({j:r.w.j,m:r.w.m,line:r.why.length?r.why.slice(0,2).join(', ')+'이라 골랐어.':line});
       h+='<div class="rec"><div class="no">추천 '+(n+1)+' · 점수 '+r.sc+'점</div><div class="jj">'+esc(r.w.j)+'</div><div class="mm">'+esc(r.w.m)+'</div><p class="why">'+esc(line)+'</p><span class="chk">확인 필요 · 사전 대조 전</span></div>';
     });
-    return h;
+    COPY=items;
+    return h+copyBtn();
   }
   function aiHtml(v){
     var h='<h3 class="rt">할망이 고른 말<span class="aibadge">AI 추천</span></h3>';
     v.words.forEach(function(r,n){h+='<div class="rec"><div class="no">추천 '+(n+1)+'</div><div class="jj">'+esc(r.w.j)+'</div><div class="mm">'+esc(r.w.m)+'</div><p class="why">'+esc(r.reason)+'</p>'+(r.scene?'<p class="scene">'+esc(r.scene)+'</p>':'')+'<span class="chk">확인 필요 · 사전 대조 전</span></div>'});
-    return h+(v.closing?'<p class="closing">'+esc(v.closing)+'</p>':'');
+    COPY=v.words.map(function(r){return {j:r.w.j,m:r.w.m,line:String(r.reason).split(/(?<=[.!?])\s+/)[0]}});
+    return h+(v.closing?'<p class="closing">'+esc(v.closing)+'</p>':'')+copyBtn();
   }
   function fillRec(){
     var box=$('#recslot');
