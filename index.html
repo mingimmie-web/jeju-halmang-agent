@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>숨비 할망 Agent · 혼저옵서, 제주어</title>
+<meta name="description" content="지금 필요한 제주어를 바로 알려 주는 다정한 길동무, 숨비 할망. 휴대폰과 컴퓨터에서 모두 열리는 제주어 학습 웹사이트.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700&family=Noto+Serif+KR:wght@700&display=swap">
+<style>
+  :root{--sea:#12343B;--tang:#F2A154;--cream:#FBF6EC;--sand:#F1E7D3;--acc:#B34A12;--soft:#3F5559;--line:#D9CDB4;--softl:#CFE0DC}
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--cream);color:var(--sea);font-family:'Noto Sans KR','Malgun Gothic',Arial,sans-serif;font-size:17px;line-height:1.65}
+  h1,h2,h3{font-family:'Noto Serif KR',Georgia,serif;margin:0;line-height:1.3}
+  p{margin:0}
+  a{color:inherit}
+  :focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+
+  /* 위쪽 메뉴 */
+  .top{position:sticky;top:0;z-index:10;background:var(--sea);color:var(--cream);border-bottom:3px solid var(--tang)}
+  .top .wrap{display:flex;align-items:center;gap:8px 20px;flex-wrap:wrap;padding-top:8px;padding-bottom:8px}
+  .brand{font-family:'Noto Serif KR',Georgia,serif;font-weight:700;font-size:19px;text-decoration:none;margin-right:auto;white-space:nowrap}
+  .top nav{display:flex;gap:4px;flex-wrap:wrap}
+  .top nav a{text-decoration:none;font-weight:700;font-size:16px;padding:10px 16px;border-radius:10px;min-height:44px;display:flex;align-items:center}
+  .top nav a:hover,.top nav a.on{background:var(--tang);color:var(--sea)}
+
+  section{scroll-margin-top:84px}
+  .sec{padding:56px 0}
+  .sec.alt{background:var(--sand)}
+  .eyebrow{font-size:15px;font-weight:700;color:var(--acc);letter-spacing:1px;margin-bottom:8px}
+  .sec h2{font-size:32px;margin-bottom:8px}
+  .sec .lead{color:var(--soft);margin-bottom:24px;max-width:680px}
+
+  /* 첫 화면 */
+  .hero{background:var(--sea);color:var(--cream);padding:56px 0 64px}
+  .hero .wrap{display:grid;grid-template-columns:1.3fr 1fr;gap:32px;align-items:center}
+  .hero .eyebrow{color:var(--tang)}
+  .hero h1{font-size:52px;margin-bottom:10px}
+  .hero .what{font-size:22px;color:var(--cream);margin-bottom:18px}
+  .hero .what b{color:var(--tang)}
+  .kw{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:26px}
+  .kw span{border:2px solid var(--tang);border-radius:999px;padding:3px 16px;font-weight:700;font-size:15px}
+  .cta{display:flex;flex-wrap:wrap;gap:12px}
+  .hello{background:var(--cream);color:var(--sea);border-radius:24px;padding:22px}
+  .hello .row{display:flex;gap:14px;align-items:flex-start}
+  .face{flex:none;width:56px;height:56px;border-radius:50%;background:var(--tang);border:3px solid var(--sea);display:flex;align-items:center;justify-content:center;font-family:'Noto Serif KR',Georgia,serif;font-weight:700;font-size:24px}
+  .bubble{background:var(--sea);color:var(--cream);border-radius:6px 18px 18px 18px;padding:12px 16px}
+  .bubble small{display:block;color:var(--softl);font-size:14px;margin-top:2px}
+  .hello .meta{margin-top:14px;font-size:14px;color:var(--soft)}
+
+  /* 버튼과 카드 */
+  .btn{font:inherit;font-weight:700;font-size:18px;min-height:48px;padding:0 24px;border-radius:14px;border:2px solid var(--sea);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;background:transparent;color:var(--sea)}
+  .btn.p{background:var(--sea);color:var(--cream)}
+  .hero .btn.p{background:var(--tang);color:var(--sea);border-color:var(--tang)}
+  .hero .btn.g{color:var(--cream);border-color:var(--cream)}
+  .btn.s{background:var(--tang)}
+  .btn:hover{filter:brightness(1.07)}
+  .card{background:var(--cream);border:2px solid var(--sea);border-radius:18px;padding:18px 20px}
+  .sand .card,.alt .card{background:var(--cream)}
+  .card .tag{font-size:13px;font-weight:700;color:var(--acc);margin-bottom:4px}
+  .card h3{font-size:28px}
+  .card .mean{font-weight:700;margin:2px 0 6px}
+  .card .small{font-size:15px;color:var(--soft)}
+  .card .src{font-size:13px;color:var(--soft);margin-top:10px;border-top:1px dashed var(--soft);padding-top:6px}
+  .card.warn{background:var(--sand);border-style:dashed}
+  .alt .card.warn{background:#fff9ee}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .chips{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:20px}
+  .chip{font:inherit;font-weight:700;font-size:18px;min-height:48px;padding:0 22px;border-radius:999px;border:2px solid var(--sea);background:var(--cream);color:var(--sea);cursor:pointer}
+  .chip[aria-pressed="true"]{background:var(--tang)}
+  .goal{display:inline-block;background:var(--sea);color:var(--cream);border-radius:999px;padding:4px 18px;font-weight:700;margin-bottom:18px}
+  .empty{color:var(--soft)}
+  .notice{font-size:14px;color:var(--soft);margin-top:14px}
+
+  /* 사진 */
+  .drop{border:3px dashed var(--soft);border-radius:20px;padding:28px;text-align:center;background:#fff9ee}
+  .drop.over{background:var(--tang)}
+  .drop input{position:absolute;width:1px;height:1px;opacity:0}
+  .preview{max-width:100%;max-height:320px;border-radius:14px;border:2px solid var(--sea);margin-top:16px}
+  .talk{display:flex;gap:12px;align-items:flex-start;margin:18px 0}
+  .photo-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:start}
+
+  /* 퀴즈 */
+  .opts{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:18px 0}
+  .opt{font:inherit;font-weight:700;font-size:18px;min-height:56px;border-radius:14px;border:2px solid var(--sea);background:var(--cream);cursor:pointer;padding:8px 14px}
+  .opt.ok{background:#cfe9d4}
+  .opt.no{background:#f6d8c8}
+  .progress{font-weight:700;color:var(--acc);margin-bottom:6px}
+  .qword{font-family:'Noto Serif KR',Georgia,serif;font-size:36px;font-weight:700}
+
+  /* 설정 */
+  .radios{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:14px 0 22px}
+  .radios label{display:block;border:2px solid var(--sea);border-radius:14px;padding:12px 14px;cursor:pointer;background:var(--cream);font-weight:700}
+  .radios input{margin-right:8px;accent-color:var(--sea)}
+  .radios label:has(input:checked){background:var(--tang)}
+  .radios small{display:block;font-weight:400;color:var(--soft);font-size:14px}
+  input[type=range]{width:100%;max-width:420px;accent-color:var(--sea);height:32px}
+  .ranget{font-weight:700;font-size:22px}
+
+  footer{background:var(--sea);color:var(--softl);padding:32px 0 40px;font-size:15px}
+  footer a{color:var(--tang)}
+  footer p+p{margin-top:6px}
+
+  @media (max-width:860px){
+    .hero{padding:36px 0 44px}
+    .hero .wrap{grid-template-columns:1fr}
+    .hero h1{font-size:38px}
+    .hero .what{font-size:19px}
+    .sec{padding:40px 0}
+    .sec h2{font-size:26px}
+    .grid2,.photo-grid,.opts{grid-template-columns:1fr}
+    .radios{grid-template-columns:1fr 1fr}
+  }
+  @media (max-width:480px){
+    .brand{font-size:17px}
+    .top nav{width:100%;justify-content:space-between}
+    .top nav a{padding:10px 12px;font-size:15px;flex:1;justify-content:center}
+    section{scroll-margin-top:110px}
+    .radios{grid-template-columns:1fr}
+  }
+  @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#top">숨비 할망 Agent</a>
+    <nav aria-label="주요 메뉴">
+      <a href="#today">오늘</a>
+      <a href="#photo">사진</a>
+      <a href="#quiz">복습</a>
+      <a href="#me">나</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+  <!-- 첫 화면: 무슨 사이트인지 -->
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="wrap">
+      <div>
+        <p class="eyebrow">혼저옵서, 제주어 · 제주어 학습 웹사이트</p>
+        <h1 id="hero-title">숨비 할망 Agent</h1>
+        <p class="what"><b>지금 필요한 제주어</b>를 바로 알려 주는, 다정한 길동무 숨비 할망.<br>식당 메뉴판 사진을 올리거나 오늘 있는 곳을 누르면, 할망이 뜻을 알려 줘요.</p>
+        <div class="kw" aria-label="분위기 키워드"><span>따뜻한</span><span>곁에 있는</span><span>믿음직한</span></div>
+        <div class="cta">
+          <a class="btn p" href="#photo">메뉴판 사진으로 풀기</a>
+          <a class="btn g" href="#today">오늘은 어디 가 볼까?</a>
+        </div>
+      </div>
+      <div class="hello" aria-label="숨비 할망의 인사">
+        <div class="row">
+          <div class="face" aria-hidden="true">할</div>
+          <div class="bubble">혼저옵서예! 나는 바당에서 오십 년 물질한 숨비 할망이여.<small>어서 오세요! 나는 바다에서 오십 년 물질한 숨비 할망이에요.</small></div>
+        </div>
+        <p class="meta">휴대폰과 컴퓨터 어디서든 열려요. 설치도 가입도 필요 없어요.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 오늘 (화면 1, 2) -->
+  <section class="sec" id="today" aria-labelledby="today-t">
+    <div class="wrap">
+      <p class="eyebrow">오늘</p>
+      <h2 id="today-t">오늘은 어디 가 볼까?</h2>
+      <p class="lead">지금 어디 있는지 눌러 봐. 할망이 그 자리에서 쓰는 말을 한두 마디 알려 줄게.</p>
+      <p class="goal" id="goalbar">오늘 0마디 / 5마디</p>
+      <div class="chips" role="group" aria-label="지금 있는 곳 고르기">
+        <button class="chip" data-s="식당" aria-pressed="false">식당</button>
+        <button class="chip" data-s="시장" aria-pressed="false">시장</button>
+        <button class="chip" data-s="바다" aria-pressed="false">바다</button>
+        <button class="chip" data-s="집" aria-pressed="false">집</button>
+        <button class="chip" data-s="이웃" aria-pressed="false">이웃</button>
+      </div>
+      <div id="suggest" aria-live="polite">
+        <p class="empty">아직 고른 곳이 없네. 위에서 하나 눌러 줘.</p>
+      </div>
+      <p class="notice">※ 시안 예시예요. 어느 곳에 어떤 말을 짝지을지는 제주어 사전으로 검증한 뒤 확정해요.</p>
+    </div>
+  </section>
+
+  <!-- 사진 (화면 3) -->
+  <section class="sec alt" id="photo" aria-labelledby="photo-t">
+    <div class="wrap">
+      <p class="eyebrow">사진</p>
+      <h2 id="photo-t">메뉴판을 보여 줘</h2>
+      <p class="lead">사진을 찍거나 골라 줘. 사진은 글자를 읽는 데만 쓸게. 이 시안에서는 사진이 이 기기 밖으로 나가지 않아요.</p>
+      <div class="photo-grid">
+        <div>
+          <label class="drop" id="drop" for="file">
+            <input type="file" id="file" accept="image/*">
+            <p><span class="btn p">사진 찍기 · 올리기</span></p>
+            <p class="small" style="margin-top:12px;color:var(--soft)">휴대폰은 카메라나 앨범, 컴퓨터는 파일 선택 또는 끌어다 놓기</p>
+            <p class="small" style="font-size:14px;color:var(--soft);margin-top:4px">사진을 찍으려면 카메라가 필요해. 글자를 읽는 데만 쓸게.</p>
+          </label>
+          <img id="preview" class="preview" alt="올린 메뉴판 사진 미리보기" hidden>
+        </div>
+        <div id="photoout" aria-live="polite">
+          <p class="empty">사진을 올리면 할망이 한 글자씩 읽어 줄게.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 복습 (화면 4) -->
+  <section class="sec" id="quiz" aria-labelledby="quiz-t">
+    <div class="wrap">
+      <p class="eyebrow">복습</p>
+      <h2 id="quiz-t">오늘 만난 말, 같이 되새겨 볼까?</h2>
+      <p class="lead">어렵지 않아. 틀려도 괜찮아, 할망이 다시 알려 줄게.</p>
+      <div class="card" id="quizbox" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <!-- 나 (화면 5) -->
+  <section class="sec alt" id="me" aria-labelledby="me-t">
+    <div class="wrap">
+      <p class="eyebrow">나</p>
+      <h2 id="me-t">혼저옵서예, 할망이 기다렸어</h2>
+      <p class="lead">어떤 길손인지 알려 주면 하루에 알려 줄 말을 정해 줄게. 선택은 이 기기에만 저장돼요.</p>
+      <fieldset style="border:0;padding:0;margin:0">
+        <legend class="eyebrow" style="padding:0">길손의 유형</legend>
+        <div class="radios">
+          <label><input type="radio" name="kind" value="5">여행 온 길손<small>하루 5마디</small></label>
+          <label><input type="radio" name="kind" value="10">학교 다니는 아이<small>하루 10마디</small></label>
+          <label><input type="radio" name="kind" value="10">이웃이 된 사람<small>하루 10마디</small></label>
+          <label><input type="radio" name="kind" value="7">내가 정할래<small>5~10마디 중에서</small></label>
+        </div>
+      </fieldset>
+      <label for="goal" class="eyebrow" style="display:block">하루 목표</label>
+      <p class="ranget"><span id="goalout">5</span>마디</p>
+      <input type="range" id="goal" min="5" max="10" step="1" value="5" aria-describedby="goalhelp">
+      <p class="notice" id="goalhelp">하루에 몇 마디쯤 배워 볼까? 부담 갖지 말고, 천천히.</p>
+      <p style="margin-top:20px"><button class="btn p" id="save">이걸로 시작할게요</button> <span id="saved" class="notice" role="status"></span></p>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p><b>숨비 할망 Agent · 혼저옵서, 제주어</b> — 이 페이지는 화면 시안입니다. AI 연결 전이라 사진 풀이는 예시 화면만 보여 줘요.</p>
+    <p>제주어는 사전 검증 후 확정합니다. 지금 쓴 제주어는 기획서에 있는 표현(혼저옵서, 하영, 고맙수다, 폭삭 속았수다, 놀멍 쉬멍, 밥 먹언)입니다.</p>
+    <p>구조 <a href="flow.html">메뉴 구조도</a> · <a href="concept.html">콘셉트 보드</a></p>
+  </div>
+</footer>
+
+<script>
+(function(){
+  var $ = function(s){return document.querySelector(s)};
+  var $$ = function(s){return Array.prototype.slice.call(document.querySelectorAll(s))};
+  var store = {
+    get:function(k,d){try{var v=localStorage.getItem(k);return v===null?d:JSON.parse(v)}catch(e){return d}},
+    set:function(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+  };
+  function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+
+  /* 단어 (기획서에 있는 표현) */
+  var W = {
+    '혼저옵서':{ko:'어서 오세요',use:'식당에 들어서면 이 말로 맞아 줘.'},
+    '고맙수다':{ko:'고맙습니다',use:'고마울 때 건네는 말이야.'},
+    '하영':{ko:'많이',use:'할망이 자주 쓰는 말이야.'},
+    '놀멍 쉬멍':{ko:'놀면서 쉬면서',use:'느긋하게 쉬어 가는 제주의 맛이 담긴 말이야.'},
+    '밥 먹언?':{ko:'밥 먹었니?',use:'집에서 안부를 물을 때 쓰는 말이야.'},
+    '폭삭 속았수다':{ko:'수고 많으셨습니다',use:'하루를 마무리하는 인사야.'}
+  };
+  var S = {
+    '식당':['혼저옵서','고맙수다'],
+    '시장':['하영'],
+    '바다':['놀멍 쉬멍'],
+    '집':['밥 먹언?'],
+    '이웃':['폭삭 속았수다']
+  };
+
+  /* 목표와 배운 말 */
+  var goal = store.get('goal',5);
+  var learned = store.get('learned',[]);
+  function showGoal(){ $('#goalbar').textContent = '오늘 '+learned.length+'마디 / '+goal+'마디'; }
+  showGoal();
+
+  /* 오늘 */
+  function card(j){
+    var w=W[j];
+    return '<div class="card"><p class="tag">할망이 고른 말</p><h3>'+esc(j)+'</h3><p class="mean">'+esc(w.ko)+'</p><p class="small">'+esc(w.use)+'</p><p class="src">단어장에서 찾았어 (사전 검증 전)</p></div>';
+  }
+  $$('.chip').forEach(function(b){
+    b.addEventListener('click',function(){
+      $$('.chip').forEach(function(x){x.setAttribute('aria-pressed','false')});
+      b.setAttribute('aria-pressed','true');
+      var s=b.getAttribute('data-s'), list=S[s];
+      list.forEach(function(j){ if(learned.indexOf(j)<0) learned.push(j); });
+      store.set('learned',learned); showGoal();
+      var html='<h3 style="font-size:24px;margin-bottom:6px">'+esc(s)+'에 가면 이 말부터</h3><p class="lead" style="margin-bottom:14px">많이 알아도 입에 안 붙으면 소용없어. '+(list.length>1?'두 마디':'한 마디')+'만 알려 줄게.</p><div class="grid2">'+list.map(card).join('')+'</div>';
+      html+='<p style="margin-top:18px"><a class="btn s" href="#photo">메뉴판 사진으로 풀기</a></p>';
+      if(learned.length>=goal) html+='<p class="goal" style="margin-top:18px">오늘 목표를 다 채웠네! 폭삭 속았수다 <small style="font-weight:400">(수고 많으셨습니다)</small></p>';
+      $('#suggest').innerHTML=html;
+    });
+  });
+
+  /* 사진 (시안: 사진은 이 기기에서 미리보기만, 서버로 보내지 않음) */
+  var out=$('#photoout'), timer=null;
+  function waitingState(){
+    out.innerHTML='<div class="talk"><div class="face" aria-hidden="true">할</div><div class="bubble">할망이 읽는 중이야<small>안경 좀 쓰고… 조금만 기다려 줘.</small></div></div>';
+  }
+  function resultState(){
+    out.innerHTML='<h3 style="font-size:24px;margin-bottom:6px">이런 뜻이었네</h3><p class="lead" style="margin-bottom:12px">읽어 보니 이런 말들이야. 하나씩 천천히 보자.</p>'
+      +'<div class="grid2"><div class="card"><p class="tag">메뉴판에서 찾은 말</p><h3>몸국</h3><p class="small">[뜻과 유래는 단어장을 연결하면 여기에 보여 줘요]</p></div>'
+      +'<div class="card"><p class="tag">메뉴판에서 찾은 말</p><h3>빙떡</h3><p class="small">[뜻과 유래는 단어장을 연결하면 여기에 보여 줘요]</p></div></div>'
+      +'<p class="notice">※ 시안의 예시 화면이에요. 올린 사진을 실제로 읽은 결과가 아니에요.</p>'
+      +'<p style="margin-top:14px"><a class="btn p" href="#today">주문하러 갈게요</a> <a class="btn" href="#quiz">복습하러 가기</a> <button class="btn g" id="nofound">못 찾은 경우 보기</button></p>'
+      +'<p class="notice">고맙수다, 잘 먹고 와! <span>(고맙습니다)</span></p>';
+    $('#nofound').addEventListener('click',notFoundState);
+  }
+  function notFoundState(){
+    out.innerHTML='<div class="card warn"><p class="tag">확실하지 않음</p><h3 style="font-size:24px">할망도 잘 모르겠네</h3><p class="small">글자가 흐려서 그런가 봐. 다시 찍어 볼래, 아니면 할망한테 물어볼래?</p><p class="src">단어장에서 찾지 못했어</p></div>'
+      +'<p style="margin-top:14px"><label class="btn p" for="file" style="cursor:pointer">글자만 다시 찍기</label></p>';
+  }
+  function handleFile(f){
+    if(!f||!/^image\//.test(f.type)) return;
+    var img=$('#preview'); if(img.src) URL.revokeObjectURL(img.src);
+    img.src=URL.createObjectURL(f); img.hidden=false;
+    waitingState(); clearTimeout(timer); timer=setTimeout(resultState,1400);
+  }
+  $('#file').addEventListener('change',function(e){handleFile(e.target.files[0])});
+  var drop=$('#drop');
+  ['dragenter','dragover'].forEach(function(t){drop.addEventListener(t,function(e){e.preventDefault();drop.classList.add('over')})});
+  ['dragleave','drop'].forEach(function(t){drop.addEventListener(t,function(e){e.preventDefault();drop.classList.remove('over')})});
+  drop.addEventListener('drop',function(e){handleFile(e.dataTransfer.files[0])});
+
+  /* 복습 퀴즈 */
+  var keys=Object.keys(W);
+  function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
+  var qs=[], qi=0, wrong=[], answered=false;
+  function startQuiz(){
+    qs=shuffle(keys).slice(0,5); qi=0; wrong=[]; showQ();
+  }
+  function showQ(){
+    answered=false;
+    var k=qs[qi], correct=W[k].ko;
+    var others=shuffle(keys.filter(function(x){return x!==k}).map(function(x){return W[x].ko})).slice(0,3);
+    var opts=shuffle([correct].concat(others));
+    $('#quizbox').innerHTML='<p class="progress">이 말은 무슨 뜻일까? ('+(qi+1)+' / '+qs.length+')</p><p class="qword">'+esc(k)+'</p><div class="opts">'+opts.map(function(o){return '<button class="opt" data-a="'+esc(o)+'">'+esc(o)+'</button>'}).join('')+'</div><p id="fb" class="small" style="color:var(--soft)"></p>';
+    $$('.opt').forEach(function(b){b.addEventListener('click',function(){
+      if(answered) return; answered=true;
+      var ok=b.getAttribute('data-a')===correct;
+      $$('.opt').forEach(function(x){ if(x.getAttribute('data-a')===correct) x.classList.add('ok'); });
+      if(!ok){b.classList.add('no'); wrong.push(k);}
+      $('#fb').textContent= ok ? '맞았어! 잘 기억했네.' : '아깝다. 이 말은 “'+correct+'”이라는 뜻이야. 내일 또 만나자.';
+      var nx=document.createElement('p'); nx.style.marginTop='14px';
+      nx.innerHTML='<button class="btn p" id="next">'+(qi+1<qs.length?'다음 말':'결과 보기')+'</button>';
+      $('#quizbox').appendChild(nx);
+      $('#next').addEventListener('click',function(){ qi++; qi<qs.length?showQ():endQ(); });
+    })});
+  }
+  function endQ(){
+    var score=qs.length-wrong.length;
+    var list=wrong.length?'<p class="small" style="margin-top:8px">다시 볼 말: '+wrong.map(function(k){return esc(k)+' ('+esc(W[k].ko)+')'}).join(', ')+'</p>':'';
+    $('#quizbox').innerHTML='<h3 style="font-size:28px">오늘도 폭삭 속았수다</h3><p class="small">(수고 많으셨습니다)</p><p class="mean" style="margin-top:10px">'+score+' / '+qs.length+'개 맞혔어. 오늘 목표를 다 채웠네! 틀린 말은 다음에 다시 알려 줄게.</p>'+list+'<p style="margin-top:16px"><button class="btn p" id="again">한 번 더 풀기</button> <a class="btn" href="#top">오늘은 여기까지</a></p>';
+    $('#again').addEventListener('click',startQuiz);
+  }
+  startQuiz();
+
+  /* 나 (시작과 설정) */
+  var range=$('#goal'); range.value=goal; $('#goalout').textContent=goal;
+  range.addEventListener('input',function(){$('#goalout').textContent=range.value});
+  $$('input[name=kind]').forEach(function(r){r.addEventListener('change',function(){range.value=r.value;$('#goalout').textContent=r.value})});
+  $('#save').addEventListener('click',function(){
+    goal=parseInt(range.value,10); store.set('goal',goal); showGoal();
+    $('#saved').textContent='저장했어. 오늘 목표는 '+goal+'마디야.';
+  });
+
+  /* 메뉴에서 지금 보는 곳 표시 */
+  var links=$$('.top nav a');
+  var secs=['today','photo','quiz','me'].map(function(id){return document.getElementById(id)});
+  function mark(){
+    var y=window.scrollY+130, cur=null;
+    secs.forEach(function(s){ if(s.offsetTop<=y) cur=s.id; });
+    links.forEach(function(a){ a.classList.toggle('on', a.getAttribute('href')==='#'+cur); });
+  }
+  window.addEventListener('scroll',mark,{passive:true}); mark();
+})();
+</script>
+</body>
+</html>
