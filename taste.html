@@ -46,6 +46,11 @@
   .rec .mm{font-weight:700}
   .rec .why{margin:6px 0 0;color:var(--soft);font-size:15.5px}
   .rec .chk{display:inline-block;margin-top:8px;font-size:13px;font-weight:700;background:#FFF1C9;border:1.5px solid #C98A00;color:#6b4a00;border-radius:999px;padding:1px 10px}
+  .ai{background:#fff;border:1.5px dashed var(--soft);border-radius:16px;padding:12px 16px;margin-bottom:14px;font-size:15.5px;color:var(--soft)}
+  .ai b{color:var(--sea)}
+  .aibadge{display:inline-block;font-size:13px;font-weight:700;background:var(--sea);color:var(--cream);border-radius:999px;padding:1px 10px;margin-left:6px}
+  .scene{margin:6px 0 0;font-size:15.5px}
+  .closing{font-weight:700;margin:4px 0 18px}
   @media (max-width:480px){h2{font-size:23px}.nav .btn:not(.p){padding:0 18px}}
 </style>
 </head>
@@ -57,6 +62,7 @@
   <div class="hello"><div class="face" aria-hidden="true">할</div><p id="say"></p></div>
   <section id="box" aria-live="polite"></section>
 </main>
+<script src="config.js"></script>
 <script>
 (function(){
   var Q=[
@@ -104,26 +110,59 @@ var WORDS=[{"id":1,"j":"혼저옵서","m":"어서 오세요","s":["식당","시�
     window.scrollTo(0,0);
   }
   function pick(k){var q=Q.filter(function(x){return x.k===k})[0];return q.o[A[k]]}
-  function recHtml(){
+  var CFG=window.HALMANG_CONFIG||{aiEnabled:false};
+  function profile(){return {kind:Q[0].o[A.kind][0],place:Q[1].o[A.place][0],goal:Q[2].o[A.time][2],topic:Q[3].o[A.topic][0]}}
+  /* AI에 보낼 요청: 취향 + 후보 단어 (고정 지시는 서버가 prompts/system-prompt.md에서 붙임) */
+  function buildRequest(){return {profile:profile(),candidates:WORDS.map(function(w){return {id:w.id,'제주어':w.j,'뜻':w.m,'상황':w.s,'난이도':w.d,'태그':w.t}})}}
+  /* AI 답 검사: 형식이 틀리거나 후보에 없는 단어가 있으면 버리고 규칙 추천으로 대신함 */
+  function validate(r){
+    if(!r||!Array.isArray(r.words)||!r.words.length||r.words.length>(CFG.maxWords||3))return null;
+    var seen={},out=[];
+    for(var n=0;n<r.words.length;n++){var x=r.words[n],w=WORDS.filter(function(v){return v.id===x.id})[0];
+      if(!w||seen[x.id]||typeof x.reason!=='string'||!x.reason)return null;seen[x.id]=1;out.push({w:w,reason:x.reason,scene:typeof x.scene==='string'?x.scene:''})}
+    return {words:out,closing:typeof r.closing==='string'?r.closing:''};
+  }
+  function askAI(){
+    var ctl=new AbortController(),t=setTimeout(function(){ctl.abort()},CFG.timeoutMs||15000);
+    return fetch(CFG.endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(buildRequest()),signal:ctl.signal})
+      .then(function(r){if(!r.ok)throw new Error('http '+r.status);return r.json()})
+      .then(function(j){clearTimeout(t);var v=validate(j);if(!v)throw new Error('bad format');return v},function(e){clearTimeout(t);throw e});
+  }
+  function ruleHtml(){
     var h='<h3 class="rt">할망이 고른 말 3개</h3>';
     recommend().forEach(function(r,n){
-      var line=r.why.length?r.why.join(', ')+'이라 골랐어.':'다른 말과 균형을 맞추려고 골랐어.';
+      var line=r.why.length?r.why.slice(0,3).join(', ')+'이라 골랐어.':'다른 말과 균형을 맞추려고 골랐어.';
       h+='<div class="rec"><div class="no">추천 '+(n+1)+' · 점수 '+r.sc+'점</div><div class="jj">'+esc(r.w.j)+'</div><div class="mm">'+esc(r.w.m)+'</div><p class="why">'+esc(line)+'</p><span class="chk">확인 필요 · 사전 대조 전</span></div>';
     });
     return h;
+  }
+  function aiHtml(v){
+    var h='<h3 class="rt">할망이 고른 말<span class="aibadge">AI 추천</span></h3>';
+    v.words.forEach(function(r,n){h+='<div class="rec"><div class="no">추천 '+(n+1)+'</div><div class="jj">'+esc(r.w.j)+'</div><div class="mm">'+esc(r.w.m)+'</div><p class="why">'+esc(r.reason)+'</p>'+(r.scene?'<p class="scene">'+esc(r.scene)+'</p>':'')+'<span class="chk">확인 필요 · 사전 대조 전</span></div>'});
+    return h+(v.closing?'<p class="closing">'+esc(v.closing)+'</p>':'');
+  }
+  function fillRec(){
+    var box=$('#recslot');
+    if(!CFG.aiEnabled||!CFG.endpoint){
+      box.innerHTML='<div class="ai"><b>AI 추천</b> · 아직 연결 안 함. 지금은 점수 규칙으로 고른 결과를 보여 줘요.</div>'+ruleHtml();return;
+    }
+    box.innerHTML='<div class="ai" role="status"><b>AI 추천</b> · 할망이 생각하는 중이여…</div>';
+    askAI().then(function(v){box.innerHTML=aiHtml(v)},function(){
+      box.innerHTML='<div class="ai" role="status"><b>AI가 답하지 못했어요.</b> 대신 점수 규칙으로 고른 결과를 보여 줘요.</div>'+ruleHtml()});
   }
   function done(){
     var kind=pick('kind'),place=pick('place'),time=pick('time'),topic=pick('topic');
     $('#prog').textContent='끝났어요';$('#bar').style.width='100%';
     $('#say').innerHTML='폭삭 속았수다! 다 골랐구나.<small>수고하셨어요! 다 골랐네요.</small>';
     $('#box').innerHTML='<h2>할망이 이렇게 준비할게</h2><p class="lead">고른 대로 오늘 화면을 맞춰 줄게.</p>'
-     +recHtml()+'<h3 class="rt">고른 내용</h3><dl class="sum" style="margin-top:0">'
+     +'<div id="recslot" aria-live="polite"></div>'+'<h3 class="rt">고른 내용</h3><dl class="sum" style="margin-top:0">'
      +'<div><dt>길손</dt><dd>'+esc(kind[0])+'</dd></div>'
      +'<div><dt>먼저 열어 줄 곳</dt><dd>'+esc(place[0])+'</dd></div>'
      +'<div><dt>하루 목표</dt><dd>'+time[2]+'마디 ('+esc(time[0])+')</dd></div>'
      +'<div><dt>궁금한 말</dt><dd>'+esc(topic[0])+'</dd></div></dl>'
      +'<p class="note">추천은 점수 규칙으로 고른 시안이에요(docs/추천규칙.md). 단어는 모두 사전 확인 전이라, 오늘 화면에는 ‘먼저 열어 줄 곳’과 ‘하루 목표’만 반영돼요.</p>'
      +'<div class="nav"><button class="btn" id="back">이전</button><button class="btn p" id="go">오늘 화면으로 가기</button></div>';
+    fillRec();
     $('#back').addEventListener('click',function(){i=Q.length-1;render()});
     $('#go').addEventListener('click',function(){
       try{localStorage.setItem('goal',JSON.stringify(time[2]));localStorage.setItem('place',JSON.stringify(place[0]));localStorage.setItem('taste',JSON.stringify({kind:kind[0],topic:topic[0]}))}catch(e){}
