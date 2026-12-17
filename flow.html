@@ -244,6 +244,49 @@
       <p><b>정하지 않은 것</b>: 선우에게 중요한 “출처와 확실도 표시”(K)는 지은 기준으로는 있으면 좋음이라 그대로 두었습니다. 교사 그룹을 첫 사용자로 삼는다면 꼭 필요로 올려야 합니다.</p>
     </div>
   </section>
+
+  <section class="flowwrap">
+    <h2>휴대폰과 웹사이트, 두 형태 모두</h2>
+    <p class="sub">같은 메뉴 구조(오늘, 사진, 복습, 찾기, 나)를 화면 크기에 따라 다르게 배치하는 반응형 웹사이트입니다.</p>
+    <div class="devices">
+      <div class="dev">
+        <h3>휴대폰 (하단 탭)</h3>
+        <div class="phone">
+          <div class="screenbody">본문<br>한 줄로 쌓기<br>큰 버튼</div>
+          <div class="tabbar"><span>오늘</span><span>사진</span><span>복습</span><span>찾기</span><span>나</span></div>
+        </div>
+      </div>
+      <div class="dev">
+        <h3>웹사이트 (상단 메뉴)</h3>
+        <div class="browser">
+          <div class="topbar"><b>숨비 할망</b><span>오늘</span><span>사진</span><span>복습</span><span>찾기</span><span>나</span></div>
+          <div class="cols"><div>상황 버튼<br>목표</div><div>카드 2~3열<br>사진 옆에 결과</div></div>
+        </div>
+      </div>
+    </div>
+    <table class="check" style="margin-top:20px">
+      <tr><th>#</th><th>기기</th><th>헤맬 곳</th><th>대응</th></tr>
+      <tr><td><span class="n">M</span></td><td>휴대폰, 지은</td><td>밝은 야외에서 한 손으로 쓰는데 글자와 버튼이 작으면 놓침</td><td>큰 글자와 큰 버튼, 하단 탭은 엄지 영역</td></tr>
+      <tr><td><span class="n">N</span></td><td>웹사이트, 지은</td><td>컴퓨터에는 촬영 버튼이 없어 사진 번역이 막힘</td><td>파일 선택과 끌어다 놓기로 사진 올리기</td></tr>
+      <tr><td><span class="n">O</span></td><td>웹사이트, 선우</td><td>교실 큰 화면에서 좁은 화면이 작게 떠서 읽기 어려움</td><td>넓은 화면에서 글꼴을 키우고 카드를 열로 배치</td></tr>
+      <tr><td><span class="n">P</span></td><td>휴대폰, 도윤·민서</td><td>과제 작성과 말 모음을 작은 화면에서 보기 불편</td><td>내 단어장은 컴퓨터에서 표로 (후순위)</td></tr>
+      <tr><td><span class="n">Q</span></td><td>둘 다, 모두</td><td>휴대폰에서 배운 말이 컴퓨터에서 이어지지 않음</td><td>처음에는 기기별 저장, 이어 쓰기는 나중에</td></tr>
+    </table>
+    <style>
+      .devices{display:flex;gap:40px;flex-wrap:wrap;align-items:flex-start;margin:12px 0}
+      .dev h3{margin:0 0 8px;font-size:17px}
+      .phone{width:220px;height:380px;border:3px solid var(--dark);border-radius:28px;background:var(--sand);display:flex;flex-direction:column;overflow:hidden}
+      .screenbody{flex:1;display:flex;align-items:center;justify-content:center;text-align:center;font-size:15px;color:var(--soft)}
+      .tabbar{display:flex;border-top:3px solid var(--dark);background:var(--accl)}
+      .tabbar span{flex:1;text-align:center;padding:10px 0;font-size:12px;font-weight:700}
+      .browser{width:520px;max-width:100%;height:300px;border:3px solid var(--dark);border-radius:12px;background:var(--sand);display:flex;flex-direction:column;overflow:hidden}
+      .topbar{display:flex;gap:18px;align-items:center;padding:10px 14px;background:var(--accl);border-bottom:3px solid var(--dark);font-size:14px}
+      .topbar b{margin-right:auto;font-family:'Noto Serif KR',Georgia,serif}
+      .cols{flex:1;display:grid;grid-template-columns:1fr 2fr;gap:12px;padding:14px;color:var(--soft);font-size:15px;text-align:center}
+      .cols div{border:2px dashed var(--soft);border-radius:10px;display:flex;align-items:center;justify-content:center}
+    </style>
+    <p class="sub" style="margin-top:14px">기기별 점검도 설문이나 관찰이 아닌 가설입니다. 자세한 배치는 <code>docs/화면목록.md</code>에 있습니다.</p>
+  </section>
 </main>
 </body>
 </html>
