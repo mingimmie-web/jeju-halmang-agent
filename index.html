@@ -154,6 +154,11 @@
   .card .scene,.card .tip{margin:8px 0 0;font-size:16px;color:var(--soft)}
   .aitag{display:inline-block;margin-top:8px;font-size:13px;font-weight:700;background:#FFF1C9;border:1.5px solid #C98A00;color:#6b4a00;border-radius:999px;padding:1px 10px}
   .wcg{margin:0 0 12px;font-weight:700}
+  .wload{display:flex;align-items:center;gap:10px;margin:0 0 12px;color:var(--soft);font-weight:700}
+  .wload[hidden]{display:none}
+  .spin{width:20px;height:20px;border:3px solid var(--sand);border-top-color:var(--tang);border-radius:50%;animation:sp .9s linear infinite;flex:none}
+  @keyframes sp{to{transform:rotate(360deg)}}
+  @media (prefers-reduced-motion:reduce){.spin{animation:none}}
   @media (max-width:600px){
     .top{background:var(--cream);color:var(--sea);border-bottom:1px solid var(--line)}
     .top .wrap{justify-content:space-between}
@@ -365,12 +370,14 @@
   function wcFill(s,list){
     if(!CFG.aiEnabled||!CFG.endpoint||typeof fetch!=='function'||(CFG.features&&CFG.features.wordCard===false))return;
     var req=wcRequest(s,list),key=JSON.stringify(req),token=++wcToken;
-    function done(v){ if(token===wcToken&&v)wcApply(v,list) }
+    function wl(on){var e=$('#wload');if(e&&token===wcToken)e.hidden=!on}
+    function done(v){ wl(false); if(token===wcToken&&v)wcApply(v,list) }
     if(wcCache[key]){done(wcCache[key]);return}
+    wl(true);
     var ctl=new AbortController(),tm=setTimeout(function(){ctl.abort()},CFG.timeoutMs||15000);
     fetch(CFG.endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(req),signal:ctl.signal})
       .then(function(r){if(!r.ok)throw 0;return r.json()})
-      .then(function(j){clearTimeout(tm);var v=wcValidate(j,req);if(v){wcCache[key]=v;done(v)}},function(){clearTimeout(tm)});
+      .then(function(j){clearTimeout(tm);var v=wcValidate(j,req);if(v){wcCache[key]=v;done(v)}else wl(false)},function(){clearTimeout(tm);wl(false)});
   }
 
   /* 오늘 */
@@ -385,7 +392,7 @@
       var s=b.getAttribute('data-s'), list=S[s];
       list.forEach(function(j){ if(learned.indexOf(j)<0) learned.push(j); });
       store.set('learned',learned); showGoal();
-      var html='<h3 style="font-size:24px;margin-bottom:6px">'+esc(s)+'에 가면 이 말부터</h3><p class="wcg" id="wcg"></p><p class="lead" style="margin-bottom:14px">많이 알아도 입에 안 붙으면 소용없어. '+(list.length>1?'두 마디':'한 마디')+'만 알려 줄게.</p><div class="grid2">'+list.map(card).join('')+'</div>';
+      var html='<h3 style="font-size:24px;margin-bottom:6px">'+esc(s)+'에 가면 이 말부터</h3><p class="wcg" id="wcg"></p><p class="wload" id="wload" role="status" hidden><span class="spin" aria-hidden="true"></span><span>할망이 설명을 쓰는 중이야…</span></p><p class="lead" style="margin-bottom:14px">많이 알아도 입에 안 붙으면 소용없어. '+(list.length>1?'두 마디':'한 마디')+'만 알려 줄게.</p><div class="grid2">'+list.map(card).join('')+'</div>';
       html+='<div class="actions"><a class="btn s" href="#photo">메뉴판 사진으로 풀기</a><a class="btn" href="#quiz">배운 말 복습하기</a></div>';
       if(learned.length>=goal) html+='<p class="goal" style="margin-top:18px">오늘 목표를 다 채웠네! 폭삭 속았수다 <small style="font-weight:400">(수고 많으셨습니다)</small></p>';
       $('#suggest').innerHTML=html;

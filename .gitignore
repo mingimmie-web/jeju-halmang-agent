@@ -29,3 +29,6 @@ service-account*.json
 *.env
 keys.*
 apikey*
+
+# AI 테스트 서버의 임시 요청·답 파일
+devserver/queue/
