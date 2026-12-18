@@ -81,6 +81,7 @@
   .myrec img{width:64px;height:64px;border-radius:12px;object-fit:cover;border:1.5px solid var(--line);display:block}
   .myrec b.j{font-family:'Noto Serif KR',Georgia,serif;font-size:22px}
   .myrec .m{font-weight:700;margin-left:6px}
+  .myrec .okb{display:inline-block;margin-left:8px;font-size:12px;font-weight:700;background:#D7EDDC;color:#1F6B3C;border:1.5px solid #1F6B3C;border-radius:999px;padding:0 8px;vertical-align:middle}
   .myrec .ln{display:block;font-size:15px;color:var(--soft);margin-top:2px}
   .myrec .ai{display:block;font-size:11px;line-height:1.3;margin-top:2px;color:var(--soft);text-align:center}
   .myrec .re{display:inline-block;margin-top:10px;font-weight:700;color:var(--acc)}
@@ -119,13 +120,11 @@
   .qword{font-family:'Noto Serif KR',Georgia,serif;font-size:36px;font-weight:700}
 
   /* 설정 */
-  .radios{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:14px 0 22px}
-  .radios label{display:block;border:2px solid var(--sea);border-radius:14px;padding:12px 14px;cursor:pointer;background:var(--cream);font-weight:700}
-  .radios input{margin-right:8px;accent-color:var(--sea)}
-  .radios label:has(input:checked){background:var(--tang)}
-  .radios small{display:block;font-weight:400;color:var(--soft);font-size:15px}
   input[type=range]{width:100%;max-width:420px;accent-color:var(--sea);height:32px}
   .ranget{font-weight:700;font-size:22px}
+  .mekind{margin:0 0 18px;font-size:16px;color:var(--soft)}
+  .mekind b{color:var(--sea)}
+  .mekind a{color:var(--acc);font-weight:700}
 
   footer{background:var(--sea);color:var(--softl);padding:32px 0 40px;font-size:16px}
   footer a{color:var(--tang)}
@@ -139,7 +138,6 @@
     .sec{padding:40px 0}
     .sec h2{font-size:26px}
     .grid2,.photo-grid,.opts{grid-template-columns:1fr}
-    .radios{grid-template-columns:1fr 1fr}
   }
   @media (max-width:480px){
     .top .wrap{flex-wrap:nowrap;gap:4px;padding-top:4px;padding-bottom:4px}
@@ -151,7 +149,6 @@
     .hello{padding:16px}
     .cta{flex-direction:column}
     .cta .btn{width:100%}
-    .radios{grid-template-columns:1fr}
   }
   @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 
@@ -168,8 +165,6 @@
   .opt.ok{background:var(--okbg);border:2px solid var(--okt);color:var(--okt)}
   .opt.no{background:#fbe3d3;border:2px solid var(--acc);color:var(--acc)}
   .drop{border-radius:24px}
-  .radios label{border:1.5px solid var(--line);background:#fff;border-radius:16px}
-  .radios label:has(input:checked){background:var(--tang100);border:2px solid var(--sea)}
   .qtrack{height:8px;border-radius:999px;background:var(--sand);margin:6px 0 18px;overflow:hidden}
   .qtrack i{display:block;height:100%;background:var(--tang);border-radius:999px}
   .sec h2{letter-spacing:-.01em}
@@ -297,16 +292,8 @@
     <div class="wrap">
       <p class="eyebrow">나</p>
       <h2 id="me-t">혼저옵서예, 할망이 기다렸어</h2>
-      <p class="lead">어떤 길손인지 알려 주면 하루에 알려 줄 말을 정해 줄게. 선택은 이 기기에만 저장돼요.</p>
-      <fieldset style="border:0;padding:0;margin:0">
-        <legend class="eyebrow" style="padding:0">길손의 유형</legend>
-        <div class="radios">
-          <label><input type="radio" name="kind" value="5">여행 온 길손<small>하루 5마디</small></label>
-          <label><input type="radio" name="kind" value="10">학교 다니는 아이<small>하루 10마디</small></label>
-          <label><input type="radio" name="kind" value="10">이웃이 된 사람<small>하루 10마디</small></label>
-          <label><input type="radio" name="kind" value="7">내가 정할래<small>5~10마디 중에서</small></label>
-        </div>
-      </fieldset>
+      <p class="lead">하루에 몇 마디 배울지 정해 줘. 선택은 이 기기에만 저장돼요.</p>
+      <p class="mekind" id="mekind"><a href="taste.html">질문 4개</a>에 답하면 어떤 길손인지 알고, 하루 목표도 맞춰 줄게.</p>
       <label for="goal" class="eyebrow" style="display:block">하루 목표</label>
       <p class="ranget"><span id="goalout">5</span>마디</p>
       <input type="range" id="goal" min="5" max="10" step="1" value="5" aria-describedby="goalhelp">
@@ -424,10 +411,13 @@
   (function(){
     var rec=store.get('rec',null),box=document.getElementById('myrec');
     if(!box||!Array.isArray(rec)||!rec.length)return;
-    var h='<h3>취향으로 고른 말</h3><p class="sub">질문에 답한 대로 할망이 고른 말이야. 모두 사전 확인 전이야.</p><ul>';
+    /* 확인 상태(ok)는 새로 고른 결과에만 들어 있어요. 예전에 저장된 결과면 확인 이야기는 하지 않아요 */
+    var known=rec.every(function(r){return typeof r.ok==='boolean'}),nOK=rec.filter(function(r){return r.ok===true}).length;
+    var sub=!known?'':!nOK?' 모두 사전 확인 전이야.':nOK===rec.length?' 모두 뜻을 사전에서 확인한 말이야.':' 초록 표시는 뜻을 사전에서 확인한 말이야.';
+    var h='<h3>취향으로 고른 말</h3><p class="sub">질문에 답한 대로 할망이 고른 말이야.'+sub+'</p><ul>';
     rec.forEach(function(r){
       var img=r.img&&/^images\/thumb\/[a-z-]+\.jpg$/.test(r.img)?r.img:'';
-      h+='<li'+(img?'':' class="noimg"')+'>'+(img?'<div><img src="'+img+'" alt="" width="64" height="64"><span class="ai">AI로 만든 이미지</span></div>':'')+'<div><b class="j">'+esc(r.j)+'</b><span class="m">'+esc(r.m)+'</span><span class="ln">'+esc(r.line||'')+'</span></div></li>';
+      h+='<li'+(img?'':' class="noimg"')+'>'+(img?'<div><img src="'+img+'" alt="" width="64" height="64"><span class="ai">AI로 만든 이미지</span></div>':'')+'<div><b class="j">'+esc(r.j)+'</b><span class="m">'+esc(r.m)+'</span>'+(r.ok===true&&nOK<rec.length?'<span class="okb">뜻 사전 확인</span>':'')+'<span class="ln">'+esc(r.line||'')+'</span></div></li>';
     });
     box.innerHTML=h+'</ul><a class="re" href="taste.html">다시 고르기 →</a>';
     box.hidden=false;
@@ -520,7 +510,9 @@
   var pl=store.get('place',null); if(pl){var pb=$('.chip[data-s="'+pl+'"]'); if(pb) pb.click(); store.set('place',null);}
   var range=$('#goal'); range.value=goal; $('#goalout').textContent=goal;
   range.addEventListener('input',function(){$('#goalout').textContent=range.value});
-  $$('input[name=kind]').forEach(function(r){r.addEventListener('change',function(){range.value=r.value;$('#goalout').textContent=r.value})});
+  /* 길손 유형은 질문 4개(taste.html)에서만 고르고, 여기서는 고른 결과를 보여 주기만 해요 */
+  var tk=store.get('taste',null);
+  if(tk&&typeof tk.kind==='string'&&tk.kind){var kc=tk.kind.charCodeAt(tk.kind.length-1),kj=(kc>=0xAC00&&kc<=0xD7A3&&(kc-0xAC00)%28===0)?'를':'을';$('#mekind').innerHTML='질문 4개에서 <b>'+esc(tk.kind)+'</b>'+kj+' 골랐어. 바꾸려면 <a href="taste.html">질문 4개 다시 하기</a>.'}
   $('#save').addEventListener('click',function(){
     goal=parseInt(range.value,10); store.set('goal',goal); showGoal();
     $('#saved').textContent='저장했어. 오늘 목표는 '+goal+'마디야.';

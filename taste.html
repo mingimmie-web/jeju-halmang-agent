@@ -48,6 +48,8 @@
   .copyrow{margin:6px 0 14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}.copyrow .btn{min-height:44px}.copyrow .cmsg{font-weight:700;color:var(--soft)}
   .copybox{width:100%;min-height:150px;border:1.5px solid var(--line);border-radius:12px;padding:10px;font:inherit;font-size:15px}
   .rec .chk{display:inline-block;margin-top:8px;font-size:13px;font-weight:700;background:#FFF1C9;border:1.5px solid #C98A00;color:#6b4a00;border-radius:999px;padding:1px 10px}
+  .rec .chk.ok{background:#D7EDDC;border-color:#1F6B3C;color:#1F6B3C}
+  .chknote{font-size:15px;color:var(--soft);margin:6px 0 0}
   .rec.hasimg{display:grid;grid-template-columns:96px 1fr;column-gap:14px;align-items:start}
   .rec.hasimg>.pic{grid-row:1/span 6}
   .pic{width:96px;margin:0}
@@ -101,7 +103,7 @@ var WORDS=[{"id":1,"j":"혼저옵서","m":"어서 오세요","s":["식당","시�
   function fromBook(w){
     if(!w||!w.id||!w['제주어'])return null;
     var im=typeof w['이미지']==='string'&&/^images\/[a-z-]+\.png$/.test(w['이미지'])?w['이미지'].replace(/^images\/(.*)\.png$/,'images/thumb/$1.jpg'):'';
-    var o={id:w.id,j:w['제주어'],m:w['표준어 뜻']||'',s:w['상황']||[],d:w['난이도']||'보통',u:w['어울리는 사용자']||[],t:w['분위기 태그']||[],i:w['한 줄 소개']||'',f:w['확인 우선순위']==='먼저 확인',mn:!!w['메뉴판·간판에 나오는 말']};
+    var o={id:w.id,j:w['제주어'],m:w['표준어 뜻']||'',s:w['상황']||[],d:w['난이도']||'보통',u:w['어울리는 사용자']||[],t:w['분위기 태그']||[],i:w['한 줄 소개']||'',f:w['확인 우선순위']==='먼저 확인',mn:!!w['메뉴판·간판에 나오는 말'],ok:w['확인 상태']==='확인 완료'};
     if(im)o.img=im;
     return o;
   }
@@ -156,8 +158,9 @@ var WORDS=[{"id":1,"j":"혼저옵서","m":"어서 오세요","s":["식당","시�
   function copyText(){
     var kind=pick('kind')[0];
     var out=[kind+josa(kind)+' 위한 오늘의 제주어 '+COPY.length+'마디',''];
-    COPY.forEach(function(r,n){out.push((n+1)+'. '+r.j+' · '+r.m);out.push('   '+r.line)});
-    out.push('','(사전 확인 전인 말이에요)','숨비 할망 Agent · '+SITE_URL);
+    var nOK=COPY.filter(function(r){return r.ok}).length,mix=nOK&&nOK<COPY.length;
+    COPY.forEach(function(r,n){out.push((n+1)+'. '+r.j+' · '+r.m+(mix&&r.ok?' ✓':''));out.push('   '+r.line)});
+    out.push('',!nOK?'(사전 확인 전인 말이에요)':!mix?'(모두 뜻을 사전에서 확인한 말이에요)':'(✓ 표시는 뜻을 사전에서 확인한 말이에요)','숨비 할망 Agent · '+SITE_URL);
     return out.join('\n');
   }
   function actionRow(withCopy){return '<div class="copyrow"><button class="btn" id="again" type="button">다시 받기</button><button class="btn" id="change" type="button">입력 바꾸기</button>'+(withCopy?'<button class="btn" id="copy" type="button">결과 복사하기</button>':'')+'</div><div class="cmsg" id="cmsg" role="status"></div><div id="cbox"></div>'}
@@ -206,6 +209,12 @@ var WORDS=[{"id":1,"j":"혼저옵서","m":"어서 오세요","s":["식당","시�
   }
   /* 단어 그림: 있으면 AI로 만든 이미지(표시 포함), 없으면 프로젝트 색 기본 그림 */
   var DEF='<svg viewBox="0 0 96 96" role="img" aria-label="기본 그림" xmlns="http://www.w3.org/2000/svg"><rect width="96" height="96" fill="#F1E7D3"/><circle cx="64" cy="30" r="13" fill="#F2A154"/><path d="M0 62c12-9 24-9 36 0s24 9 36 0 16-6 24-2V96H0z" fill="#12343B"/><path d="M0 74c12-8 24-8 36 0s24 8 36 0 16-5 24-1V96H0z" fill="#9F410F" opacity=".55"/></svg>';
+  /* 확인 상태 표시: 사전으로 확인한 건 '뜻'뿐이라 초록 표시에도 '뜻'을 넣어요 */
+  function chkBadge(w){return w.ok?'<span class="chk ok">뜻 사전 확인</span>':'<span class="chk">사전 확인 전</span>'}
+  function chkLine(arr){var n=arr.filter(function(r){return r.ok}).length;
+    if(!n)return '단어는 모두 사전 확인 전이에요.';
+    if(n===arr.length)return '고른 말은 모두 뜻을 사전에서 확인했어요. 한 줄 설명은 아직 확인 전이에요.';
+    return '초록 표시는 뜻을 사전에서 확인한 말이에요. 노란 표시는 아직 사전 확인 전이에요.'}
   function pic(w){return '<figure class="pic">'+(w.img?'<img src="'+w.img+'" alt="'+esc(w.j)+' ('+esc(w.m)+')을 떠올리게 하는 그림" width="96" height="96"><small>AI로 만든 이미지</small>':DEF)+'</figure>'}
   function ruleHtml(){
     var h='<h3 class="rt">할망이 고른 말 3개</h3>';
@@ -214,18 +223,18 @@ var WORDS=[{"id":1,"j":"혼저옵서","m":"어서 오세요","s":["식당","시�
     list.forEach(function(r){SHOWN.push(r.w.id)});
     list.forEach(function(r,n){
       var line=r.why.length?r.why.slice(0,3).join(', ')+'이라 골랐어.':'다른 말과 균형을 맞추려고 골랐어.';
-      items.push({id:r.w.id,img:r.w.img||'',j:r.w.j,m:r.w.m,line:r.why.length?r.why.slice(0,2).join(', ')+'이라 골랐어.':line});
-      h+='<div class="rec hasimg" data-wid="'+r.w.id+'">'+pic(r.w)+'<div class="no">추천 '+(n+1)+' · 점수 '+r.sc+'점</div><div class="jj">'+esc(r.w.j)+'</div><div class="mm">'+esc(r.w.m)+'</div><p class="why">'+esc(line)+'</p><span class="chk">확인 필요 · 사전 대조 전</span></div>';
+      items.push({id:r.w.id,img:r.w.img||'',j:r.w.j,m:r.w.m,ok:!!r.w.ok,line:r.why.length?r.why.slice(0,2).join(', ')+'이라 골랐어.':line});
+      h+='<div class="rec hasimg" data-wid="'+r.w.id+'">'+pic(r.w)+'<div class="no">추천 '+(n+1)+' · 점수 '+r.sc+'점</div><div class="jj">'+esc(r.w.j)+'</div><div class="mm">'+esc(r.w.m)+'</div><p class="why">'+esc(line)+'</p>'+chkBadge(r.w)+'</div>';
     });
     COPY=items;
-    return h+copyBtn();
+    return h+'<p class="chknote">'+chkLine(items)+'</p>'+copyBtn();
   }
   function aiHtml(v){
     var h='<h3 class="rt">할망이 고른 말<span class="aibadge">AI 추천</span></h3>';
-    v.words.forEach(function(r,n){h+='<div class="rec hasimg" data-wid="'+r.w.id+'">'+pic(r.w)+'<div class="no">추천 '+(n+1)+'</div><div class="jj">'+esc(r.w.j)+'</div><div class="mm">'+esc(r.w.m)+'</div><p class="why">'+esc(r.reason)+'</p>'+(r.scene?'<p class="scene">'+esc(r.scene)+'</p>':'')+'<span class="chk">확인 필요 · 사전 대조 전</span></div>'});
+    v.words.forEach(function(r,n){h+='<div class="rec hasimg" data-wid="'+r.w.id+'">'+pic(r.w)+'<div class="no">추천 '+(n+1)+'</div><div class="jj">'+esc(r.w.j)+'</div><div class="mm">'+esc(r.w.m)+'</div><p class="why">'+esc(r.reason)+'</p>'+(r.scene?'<p class="scene">'+esc(r.scene)+'</p>':'')+chkBadge(r.w)+'</div>'});
     v.words.forEach(function(r){SHOWN.push(r.w.id)});
-    COPY=v.words.map(function(r){return {id:r.w.id,img:r.w.img||'',j:r.w.j,m:r.w.m,line:String(r.reason).split(/(?<=[.!?])\s+/)[0]}});
-    return h+(v.closing?'<p class="closing">'+esc(v.closing)+'</p>':'')+copyBtn();
+    COPY=v.words.map(function(r){return {id:r.w.id,img:r.w.img||'',j:r.w.j,m:r.w.m,ok:!!r.w.ok,line:String(r.reason).split(/(?<=[.!?])\s+/)[0]}});
+    return h+(v.closing?'<p class="closing">'+esc(v.closing)+'</p>':'')+'<p class="chknote">'+chkLine(COPY)+'</p>'+copyBtn();
   }
   /* 로그인했을 때만 '추천' 기록을 서버에 저장 (로그인 없이 쓰면 아무것도 저장하지 않음) */
   function saveRec(mode,tok,html){
@@ -254,12 +263,12 @@ var WORDS=[{"id":1,"j":"혼저옵서","m":"어서 오세요","s":["식당","시�
      +'<div><dt>먼저 열어 줄 곳</dt><dd>'+esc(place[0])+'</dd></div>'
      +'<div><dt>하루 목표</dt><dd>'+time[2]+'마디 ('+esc(time[0])+')</dd></div>'
      +'<div><dt>궁금한 말</dt><dd>'+esc(topic[0])+'</dd></div></dl>'
-     +'<p class="note">추천은 점수 규칙으로 고른 시안이에요(docs/추천규칙.md). 단어는 모두 사전 확인 전이에요. ‘오늘 화면으로 가기’를 누르면 위에서 고른 말과 ‘먼저 열어 줄 곳’, ‘하루 목표’가 오늘 화면에 그대로 이어져요.</p>'
+     +'<p class="note">추천은 점수 규칙으로 고른 시안이에요(docs/추천규칙.md). ‘오늘 화면으로 가기’를 누르면 위에서 고른 말과 ‘먼저 열어 줄 곳’, ‘하루 목표’가 오늘 화면에 그대로 이어져요.</p>'
      +'<div class="nav"><button class="btn" id="back">이전</button><button class="btn p" id="go">오늘 화면으로 가기</button></div>';
     fillRec();
     $('#back').addEventListener('click',function(){i=Q.length-1;render()});
     $('#go').addEventListener('click',function(){
-      try{localStorage.setItem('goal',JSON.stringify(time[2]));localStorage.setItem('place',JSON.stringify(place[0]));localStorage.setItem('taste',JSON.stringify({kind:kind[0],topic:topic[0]}));if(COPY.length)localStorage.setItem('rec',JSON.stringify(COPY.map(function(r){return {id:r.id,j:r.j,m:r.m,line:r.line,img:r.img}})));else localStorage.removeItem('rec')}catch(e){}
+      try{localStorage.setItem('goal',JSON.stringify(time[2]));localStorage.setItem('place',JSON.stringify(place[0]));localStorage.setItem('taste',JSON.stringify({kind:kind[0],topic:topic[0]}));if(COPY.length)localStorage.setItem('rec',JSON.stringify(COPY.map(function(r){return {id:r.id,j:r.j,m:r.m,line:r.line,img:r.img,ok:!!r.ok}})));else localStorage.removeItem('rec')}catch(e){}
       location.href='index.html#today';
     });
   }
