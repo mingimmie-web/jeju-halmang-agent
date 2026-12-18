@@ -86,6 +86,7 @@
   <section id="box" aria-live="polite"></section>
 </main>
 <script src="config.js"></script>
+<script src="account.js"></script>
 <script>
 (function(){
   var Q=[
@@ -201,26 +202,33 @@ var WORDS=[{"id":1,"j":"혼저옵서","m":"어서 오세요","s":["식당","시�
     list.forEach(function(r,n){
       var line=r.why.length?r.why.slice(0,3).join(', ')+'이라 골랐어.':'다른 말과 균형을 맞추려고 골랐어.';
       items.push({id:r.w.id,img:r.w.img||'',j:r.w.j,m:r.w.m,line:r.why.length?r.why.slice(0,2).join(', ')+'이라 골랐어.':line});
-      h+='<div class="rec hasimg">'+pic(r.w)+'<div class="no">추천 '+(n+1)+' · 점수 '+r.sc+'점</div><div class="jj">'+esc(r.w.j)+'</div><div class="mm">'+esc(r.w.m)+'</div><p class="why">'+esc(line)+'</p><span class="chk">확인 필요 · 사전 대조 전</span></div>';
+      h+='<div class="rec hasimg" data-wid="'+r.w.id+'">'+pic(r.w)+'<div class="no">추천 '+(n+1)+' · 점수 '+r.sc+'점</div><div class="jj">'+esc(r.w.j)+'</div><div class="mm">'+esc(r.w.m)+'</div><p class="why">'+esc(line)+'</p><span class="chk">확인 필요 · 사전 대조 전</span></div>';
     });
     COPY=items;
     return h+copyBtn();
   }
   function aiHtml(v){
     var h='<h3 class="rt">할망이 고른 말<span class="aibadge">AI 추천</span></h3>';
-    v.words.forEach(function(r,n){h+='<div class="rec hasimg">'+pic(r.w)+'<div class="no">추천 '+(n+1)+'</div><div class="jj">'+esc(r.w.j)+'</div><div class="mm">'+esc(r.w.m)+'</div><p class="why">'+esc(r.reason)+'</p>'+(r.scene?'<p class="scene">'+esc(r.scene)+'</p>':'')+'<span class="chk">확인 필요 · 사전 대조 전</span></div>'});
+    v.words.forEach(function(r,n){h+='<div class="rec hasimg" data-wid="'+r.w.id+'">'+pic(r.w)+'<div class="no">추천 '+(n+1)+'</div><div class="jj">'+esc(r.w.j)+'</div><div class="mm">'+esc(r.w.m)+'</div><p class="why">'+esc(r.reason)+'</p>'+(r.scene?'<p class="scene">'+esc(r.scene)+'</p>':'')+'<span class="chk">확인 필요 · 사전 대조 전</span></div>'});
     v.words.forEach(function(r){SHOWN.push(r.w.id)});
     COPY=v.words.map(function(r){return {id:r.w.id,img:r.w.img||'',j:r.w.j,m:r.w.m,line:String(r.reason).split(/(?<=[.!?])\s+/)[0]}});
     return h+(v.closing?'<p class="closing">'+esc(v.closing)+'</p>':'')+copyBtn();
+  }
+  /* 로그인했을 때만 '추천' 기록을 서버에 저장 (로그인 없이 쓰면 아무것도 저장하지 않음) */
+  function saveRec(mode,tok,html){
+    if(tok!==TOK||!window.HalmangAccount)return;
+    var ids=[],re=/data-wid="(\d+)"/g,m;while((m=re.exec(html)))ids.push(parseInt(m[1],10));
+    if(!ids.length)return;
+    HalmangAccount.save('추천',{'길손 유형':pick('kind')[0],'먼저 쓸 곳':pick('place')[0],'하루 시간':pick('time')[0],'궁금한 말':pick('topic')[0],'단어 번호':ids.slice(0,3),'방식':mode});
   }
   function fillRec(){
     var box=$('#recslot'),t0=Date.now(),tok=++TOK;
     var useAI=CFG.aiEnabled&&CFG.endpoint&&!(CFG.features&&CFG.features.recommend===false);
     box.innerHTML=loadingHtml(useAI);
-    function show(html){setTimeout(function(){if(tok!==TOK)return;box.innerHTML=html},Math.max(0,1300-(Date.now()-t0)))}
-    if(!useAI){var h=ruleHtml();show('<div class="ai"><b>AI 추천</b> · 아직 연결 안 함. 지금은 점수 규칙으로 고른 결과를 보여 줘요.</div>'+h);return}
-    askAI().then(function(v){var h=aiHtml(v);show(h)},function(){
-      var h=ruleHtml();show('<div class="ai" role="status"><b>AI가 답하지 못했어요.</b> 대신 점수 규칙으로 고른 결과를 보여 줘요.</div>'+h)});
+    function show(html){setTimeout(function(){if(tok!==TOK)return;box.innerHTML=html;if(window.HalmangAccount)HalmangAccount.favButtons(box)},Math.max(0,1300-(Date.now()-t0)))}
+    if(!useAI){var h=ruleHtml();saveRec('규칙',tok,h);show('<div class="ai"><b>AI 추천</b> · 아직 연결 안 함. 지금은 점수 규칙으로 고른 결과를 보여 줘요.</div>'+h);return}
+    askAI().then(function(v){var h=aiHtml(v);saveRec('AI',tok,h);show(h)},function(){
+      var h=ruleHtml();saveRec('규칙',tok,h);show('<div class="ai" role="status"><b>AI가 답하지 못했어요.</b> 대신 점수 규칙으로 고른 결과를 보여 줘요.</div>'+h)});
   }
   function done(){
     var kind=pick('kind'),place=pick('place'),time=pick('time'),topic=pick('topic');SHOWN=[];

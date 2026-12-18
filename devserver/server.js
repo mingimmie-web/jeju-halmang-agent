@@ -7,6 +7,7 @@ const ROOT=path.resolve(__dirname,'..'), Q=path.join(__dirname,'queue');
 fs.mkdirSync(Q,{recursive:true});
 const PORT=parseInt(process.env.PORT||'8787',10), WAIT_MS=85000;
 const TYPES={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css','.json':'application/json; charset=utf-8','.png':'image/png','.jpg':'image/jpeg','.svg':'image/svg+xml'};
+const accounts=require('./accounts');
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const send=(res,code,body,type)=>{res.writeHead(code,{'Content-Type':type||'text/plain; charset=utf-8','Cache-Control':'no-store'});res.end(body)};
 function agentAlive(){try{return Date.now()-fs.statSync(path.join(Q,'heartbeat')).mtimeMs<20000}catch(e){return false}}
@@ -16,6 +17,7 @@ const server=http.createServer(async(req,res)=>{
     if(req.method==='GET'&&p==='/config.js'){
       return send(res,200,"window.HALMANG_CONFIG={aiEnabled:true,endpoint:'/api/ai',timeoutMs:"+(WAIT_MS+5000)+",maxWords:3,features:{recommend:true,wordCard:true,chat:true},systemPromptFile:'prompts/system-prompt.md'};",TYPES['.js']);
     }
+    if(await accounts.handle(req,res,u,p))return; // 가입·로그인·내 기록
     if(req.method==='GET'&&p==='/api/status') return send(res,200,JSON.stringify({agentAlive:agentAlive()}),TYPES['.json']);
     if(req.method==='POST'&&p==='/api/ai'){
       let body='';for await(const c of req){body+=c;if(body.length>300000)return send(res,413,'too large')}

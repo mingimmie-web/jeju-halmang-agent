@@ -32,3 +32,6 @@ apikey*
 
 # AI 테스트 서버의 임시 요청·답 파일
 devserver/queue/
+
+# 가입자·기록(로그인 기능) 파일: 비밀번호 해시와 개인 기록이 있어 올리지 않음
+devserver/data/

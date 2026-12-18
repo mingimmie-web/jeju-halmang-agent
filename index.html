@@ -314,6 +314,7 @@
 </footer>
 
 <script src="config.js"></script>
+<script src="account.js" data-choose="1"></script>
 <script>
 (function(){
   var $ = function(s){return document.querySelector(s)};
@@ -344,7 +345,17 @@
   /* 목표와 배운 말 */
   var goal = store.get('goal',5);
   var learned = store.get('learned',[]);
-  function showGoal(){ var g='오늘 '+learned.length+'마디 / '+goal+'마디'; $('#goalbar').textContent = g; $('#goalmini').textContent = '오늘 '+learned.length+' / '+goal+'마디'; }
+  function showGoal(){ var g='오늘 '+learned.length+'마디 / '+goal+'마디'; $('#goalbar').textContent = g; $('#goalmini').textContent = '오늘 '+learned.length+' / '+goal+'마디'; sendLearned(); }
+  /* 로그인했을 때만 '배움' 기록을 서버에 저장 (로그인 없이 쓰면 아무것도 저장하지 않음). 같은 내용은 다시 보내지 않음 */
+  function sendLearned(){
+    if(!window.HalmangAccount||!learned.length)return;
+    var d=new Date(),day=d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2),sig=day+'|'+learned.join(',')+'|'+goal;
+    HalmangAccount.ready.then(function(){
+      if(!HalmangAccount.user())return;
+      var k='halmang-sent-'+HalmangAccount.user();try{if(sessionStorage.getItem(k)===sig)return}catch(e){}
+      HalmangAccount.save('배움',{'날짜':day,'배운 말':learned.slice(),'목표':goal}).then(function(r){if(r){try{sessionStorage.setItem(k,sig)}catch(e){}}});
+    });
+  }
   showGoal();
 
   /* AI 단어 카드 설명 (config.js의 aiEnabled가 true일 때만. 실패하면 고정 문구 그대로) */
