@@ -8,6 +8,7 @@ fs.mkdirSync(Q,{recursive:true});
 const PORT=parseInt(process.env.PORT||'8787',10), WAIT_MS=85000;
 const TYPES={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css','.json':'application/json; charset=utf-8','.png':'image/png','.jpg':'image/jpeg','.svg':'image/svg+xml'};
 const accounts=require('./accounts');
+const admin=require('./admin');
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const send=(res,code,body,type)=>{res.writeHead(code,{'Content-Type':type||'text/plain; charset=utf-8','Cache-Control':'no-store'});res.end(body)};
 function agentAlive(){try{return Date.now()-fs.statSync(path.join(Q,'heartbeat')).mtimeMs<20000}catch(e){return false}}
@@ -17,6 +18,7 @@ const server=http.createServer(async(req,res)=>{
     if(req.method==='GET'&&p==='/config.js'){
       return send(res,200,"window.HALMANG_CONFIG={aiEnabled:true,endpoint:'/api/ai',timeoutMs:"+(WAIT_MS+5000)+",maxWords:3,features:{recommend:true,wordCard:true,chat:true},systemPromptFile:'prompts/system-prompt.md'};",TYPES['.js']);
     }
+    if(await admin.handle(req,res,u,p))return; // 관리자 메뉴 (요청마다 관리자인지 서버가 다시 확인)
     if(await accounts.handle(req,res,u,p))return; // 가입·로그인·내 기록
     if(req.method==='GET'&&p==='/api/status') return send(res,200,JSON.stringify({agentAlive:agentAlive()}),TYPES['.json']);
     if(req.method==='POST'&&p==='/api/ai'){
@@ -31,6 +33,8 @@ const server=http.createServer(async(req,res)=>{
         const words=JSON.parse(fs.readFileSync(path.join(ROOT,'words.json'),'utf8')).words.map(w=>{const o={};F.forEach(k=>{if(w[k]!==undefined&&w[k]!=='')o[k]=w[k]});return o});
         j={feature:'chat',question:j.question.trim(),history:hist,'자료':words};
       }
+      // 답변 담당 에이전트가 없으면 85초를 기다리지 않고 바로 실패로 돌려줌 (화면은 곧바로 규칙 답으로 바뀜)
+      if(!agentAlive())return send(res,503,'no agent');
       const id=Date.now().toString(36)+Math.random().toString(36).slice(2,6);
       const rq=path.join(Q,'req-'+id+'.json'),rs=path.join(Q,'resp-'+id+'.json');
       fs.writeFileSync(rq,JSON.stringify({id,request:j}));
@@ -50,8 +54,8 @@ const server=http.createServer(async(req,res)=>{
     }
     if(req.method==='GET'){
       let f=p==='/'?'/index.html':p;
-      // 루트의 화면 파일과 images/ 만 보여 줌 (docs, prompts, devserver, .git 등은 안 보임)
-      if(!/^\/(images\/)?[A-Za-z0-9._-]+\.(html|js|css|json|png|jpg|svg)$/.test(f)||f.startsWith('/.'))return send(res,404,'not found');
+      // 루트의 화면 파일과 images/, images/thumb/ 만 보여 줌 (docs, prompts, devserver, .git 등은 안 보임)
+      if(!/^\/(images\/(thumb\/)?)?[A-Za-z0-9._-]+\.(html|js|css|json|png|jpg|svg)$/.test(f)||f.startsWith('/.'))return send(res,404,'not found');
       const fp=path.join(ROOT,f);if(!fp.startsWith(ROOT)||!fs.existsSync(fp))return send(res,404,'not found');
       return send(res,200,fs.readFileSync(fp),TYPES[path.extname(fp)]||'application/octet-stream');
     }

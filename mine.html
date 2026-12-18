@@ -54,7 +54,7 @@
   var A=window.HalmangAccount,WORDS={},recs=[],filter='전체',openId=null,confirmId=null;
   function el(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!==undefined)e.textContent=txt;return e}
   function api(path,method){var h={'Content-Type':'application/json'};if(method&&method!=='GET')h['X-Halmang']='1';return fetch(path,{method:method||'GET',headers:h,credentials:'same-origin'}).then(function(r){return r.json().then(function(j){return {ok:r.ok,status:r.status,j:j}},function(){return {ok:r.ok,status:r.status,j:{}}})})}
-  function wname(id){var w=WORDS[id];return w?w['제주어']:'(단어 '+id+')'}
+  function wname(id){var w=WORDS[id];return w?w['제주어']:'(삭제된 말)'}
   function wmean(id){var w=WORDS[id];return w?w['표준어 뜻']:''}
   function when(iso){var d=new Date(iso);return isNaN(d)?iso:d.toLocaleString('ko-KR',{year:'numeric',month:'long',day:'numeric',hour:'2-digit',minute:'2-digit'})}
   function summary(r){

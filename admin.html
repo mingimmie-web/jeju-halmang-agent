@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>관리자 메뉴 · 숨비 할망 Agent</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@700&display=swap">
+<style>
+  :root{--sea:#12343B;--tang:#F2A154;--cream:#FBF6EC;--sand:#F1E7D3;--acc:#9F410F;--soft:#3F5559;--line:#E3D8C0}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--cream);color:var(--sea);font-family:'Noto Sans KR','Malgun Gothic',Arial,sans-serif;font-size:16px;line-height:1.65;word-break:keep-all;overflow-wrap:break-word}
+  header{background:var(--sea);color:var(--cream);border-bottom:3px solid var(--tang)}
+  header .in{max-width:980px;margin:0 auto;padding:12px 20px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+  header a{color:var(--cream);text-decoration:none;font-family:'Noto Serif KR',Georgia,serif;font-weight:700;font-size:19px}
+  header a.skip{font-family:inherit;font-size:15px;font-weight:500;opacity:.85}
+  main{max-width:980px;margin:0 auto;padding:24px 20px 140px}
+  h1{font-family:'Noto Serif KR',Georgia,serif;font-size:26px;margin:0 0 6px}
+  h2{font-size:20px;margin:22px 0 8px}
+  h3{font-size:17px;margin:18px 0 6px}
+  p{margin:0 0 12px;color:var(--soft)}
+  .btn{font:inherit;font-weight:700;min-height:44px;padding:0 16px;border-radius:12px;border:2px solid var(--sea);background:#fff;color:var(--sea);cursor:pointer}
+  .btn.p{background:var(--sea);color:var(--cream)}
+  .btn.d{border-color:#8a2d00;color:#8a2d00}
+  .btn.s{min-height:38px;padding:0 12px;font-size:14.5px}
+  .btn[aria-pressed=true]{background:var(--sea);color:var(--cream)}
+  .btn[disabled]{opacity:.5;cursor:not-allowed}
+  .tabs{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+  .msg{background:#fff;border:2px dashed var(--line);border-radius:14px;padding:18px;text-align:center}
+  .ok{background:#E6F2E6;border-radius:10px;padding:8px 12px;margin:0 0 12px;color:#17421a}
+  .warn{color:#8a2d00;background:#FFF1C9;border-radius:10px;padding:8px 12px;margin:0 0 12px}
+  .note{font-size:14px;color:var(--soft);background:var(--sand);border-radius:10px;padding:8px 12px;margin:0 0 12px}
+  .wrap{overflow-x:auto;background:#fff;border:2px solid var(--line);border-radius:14px}
+  table{border-collapse:collapse;width:100%;min-width:560px;font-size:15px}
+  th,td{text-align:left;padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{background:var(--sand);font-size:13.5px;color:var(--soft)}
+  tr:last-child td{border-bottom:0}
+  td.n,th.n{text-align:right;white-space:nowrap}
+  .chip{display:inline-block;font-size:12.5px;font-weight:700;border-radius:999px;padding:0 9px;background:var(--sand);color:var(--acc)}
+  .chip.adm{background:var(--sea);color:var(--cream)}
+  .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:0 0 8px}
+  .tile{background:#fff;border:2px solid var(--line);border-radius:14px;padding:10px 14px}
+  .tile b{display:block;font-size:26px;line-height:1.2}.tile span{font-size:13.5px;color:var(--soft)}
+  .bar{display:inline-block;height:10px;background:var(--tang);border-radius:5px;vertical-align:middle;min-width:2px}
+  .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+  form.f{background:#fff;border:2px solid var(--tang);border-radius:14px;padding:14px 16px}
+  label,.lab{display:block;font-weight:700;margin:12px 0 4px;font-size:15px}
+  .hint{font-size:13px;color:var(--soft);font-weight:400;margin:0 0 4px}
+  input[type=text],select,textarea{width:100%;font:inherit;min-height:44px;padding:6px 12px;border:1.5px solid var(--line);border-radius:12px;background:#fff;color:var(--sea)}
+  textarea{min-height:76px}
+  .checks{display:flex;flex-wrap:wrap;gap:6px 16px}
+  .checks label{display:flex;align-items:center;gap:6px;font-weight:500;margin:0;min-height:36px}
+  .checks input{width:20px;height:20px}
+  .row{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap;align-items:center}
+  .err{color:#8a2d00;background:#FFF1C9;border-radius:10px;padding:8px 12px;margin-top:10px}.err:empty{display:none}
+  .toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 10px;align-items:center}
+  .toolbar input{max-width:260px}
+  .old{color:#8a2d00;text-decoration:line-through}.new{color:#17421a;font-weight:700}
+  .btn:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+</style>
+</head>
+<body>
+<header><div class="in"><a href="index.html">숨비 할망 Agent</a><a class="skip" href="index.html">처음 화면</a></div></header>
+<main>
+  <h1>관리자 메뉴</h1>
+  <p>회원 현황, 이용 기록 통계, 서비스 데이터(단어장)를 볼 수 있어요. 이 화면은 내 컴퓨터 테스트 서버에서만 열려요.</p>
+  <div id="state" role="status" aria-live="polite"></div>
+  <div class="tabs" id="tabs" role="group" aria-label="관리자 메뉴 고르기" hidden></div>
+  <section id="panel" aria-live="polite"></section>
+</main>
+<script src="config.js"></script>
+<script src="account.js"></script>
+<script>
+(function(){
+  var $=function(s){return document.querySelector(s)};
+  var A=window.HalmangAccount,TABS=['회원','통계','서비스 데이터','변경 이력'],tab='회원',WORDS={};
+  var FIELDS=['제주어','다른 표기','표준어 뜻','상황','예문(제주어)','예문 풀이','난이도','어울리는 사용자','분위기 태그','메뉴판·간판에 나오는 말','한 줄 소개','확인 상태','확인 사유','사용 장면','높임·대상','예문 출처','이미지','이미지 출처'];
+  function el(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!==undefined&&txt!==null)e.textContent=txt;return e}
+  function api(path,method,body){
+    var h={'Content-Type':'application/json'};if(method&&method!=='GET')h['X-Halmang']='1';
+    return fetch(path,{method:method||'GET',headers:h,credentials:'same-origin',body:body?JSON.stringify(body):undefined})
+      .then(function(r){return r.json().then(function(j){return {ok:r.ok,status:r.status,j:j}},function(){return {ok:r.ok,status:r.status,j:{}}})});
+  }
+  function when(iso){if(!iso)return '아직 없어요';var d=new Date(iso);return isNaN(d)?iso:d.toLocaleString('ko-KR',{year:'numeric',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})}
+  function note(t,cls){var s=$('#state');s.textContent='';if(t)s.appendChild(el('div',cls||'ok',t))}
+  function panel(){var p=$('#panel');p.textContent='';return p}
+  function msg(text,withLogin){
+    note('');$('#tabs').hidden=true;var p=panel(),m=el('div','msg');m.appendChild(el('p','',text));
+    if(withLogin){var b=el('button','btn p','로그인하러 가기');b.type='button';b.addEventListener('click',function(){A.open()});m.appendChild(b)}
+    p.appendChild(m);
+  }
+  function fail(r){
+    if(r.status===401){msg('로그인이 필요해요.',true)}
+    else if(r.status===403){msg('관리자만 열 수 있는 화면이에요.')}
+    else note(r.j['오류']||'잘 안 됐어요. 다시 해 주세요.','warn');
+  }
+  function table(heads,rows,numCols){
+    var w=el('div','wrap'),t=el('table'),th=el('thead'),tr=el('tr');
+    heads.forEach(function(h,i){var c=el('th',numCols&&numCols.indexOf(i)>=0?'n':'',h);c.scope='col';tr.appendChild(c)});th.appendChild(tr);t.appendChild(th);
+    var tb=el('tbody');rows.forEach(function(r){var tr2=el('tr');r.forEach(function(c,i){var td=el('td',numCols&&numCols.indexOf(i)>=0?'n':'');if(c&&c.nodeType)td.appendChild(c);else td.textContent=c;tr2.appendChild(td)});tb.appendChild(tr2)});
+    t.appendChild(tb);w.appendChild(t);return w;
+  }
+  function wname(id){var w=WORDS[id];return w?w['제주어']:'(삭제된 말)'}
+  function loadWords(){return fetch('words.json',{cache:'no-store'}).then(function(r){return r.json()}).then(function(x){WORDS={};x.words.forEach(function(w){WORDS[w.id]=w})},function(){})}
+
+  /* ── 탭 ── */
+  function drawTabs(){
+    var t=$('#tabs');t.textContent='';t.hidden=false;
+    TABS.forEach(function(k){var b=el('button','btn',k);b.type='button';b.setAttribute('aria-pressed',String(tab===k));b.addEventListener('click',function(){tab=k;note('');drawTabs();show()});t.appendChild(b)});
+  }
+  function show(){
+    if(tab==='회원')members();else if(tab==='통계')stats();else if(tab==='서비스 데이터')words();else logs();
+  }
+
+  /* ── 회원 ── */
+  function members(){
+    api('/api/admin/members').then(function(r){
+      if(!r.ok)return fail(r);
+      var p=panel(),L=r.j['회원'];
+      p.appendChild(el('h2','','회원 현황 ('+L.length+'명)'));
+      p.appendChild(el('div','note','비밀번호와 암호화한 비밀번호(해시)는 서버가 관리자에게도 보내지 않아요. 회원이 쓴 메모도 보이지 않아요.'));
+      p.appendChild(table(['아이디','구분','가입일','마지막 로그인','추천','배움','찜','기록'],L.map(function(m){
+        var b=el('button','btn s','기록 보기');b.type='button';b.setAttribute('aria-label',m['아이디']+' 이용 기록 보기');b.addEventListener('click',function(){memberRecords(m)});
+        var k=m['기록 수'];
+        return [m['아이디'],el('span','chip'+(m['역할']==='관리자'?' adm':''),m['역할']),m['가입일']||'-',when(m['마지막 로그인']),String(k['추천']),String(k['배움']),String(k['찜']),b];
+      }),[4,5,6]));
+    },function(){note('서버에 연결하지 못했어요.','warn')});
+  }
+  function summary(r){
+    var c=r['내용'];
+    if(r['종류']==='추천')return c['먼저 쓸 곳']+' · '+c['하루 시간']+' · 길손 유형 '+c['길손 유형']+' · 추천된 말 '+c['단어 번호'].map(wname).join(', ')+' · '+(c['방식']==='AI'?'AI':'점수 규칙');
+    if(r['종류']==='배움')return c['날짜']+' · 배운 말 '+c['단어 번호'].map(wname).join(', ')+' · 목표 '+c['목표']+'마디'+(c['퀴즈 점수']!==undefined?' · 퀴즈 '+c['퀴즈 점수']+'/'+c['문항 수']:'');
+    return wname(c['단어 번호'])+(c['메모 있음']?' · 메모 있음(내용은 보이지 않아요)':'');
+  }
+  function memberRecords(m){
+    Promise.all([api('/api/admin/members/'+m['번호']+'/records'),loadWords()]).then(function(x){
+      var r=x[0];if(!r.ok)return fail(r);
+      var p=panel(),back=el('button','btn','← 회원 목록');back.type='button';back.addEventListener('click',function(){note('');members()});
+      p.appendChild(back);
+      p.appendChild(el('h2','',r.j['회원']['아이디']+' 님의 이용 기록 ('+r.j['기록'].length+'개)'));
+      p.appendChild(el('div','note','관리자가 이 기록을 열어 본 일은 변경 이력에 남아요.'));
+      if(!r.j['기록'].length){p.appendChild(el('div','msg','아직 기록이 없어요.'));return}
+      p.appendChild(table(['종류','만든 때','내용'],r.j['기록'].map(function(x){return [el('span','chip',x['종류']),when(x['만든 때']),summary(x)]})));
+    });
+  }
+
+  /* ── 통계 ── */
+  function dist(title,list,unit){
+    var d=el('div');d.appendChild(el('h3','',title));
+    if(!list.length)d.appendChild(el('div','msg','아직 보여 줄 항목이 없어요.'));
+    else d.appendChild(table(['항목',unit],list.map(function(x){return [String(x['항목']),String(x['회원 수'])+'명']}),[1]));
+    return d;
+  }
+  function stats(){
+    api('/api/admin/stats').then(function(r){
+      if(!r.ok)return fail(r);
+      var s=r.j,p=panel();
+      p.appendChild(el('h2','','전체 통계'));
+      p.appendChild(el('div','note',s['안내']+' 연습용 계정의 기록이 섞여 있을 수 있어요.'));
+      var tiles=el('div','tiles');
+      [['전체 회원',s['회원']['전체']],['일반 회원',s['회원']['일반']],['관리자',s['회원']['관리자']],['일반 회원 기록',s['기록']['합계']],['추천',s['기록']['추천']],['배움',s['기록']['배움']],['찜',s['기록']['찜']]].forEach(function(t){
+        var d=el('div','tile');d.appendChild(el('b','',String(t[1])));d.appendChild(el('span','',t[0]));tiles.appendChild(d)});
+      p.appendChild(tiles);
+      p.appendChild(el('h3','','최근 14일'));
+      var mx=Math.max(1,Math.max.apply(null,s['날짜별'].map(function(x){return x['기록']})));
+      p.appendChild(table(['날짜','새 가입','기록',''],s['날짜별'].map(function(x){var b=el('span','bar');b.style.width=(x['기록']/mx*160)+'px';b.setAttribute('aria-hidden','true');return [x['날짜'],String(x['가입']),String(x['기록']),b]}),[1,2]));
+      var g=el('div','grid2');g.style.marginTop='14px';
+      g.appendChild(dist('길손 유형',s['길손 유형'],'고른 사람'));g.appendChild(dist('추천 방식',s['추천 방식'],'쓴 사람'));g.appendChild(dist('많이 찜한 말',s['많이 찜한 말'],'찜한 사람'));
+      p.appendChild(g);
+      p.appendChild(el('p','hint','한 사람이 드러나지 않도록 '+s['숨김 기준']+'명 미만이 고른 항목은 숨겼어요.'));
+    },function(){note('서버에 연결하지 못했어요.','warn')});
+  }
+
+  /* ── 서비스 데이터(단어장) ── */
+  var wordState={q:'',st:'전체'};
+  function words(){
+    Promise.all([api('/api/admin/words'),loadWords()]).then(function(x){
+      var r=x[0];if(!r.ok)return fail(r);
+      drawWords(r.j);
+    },function(){note('서버에 연결하지 못했어요.','warn')});
+  }
+  function drawWords(d){
+    var p=panel(),L=d['단어'],use=d['쓰인 기록'];
+    p.appendChild(el('h2','','서비스 데이터: 제주어 단어 ('+L.length+'개)'));
+    p.appendChild(el('div','note','여기서 고친 내용은 단어장 파일(words.json)에 바로 저장돼요. 이 파일은 공개 사이트와 같은 파일이라, GitHub에 올리기 전에는 공개 사이트에 반영되지 않아요. 고칠 때마다 변경 이력에 남아요.'));
+    var tb=el('div','toolbar');
+    var add=el('button','btn p','＋ 새 말 추가');add.type='button';add.addEventListener('click',function(){wordForm(d,null)});
+    var q=el('input');q.type='text';q.placeholder='제주어·뜻 찾기';q.value=wordState.q;q.setAttribute('aria-label','단어 찾기');
+    var sel=el('select');sel.setAttribute('aria-label','확인 상태로 거르기');['전체','확인 필요','확인 완료'].forEach(function(v){var o=el('option','',v==='전체'?'확인 상태: 전체':v);o.value=v;if(v===wordState.st)o.selected=true;sel.appendChild(o)});sel.style.maxWidth='200px';
+    tb.appendChild(add);tb.appendChild(q);tb.appendChild(sel);p.appendChild(tb);
+    var box=el('div');p.appendChild(box);
+    function list(){
+      box.textContent='';wordState.q=q.value;wordState.st=sel.value;
+      var t=q.value.trim(),rows=L.filter(function(w){return (wordState.st==='전체'||w['확인 상태']===wordState.st)&&(!t||(w['제주어']+w['표준어 뜻']+(w['다른 표기']||'')).indexOf(t)>=0)});
+      if(!rows.length){box.appendChild(el('div','msg','맞는 말이 없어요.'));return}
+      box.appendChild(table(['번호','제주어','표준어 뜻','난이도','확인 상태','쓰인 기록',''],rows.map(function(w){
+        var act=el('div');act.style.display='flex';act.style.gap='6px';
+        var e=el('button','btn s','고치기');e.type='button';e.setAttribute('aria-label',w['제주어']+' 고치기');e.addEventListener('click',function(){wordForm(d,w)});
+        var x=el('button','btn s d','지우기');x.type='button';x.setAttribute('aria-label',w['제주어']+' 지우기');x.addEventListener('click',function(){wordDelete(d,w)});
+        act.appendChild(e);act.appendChild(x);
+        return [String(w.id),w['제주어'],w['표준어 뜻'],w['난이도'],el('span','chip',w['확인 상태']),String(use[w.id]||0)+'개',act];
+      }),[0,5]));
+    }
+    q.addEventListener('input',list);sel.addEventListener('change',list);list();
+  }
+  function lab(txt,forId,hint){var l=el('label','',txt);if(forId)l.setAttribute('for',forId);var f=document.createDocumentFragment();f.appendChild(l);if(hint)f.appendChild(el('p','hint',hint));return f}
+  function wordForm(d,w,prefill){
+    var p=panel(),O=d['선택지'],isNew=!w,cur=prefill||w||{'상황':['식당'],'난이도':'쉬움','어울리는 사용자':['여행자'],'분위기 태그':[],'메뉴판·간판에 나오는 말':false,'확인 상태':'확인 필요'};
+    var back=el('button','btn','← 목록으로');back.type='button';back.addEventListener('click',function(){words()});p.appendChild(back);
+    p.appendChild(el('h2','',isNew?'새 말 추가':'‘'+w['제주어']+'’ 고치기'));
+    var form=el('form','f');form.noValidate=true;var C={};
+    function text(k,label,hint,area){var id='f-'+FIELDS.indexOf(k),i=el(area?'textarea':'input');if(!area)i.type='text';i.id=id;i.value=cur[k]===undefined?'':cur[k];C[k]=i;form.appendChild(lab(label,id,hint));form.appendChild(i)}
+    function checks(k,label){var g=el('div','checks');g.setAttribute('role','group');g.setAttribute('aria-label',label);C[k]=[];O[k].forEach(function(v,n){var l=el('label'),c=el('input');c.type='checkbox';c.value=v;c.checked=(cur[k]||[]).indexOf(v)>=0;C[k].push(c);l.appendChild(c);l.appendChild(el('span','',v));g.appendChild(l)});form.appendChild(el('div','lab',label));form.appendChild(g)}
+    function select(k,label){var id='f-'+FIELDS.indexOf(k),s=el('select');s.id=id;O[k].forEach(function(v){var o=el('option','',v);o.value=v;if(cur[k]===v)o.selected=true;s.appendChild(o)});C[k]=s;form.appendChild(lab(label,id));form.appendChild(s)}
+    text('제주어','제주어 *','');text('다른 표기','다른 표기','');text('표준어 뜻','표준어 뜻 *','');
+    checks('상황','쓰이는 상황 * (하나 이상)');select('난이도','난이도');checks('어울리는 사용자','어울리는 사용자 * (하나 이상)');
+    var ti='f-tag',tg=el('input');tg.type='text';tg.id=ti;tg.value=(cur['분위기 태그']||[]).join(', ');C['분위기 태그']=tg;form.appendChild(lab('분위기 태그 *',ti,'쉼표로 나눠 써요. 1~8개, 하나에 10자까지.'));form.appendChild(tg);
+    var mc=el('input');mc.type='checkbox';mc.id='f-menu';mc.checked=!!cur['메뉴판·간판에 나오는 말'];C['메뉴판·간판에 나오는 말']=mc;
+    var ml=el('label');ml.style.display='flex';ml.style.alignItems='center';ml.style.gap='8px';ml.setAttribute('for','f-menu');mc.style.width='20px';mc.style.height='20px';ml.appendChild(mc);ml.appendChild(el('span','','메뉴판·간판에 나오는 말이에요'));form.appendChild(ml);
+    text('한 줄 소개','한 줄 소개 *','');text('예문(제주어)','예문(제주어)','예문은 지어내지 말고, 자료에서 확인한 것만 써 주세요.');text('예문 풀이','예문 풀이','');text('예문 출처','예문 출처','');
+    text('사용 장면','사용 장면','');text('높임·대상','높임·대상','');
+    select('확인 상태','확인 상태');
+    text('확인 사유','확인 사유·근거','‘확인 완료’로 바꿀 때는 어떤 자료로 확인했는지 꼭 적어 주세요(5자 이상).',true);
+    text('이미지','그림 파일','images/ 폴더에 있는 파일 이름. 예: images/welcome.png. 없으면 비워 두세요.');text('이미지 출처','그림 출처','');
+    var er=el('div','err');er.setAttribute('role','alert');form.appendChild(er);
+    var row=el('div','row'),go=el('button','btn p','저장하기');go.type='submit';var no=el('button','btn','취소');no.type='button';no.addEventListener('click',function(){words()});row.appendChild(go);row.appendChild(no);form.appendChild(row);
+    p.appendChild(form);
+    function collect(){
+      var o={};
+      ['제주어','다른 표기','표준어 뜻','예문(제주어)','예문 풀이','한 줄 소개','확인 사유','사용 장면','높임·대상','예문 출처','이미지','이미지 출처'].forEach(function(k){o[k]=C[k].value});
+      o['난이도']=C['난이도'].value;o['확인 상태']=C['확인 상태'].value;
+      ['상황','어울리는 사용자'].forEach(function(k){o[k]=C[k].filter(function(c){return c.checked}).map(function(c){return c.value})});
+      o['분위기 태그']=C['분위기 태그'].value.split(/[,，、]/).map(function(x){return x.trim()}).filter(Boolean);
+      o['메뉴판·간판에 나오는 말']=C['메뉴판·간판에 나오는 말'].checked;
+      return o;
+    }
+    form.addEventListener('submit',function(e){
+      e.preventDefault();er.textContent='';var nw=collect();
+      if(!nw['제주어'].trim()||!nw['표준어 뜻'].trim()||!nw['한 줄 소개'].trim()){er.textContent='제주어, 표준어 뜻, 한 줄 소개는 꼭 써 주세요.';return}
+      if(!nw['상황'].length||!nw['어울리는 사용자'].length){er.textContent='쓰이는 상황과 어울리는 사용자를 하나 이상 골라 주세요.';return}
+      if(!nw['분위기 태그'].length){er.textContent='분위기 태그를 하나 이상 써 주세요.';return}
+      confirmSave(d,w,nw,form);
+    });
+    C['제주어'].focus();
+  }
+  function fmt(v){if(v===undefined||v===null||v==='')return '(비어 있음)';if(Array.isArray(v))return v.join('·');if(v===true)return '예';if(v===false)return '아니요';return String(v)}
+  /* 고치기 전에 한 번 더 확인: 무엇이 어떻게 바뀌는지 보여 주고, '네'를 눌러야 서버에 보냄 */
+  function confirmSave(d,w,nw,form){
+    var p=panel(),isNew=!w,rows=[];
+    FIELDS.forEach(function(k){
+      var a=w?w[k]:undefined,b=nw[k];if((b===''||b===undefined)&&(a===undefined||a===''))return;
+      if(isNew){rows.push([k,el('span','new',fmt(b))]);return}
+      if(JSON.stringify(a===undefined?'':a)===JSON.stringify(b===undefined?'':b))return;
+      var c=el('span');c.appendChild(el('span','old',fmt(a)));c.appendChild(document.createTextNode('  →  '));c.appendChild(el('span','new',fmt(b)));rows.push([k,c]);
+    });
+    p.appendChild(el('h2','',isNew?'이 말을 추가할까요?':'이렇게 고칠까요?'));
+    if(!rows.length){p.appendChild(el('div','msg','바뀐 곳이 없어요.'));var b0=el('button','btn','돌아가기');b0.type='button';b0.style.marginTop='10px';b0.addEventListener('click',function(){wordForm(d,w,nw)});p.appendChild(b0);return}
+    p.appendChild(el('div','warn',isNew?'단어장(words.json)에 새 말이 들어가요. 새 말은 ‘확인 필요’로 시작하는 것이 안전해요.':'단어장(words.json)이 바로 바뀌어요. 바뀐 내용은 변경 이력에 남아요.'));
+    p.appendChild(table(['칸','내용'],rows));
+    var er=el('div','err');er.setAttribute('role','alert');p.appendChild(er);
+    var row=el('div','row'),yes=el('button','btn p',isNew?'네, 추가할게요':'네, 고칠게요');yes.type='button';var back=el('button','btn','돌아가서 더 고치기');back.type='button';
+    back.addEventListener('click',function(){wordForm(d,w,nw)});
+    yes.addEventListener('click',function(){
+      yes.disabled=back.disabled=true;
+      api(isNew?'/api/admin/words':'/api/admin/words/'+w.id,isNew?'POST':'PUT',{'확인':true,'단어':nw}).then(function(r){
+        if(!r.ok){yes.disabled=back.disabled=false;if(r.status===401||r.status===403)return fail(r);er.textContent=r.j['오류']||'저장하지 못했어요.';return}
+        note(isNew?'새 말을 추가했어요: '+r.j['단어']['제주어']:'고쳤어요: '+r.j['단어']['제주어']+' ('+r.j['바뀐 칸'].join(', ')+')');words();
+      },function(){yes.disabled=back.disabled=false;er.textContent='서버에 연결하지 못했어요.'});
+    });
+    row.appendChild(yes);row.appendChild(back);p.appendChild(row);yes.focus();
+  }
+  function wordDelete(d,w){
+    var p=panel(),n=d['쓰인 기록'][w.id]||0;
+    p.appendChild(el('h2','','‘'+w['제주어']+'’ 을(를) 지울까요?'));
+    p.appendChild(el('div','warn','지우면 단어장에서 사라지고 되돌릴 수 없어요(변경 이력에는 지우기 전 내용이 남아요). '+(n?'이 말이 들어 있는 회원 기록이 '+n+'개 있어요. 그 기록에는 ‘(삭제된 말)’로 보여요.':'이 말이 들어 있는 회원 기록은 없어요.')));
+    p.appendChild(table(['번호','제주어','표준어 뜻','확인 상태'],[[String(w.id),w['제주어'],w['표준어 뜻'],w['확인 상태']]]));
+    var er=el('div','err');er.setAttribute('role','alert');p.appendChild(er);
+    var row=el('div','row'),yes=el('button','btn d','네, 지울게요');yes.type='button';var no=el('button','btn','취소');no.type='button';
+    no.addEventListener('click',function(){words()});
+    yes.addEventListener('click',function(){
+      yes.disabled=no.disabled=true;
+      api('/api/admin/words/'+w.id,'DELETE',{'확인':true}).then(function(r){
+        if(!r.ok){yes.disabled=no.disabled=false;if(r.status===401||r.status===403)return fail(r);er.textContent=r.j['오류']||'지우지 못했어요.';return}
+        note('지웠어요: '+w['제주어']);words();
+      },function(){yes.disabled=no.disabled=false;er.textContent='서버에 연결하지 못했어요.'});
+    });
+    row.appendChild(yes);row.appendChild(no);p.appendChild(row);no.focus();
+  }
+
+  /* ── 변경 이력 ── */
+  function logs(){
+    api('/api/admin/log').then(function(r){
+      if(!r.ok)return fail(r);
+      var p=panel(),L=r.j['기록'];
+      p.appendChild(el('h2','','변경 이력 (최근 '+L.length+'개)'));
+      p.appendChild(el('div','note','관리자가 단어장을 고치거나 다른 회원의 기록을 열어 본 일이 남아요. 비밀번호 같은 값은 남기지 않아요.'));
+      if(!L.length){p.appendChild(el('div','msg','아직 없어요.'));return}
+      p.appendChild(table(['때','관리자','한 일','대상','바뀐 칸'],L.map(function(x){
+        var o=x['대상']||{},who=o['제주어']?o['제주어']+' (번호 '+o['단어 번호']+')':(o['회원']||'');
+        return [when(x['때']),x['관리자'],x['일'],who,x['전']&&x['일']==='단어 수정'?Object.keys(x['전']).join(', '):''];
+      })));
+    });
+  }
+
+  A.ready.then(function(){
+    if(!A.serverOn()){msg('관리자 메뉴는 내 컴퓨터 테스트 서버에서만 열려요. 지금 이 주소에서는 쓸 수 없어요.');return}
+    if(!A.user()){msg('관리자 계정으로 로그인해 주세요.',true);return}
+    if(A.role()!=='관리자'){msg('관리자만 열 수 있는 화면이에요.');return}
+    drawTabs();show();
+  });
+  A.onChange(function(){location.reload()});
+})();
+</script>
+</body>
+</html>

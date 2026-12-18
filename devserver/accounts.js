@@ -4,11 +4,17 @@
 // - 로그인 표(세션)는 서버 메모리에만 둠: 서버를 껐다 켜면 다시 로그인해야 함
 // - 기록은 항상 '로그인한 사람의 번호'로만 만들고 읽고 지움 (화면이 보낸 사용자 값은 쓰지 않음)
 const fs=require('fs'),path=require('path'),crypto=require('crypto');
-const DIR=path.join(__dirname,'data'),UF=path.join(DIR,'users.json'),RF=path.join(DIR,'records.json');
-const WORDS=JSON.parse(fs.readFileSync(path.join(__dirname,'..','words.json'),'utf8')).words;
-const IDS=new Set(WORDS.map(w=>w.id));
+// 시험용으로 다른 폴더를 쓰고 싶을 때만 환경 변수로 바꿈 (평소에는 아래 기본 위치)
+const DIR=process.env.HALMANG_DATA_DIR||path.join(__dirname,'data'),UF=path.join(DIR,'users.json'),RF=path.join(DIR,'records.json');
+const WORDS_FILE=process.env.HALMANG_WORDS_FILE||path.join(__dirname,'..','words.json');
 const norm=s=>String(s).replace(/[\s?？!.,]/g,'');
-const BYNAME=new Map(WORDS.map(w=>[norm(w['제주어']),w.id]));
+let IDS=new Set(),BYNAME=new Map();
+// 단어장이 바뀌면(관리자가 고치면) 새로 읽음: 기록 저장 때 쓰는 '있는 단어 번호' 표를 다시 만듦
+function refreshWords(){const W=JSON.parse(fs.readFileSync(WORDS_FILE,'utf8')).words;IDS=new Set(W.map(w=>w.id));BYNAME=new Map(W.map(w=>[norm(w['제주어']),w.id]))}
+refreshWords();
+const localDate=()=>{const x=new Date();return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')};
+const ROLE_USER='일반',ROLE_ADMIN='관리자';
+const roleOf=u=>u&&u['역할']===ROLE_ADMIN?ROLE_ADMIN:ROLE_USER; // 칸이 없는 예전 가입자는 '일반'
 const METHOD='scrypt N=16384 r=8 p=1';
 const SESSIONS=new Map(),FAILS=new Map();
 const SESSION_MS=8*3600*1000,MAX_FAIL=5,LOCK_MS=60000,MAX_REC=300;
@@ -70,7 +76,7 @@ async function handle(req,res,u,p){
   try{
     // 다른 사이트의 글이 대신 보내는 요청을 막기 위해, 바꾸는 요청에는 표시 머리글을 요구함
     if(req.method!=='GET'&&req.headers['x-halmang']!=='1')return json(res,403,{'오류':'허용되지 않은 요청이에요.'}),true;
-    if(p==='/api/me'&&req.method==='GET'){const m=whoami(req);return json(res,200,{'로그인':!!m,'아이디':m?m['아이디']:null}),true}
+    if(p==='/api/me'&&req.method==='GET'){const m=whoami(req);return json(res,200,{'로그인':!!m,'아이디':m?m['아이디']:null,'역할':m?roleOf(m):null}),true}
     if(p==='/api/signup'&&req.method==='POST'){
       const b=await body(req),id=typeof b['아이디']==='string'?b['아이디'].trim().toLowerCase():'',pw=b['비밀번호'];
       if(!/^[a-z0-9_]{3,20}$/.test(id))return json(res,400,{'오류':'아이디는 영문 소문자·숫자·밑줄(_) 3~20자로 만들어 주세요.'}),true;
@@ -79,10 +85,10 @@ async function handle(req,res,u,p){
       const users=load(UF,'users');
       if(users.some(x=>x['아이디']===id))return json(res,409,{'오류':'이미 있는 아이디예요.'}),true;
       const salt=crypto.randomBytes(16).toString('hex'),uid='u_'+crypto.randomBytes(8).toString('hex');
-      users.push({'번호':uid,'아이디':id,'비밀번호 해시':hashPw(pw,salt),'솔트':salt,'해시 방식':METHOD,'가입일':new Date().toISOString().slice(0,10)});
+      users.push({'번호':uid,'아이디':id,'비밀번호 해시':hashPw(pw,salt),'솔트':salt,'해시 방식':METHOD,'역할':ROLE_USER,'가입일':localDate(),'마지막 로그인':new Date().toISOString()}); // 역할은 가입 화면이 보낸 값과 상관없이 항상 '일반'
       save(UF,'users',users);
       const t=crypto.randomBytes(32).toString('hex');SESSIONS.set(t,{uid,exp:Date.now()+SESSION_MS});
-      return json(res,201,{'아이디':id},{'Set-Cookie':setCookie(t,SESSION_MS/1000)}),true;
+      return json(res,201,{'아이디':id,'역할':ROLE_USER},{'Set-Cookie':setCookie(t,SESSION_MS/1000)}),true;
     }
     if(p==='/api/login'&&req.method==='POST'){
       const b=await body(req),id=typeof b['아이디']==='string'?b['아이디'].trim().toLowerCase():'',pw=typeof b['비밀번호']==='string'?b['비밀번호']:'';
@@ -95,8 +101,9 @@ async function handle(req,res,u,p){
         return json(res,401,{'오류':'아이디나 비밀번호가 맞지 않아요.'}),true;
       }
       FAILS.delete(key);
+      {const us=load(UF,'users'),me2=us.find(x=>x['번호']===user['번호']);if(me2){me2['마지막 로그인']=new Date().toISOString();save(UF,'users',us)}}
       const t=crypto.randomBytes(32).toString('hex');SESSIONS.set(t,{uid:user['번호'],exp:Date.now()+SESSION_MS});
-      return json(res,200,{'아이디':user['아이디']},{'Set-Cookie':setCookie(t,SESSION_MS/1000)}),true;
+      return json(res,200,{'아이디':user['아이디'],'역할':roleOf(user)},{'Set-Cookie':setCookie(t,SESSION_MS/1000)}),true;
     }
     if(p==='/api/logout'&&req.method==='POST'){const t=cookie(req,'halmang_sid');if(t)SESSIONS.delete(t);return json(res,200,{ok:true},{'Set-Cookie':setCookie('',0)}),true}
 
@@ -132,4 +139,5 @@ async function handle(req,res,u,p){
     return json(res,400,{'오류':'요청을 읽지 못했어요.'}),true;
   }
 }
-module.exports={handle};
+// 관리자 기능(admin.js)이 같은 파일·같은 로그인 표를 쓰도록 필요한 것만 내보냄
+module.exports={handle,whoami,roleOf,json,body,load,save,UF,RF,DIR,WORDS_FILE,refreshWords,hashPw,METHOD,ROLE_USER,ROLE_ADMIN,SESSIONS};

@@ -5,13 +5,13 @@
    - 비밀번호는 이 화면에 저장하지 않고 서버로만 보내요. */
 (function(){
   if(window.HalmangAccount)return;
-  var me=null,serverOn=false,listeners=[];
+  var me=null,role=null,serverOn=false,listeners=[];
   function api(path,method,body){
     var h={'Content-Type':'application/json'};if(method&&method!=='GET')h['X-Halmang']='1';
     return fetch(path,{method:method||'GET',headers:h,credentials:'same-origin',body:body?JSON.stringify(body):undefined})
       .then(function(r){return r.json().then(function(j){return {ok:r.ok,status:r.status,j:j}},function(){return {ok:r.ok,status:r.status,j:{}}})});
   }
-  var ready=api('/api/me').then(function(r){serverOn=!!(r.ok&&typeof r.j['로그인']==='boolean');me=serverOn&&r.j['로그인']?r.j['아이디']:null},function(){serverOn=false;me=null});
+  var ready=api('/api/me').then(function(r){serverOn=!!(r.ok&&typeof r.j['로그인']==='boolean');me=serverOn&&r.j['로그인']?r.j['아이디']:null;role=me?r.j['역할']||'일반':null},function(){serverOn=false;me=null});
   function emit(){listeners.forEach(function(f){try{f(me)}catch(e){}})}
 
   var host=document.createElement('div');host.id='halmang-account';
@@ -61,13 +61,15 @@
     if(me){
       var b=el('b',me+'님 로그인 중');pill.appendChild(b);
       pill.appendChild(el('a','내 기록',{href:'mine.html'}));
+      /* 관리자 메뉴 링크는 관리자에게만 보여요. (진짜 막는 곳은 서버예요: 링크를 알아도 일반 회원의 관리자 요청은 서버가 거절해요.) */
+      if(role==='관리자')pill.appendChild(el('a','관리자 메뉴',{href:'admin.html'}));
       var o=el('button','로그아웃',{type:'button'});o.addEventListener('click',logout);pill.appendChild(o);
     }else{
       pill.appendChild(el('span','로그인 없이 쓰는 중 · 내 기록은 저장되지 않아요'));
       var l=el('button','로그인',{type:'button'});l.addEventListener('click',function(){openForm()});pill.appendChild(l);
     }
   }
-  function logout(){api('/api/logout','POST').then(function(){me=null;try{sessionStorage.setItem('halmang-mode','guest')}catch(e){}renderPill();emit();toast('로그아웃했어요.')})}
+  function logout(){api('/api/logout','POST').then(function(){me=null;role=null;try{sessionStorage.setItem('halmang-mode','guest')}catch(e){}renderPill();emit();toast('로그아웃했어요.')})}
 
   /* 선택 화면과 로그인 창 */
   var lastFocus=null;
@@ -102,7 +104,7 @@
       api(path,'POST',{'아이디':ia.value,'비밀번호':ip.value}).then(function(r){
         bl.disabled=bs.disabled=false;
         if(!r.ok){er.textContent=r.j['오류']||'잘 안 됐어요. 다시 해 주세요.';return}
-        me=r.j['아이디'];ip.value='';try{sessionStorage.setItem('halmang-mode','user')}catch(e){}
+        me=r.j['아이디'];role=r.j['역할']||'일반';ip.value='';try{sessionStorage.setItem('halmang-mode','user')}catch(e){}
         hide();renderPill();emit();toast(me+'님, 어서 오세요. 이제부터 기록이 저장돼요.');
       },function(){bl.disabled=bs.disabled=false;er.textContent='서버에 연결하지 못했어요.'});
     }
@@ -127,7 +129,7 @@
       if(!serverOn||!me)return null;
       return api('/api/records','POST',{'종류':kind,'내용':content}).then(function(r){
         if(r.ok){toast('내 기록에 저장했어요 ('+kind+')');return r.j}
-        if(r.status===401){me=null;renderPill();emit()}
+        if(r.status===401){me=null;role=null;renderPill();emit()}
         return null;
       },function(){return null});
     });
@@ -147,7 +149,7 @@
     });
   }
 
-  window.HalmangAccount={ready:ready,user:function(){return me},serverOn:function(){return serverOn},save:save,favButtons:favButtons,open:function(){openForm()},onChange:function(f){listeners.push(f)}};
+  window.HalmangAccount={ready:ready,user:function(){return me},role:function(){return role},serverOn:function(){return serverOn},save:save,favButtons:favButtons,open:function(){openForm()},onChange:function(f){listeners.push(f)}};
 
   function init(){
     document.body.appendChild(host);place();window.addEventListener('resize',place);
