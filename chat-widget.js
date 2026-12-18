@@ -57,13 +57,18 @@
     var fab=$('#fab'),panel=$('#panel'),log=$('#log'),q=$('#q'),send=$('#send'),noteEl=$('#note');
     var busy=false,ALLOW=null,WORDS=null,HIST=[],MSGS=[],chipsEl=null,lastWord=null,pg=0;
     var KEY='halmang-chat';
-    var NOTE_AI='단어는 모두 사전 확인 전이에요. 답은 AI가 단어장만 보고 쓴 거예요.';
-    var NOTE_RULE='단어는 모두 사전 확인 전이에요. 지금은 AI 없이 단어장에서 바로 찾아 답해요.';
-    var NOTE_FALL='AI 연결이 안 돼서 단어장에서 바로 찾아 답했어요. 단어는 모두 사전 확인 전이에요.';
-    noteEl.textContent=ON?NOTE_AI:NOTE_RULE;
+    /* 아래 안내의 앞부분: 단어장을 읽은 뒤 '확인 완료' 개수로 바꿔요(읽기 전에는 일반 문장) */
+    var NOTE_W='뜻을 사전에서 확인한 단어도 있고, 아직 확인 전인 단어도 있어요.';
+    function NOTE_AI(){return NOTE_W+' 답은 AI가 단어장만 보고 쓴 거예요.'}
+    function NOTE_RULE(){return NOTE_W+' 지금은 AI 없이 단어장에서 바로 찾아 답해요.'}
+    function NOTE_FALL(){return 'AI 연결이 안 돼서 단어장에서 바로 찾아 답했어요. '+NOTE_W}
+    noteEl.textContent=ON?NOTE_AI():NOTE_RULE();
     var NONE='저장된 정보에는 없어요.';
     var PLAN='나는 물어보는 말에 답만 해요. 코스나 계획은 짜 주지 않아요.';
     var CHECK=' (사전 확인 전이에요)';
+    /* 단어마다 확인 상태에 맞는 꼬리말. 사전으로 확인한 건 '뜻'뿐이라, 다른 내용(쓰는 때·높임·예문 등)은 확인 전이라고 말해요 */
+    function isOK(w){return w&&w['확인 상태']==='확인 완료'}
+    function chk(w,it){if(!isOK(w))return CHECK;return it==='mean'?' (뜻은 사전에서 확인했어요)':' (뜻은 사전에서 확인했지만, 이 내용은 아직 확인 전이에요)'}
 
     /* 아이콘 위치: 휴대폰 화면 아래 메뉴 탭이 있으면 그 위로 */
     function place(){
@@ -132,21 +137,23 @@
     }
     function wordAnswer(w,it){
       var j=w['제주어'],jt='「'+j+'」';
-      if(it==='ex'){var e=w['예문(제주어)'];if(!e)return NONE;return jt+josa(j,'은','는')+' 이런 문장에 나온단다. "'+e+'"'+(w['예문 풀이']?'('+w['예문 풀이']+')':'')+CHECK}
-      if(it==='who'){var h=w['높임·대상'];if(!h)return NONE;return jt+'의 높임·대상은 \''+h+'\''+ida(h)+'라고 적혀 있단다.'+CHECK}
-      if(it==='diff'){var d=w['난이도'];if(!d)return NONE;return jt+'의 난이도는 \''+d+'\''+ida(d)+'란다.'+CHECK}
-      if(it==='where'){var s=(w['상황']||[]).join('·'),u=w['사용 장면'];if(!s&&!u)return NONE;return jt+josa(j,'은','는')+' '+(s?s+'에서 쓰는 말이란다.':'')+(u?' 쓰는 때는 \''+u+'\''+ida(u)+'야.':'')+CHECK}
-      if(it==='tag'){var t=(w['분위기 태그']||[]).join('·');if(!t)return NONE;return jt+'의 분위기 태그는 '+t+'이란다.'+CHECK}
+      if(it==='ex'){var e=w['예문(제주어)'];if(!e)return NONE;return jt+josa(j,'은','는')+' 이런 문장에 나온단다. "'+e+'"'+(w['예문 풀이']?'('+w['예문 풀이']+')':'')+chk(w,'ex')}
+      if(it==='who'){var h=w['높임·대상'];if(!h)return NONE;return jt+'의 높임·대상은 \''+h+'\''+ida(h)+'라고 적혀 있단다.'+chk(w,'who')}
+      if(it==='diff'){var d=w['난이도'];if(!d)return NONE;return jt+'의 난이도는 \''+d+'\''+ida(d)+'란다.'+chk(w,'diff')}
+      if(it==='where'){var s=(w['상황']||[]).join('·'),u=w['사용 장면'];if(!s&&!u)return NONE;return jt+josa(j,'은','는')+' '+(s?s+'에서 쓰는 말이란다.':'')+(u?' 쓰는 때는 \''+u+'\''+ida(u)+'야.':'')+chk(w,'where')}
+      if(it==='tag'){var t=(w['분위기 태그']||[]).join('·');if(!t)return NONE;return jt+'의 분위기 태그는 '+t+'이란다.'+chk(w,'tag')}
       var m=w['표준어 뜻'];if(!m)return NONE;
       var out=jt+josa(j,'은','는')+' \''+m+'\''+ida(m)+'라는 뜻이란다.';
       if(w['상황']&&w['상황'].length)out+=' '+w['상황'].join('·')+'에서 쓰는 말이야.';
       if(w['난이도'])out+=' 난이도는 '+w['난이도']+'이야.';
-      return out+CHECK;
+      return out+chk(w,'mean');
     }
     function listAnswer(label,items){
       if(!items.length)return NONE;
-      var lines=items.slice(0,5).map(function(w){return '· '+w['제주어']+' — '+w['표준어 뜻']});
-      return label+' 찾아봤단다.\n'+lines.join('\n')+(items.length>5?'\n5개만 말해 줄게.':'')+'\n'+CHECK.trim();
+      var shown=items.slice(0,5),ok=shown.filter(isOK).length;
+      var lines=shown.map(function(w){return '· '+w['제주어']+' — '+w['표준어 뜻']+(ok&&ok<shown.length&&isOK(w)?' ✓':'')});
+      var tail=!ok?CHECK.trim():ok===shown.length?'(모두 뜻을 사전에서 확인한 말이에요)':'(✓ 표시는 뜻을 사전에서 확인한 말이에요. 나머지는 사전 확인 전이에요)';
+      return label+' 찾아봤단다.\n'+lines.join('\n')+(items.length>5?'\n5개만 말해 줄게.':'')+'\n'+tail;
     }
     function ruleAnswer(text){
       var t=String(text||'');
@@ -184,6 +191,9 @@
     (window.HalmangSB?window.HalmangSB.loadWords():fetch('words.json').then(function(r){return r.json()}).then(function(d){return d.words})).then(function(list){
       WORDS=list;var a=[];list.forEach(function(w){[w['제주어'],w['다른 표기'],w['예문(제주어)']].forEach(function(s){if(s)a.push(s)})});
       a.sort(function(x,y){return y.length-x.length});ALLOW=a;
+      var nOK=list.filter(isOK).length;
+      NOTE_W=!nOK?'단어는 모두 사전 확인 전이에요.':'단어 '+list.length+'개 중 '+nOK+'개는 뜻을 사전에서 확인했어요.';
+      if(!HIST.length)noteEl.textContent=ON?NOTE_AI():NOTE_RULE();
     }).catch(function(){WORDS=null;ALLOW=null});
 
     function validAI(r){
@@ -195,7 +205,7 @@
     function done(text,asked,aiUsed,cls,word){
       add('bot',text,cls,true);
       HIST.push({role:'user',text:asked},{role:'bot',text:text});save();
-      noteEl.textContent=aiUsed?NOTE_AI:(ON?NOTE_FALL:NOTE_RULE);
+      noteEl.textContent=aiUsed?NOTE_AI():(ON?NOTE_FALL():NOTE_RULE());
       var w=word||findWord(asked)||(cls?null:findWord(text.slice(0,24)));
       if(w)lastWord=w;
       if(w&&!cls&&text!==NONE&&text!==PLAN)followChips();else mainChips();
