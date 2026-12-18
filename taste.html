@@ -4,60 +4,57 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>취향 입력 · 숨비 할망 Agent</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@700&display=swap">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@400;500;700;800&family=Jua&display=swap">
+<link rel="stylesheet" href="soda.css">
 <style>
-  :root{--sea:#12343B;--tang:#F2A154;--cream:#FBF6EC;--sand:#F1E7D3;--acc:#9F410F;--soft:#3F5559;--line:#E3D8C0}
-  *{box-sizing:border-box}
-  body{margin:0;min-height:100vh;background:var(--cream);color:var(--sea);font-family:'Noto Sans KR','Malgun Gothic',Arial,sans-serif;font-size:17px;line-height:1.65;word-break:keep-all;overflow-wrap:break-word}
-  h1,h2{font-family:'Noto Serif KR',Georgia,serif;margin:0;line-height:1.35}
-  header{background:var(--sea);color:var(--cream);border-bottom:3px solid var(--tang)}
-  header .in{max-width:640px;margin:0 auto;padding:14px 20px;display:flex;justify-content:space-between;align-items:center}
-  header a{color:var(--cream);text-decoration:none;font-family:'Noto Serif KR',Georgia,serif;font-weight:700;font-size:20px}
-  header a.skip{font-family:inherit;font-size:15px;font-weight:500;opacity:.85}
-  main{max-width:640px;margin:0 auto;padding:24px 20px 48px}
-  .prog{font-weight:700;color:var(--acc);font-size:16px;margin:0 0 8px}
-  .track{height:8px;border-radius:999px;background:var(--sand);overflow:hidden;margin-bottom:24px}
+  body{min-height:100vh}
+  .sodabar .in{max-width:640px}
+  main{max-width:640px;margin:0 auto;padding:20px 20px 48px}
+  .prog{font-weight:800;color:var(--acc);font-size:14px;margin:0 0 8px;text-align:right}
+  .track{height:10px;border-radius:999px;background:var(--tang-100);overflow:hidden;margin-bottom:20px}
   .track i{display:block;height:100%;width:25%;background:var(--tang);border-radius:999px;transition:width .25s}
-  .hello{display:flex;gap:12px;align-items:center;background:var(--sea);color:var(--cream);border-radius:24px;padding:14px 16px;margin-bottom:22px}
-  .face{flex:none;width:44px;height:44px;border-radius:50%;background:var(--tang);color:var(--sea);display:grid;place-items:center;font-family:'Noto Serif KR',serif;font-weight:700;font-size:20px}
-  .hello p{margin:0;font-weight:700;font-size:17px}
-  .hello small{display:block;font-weight:400;color:#CFE0DC;font-size:15px}
-  h2{font-size:26px;margin-bottom:6px}
-  .lead{color:var(--soft);margin:0 0 18px}
+  @media (prefers-reduced-motion:reduce){.track i{transition:none}}
+  .hello{margin-bottom:22px}
+  .hello .pic{width:104px}
+  .hello .say{font-size:16.5px}
+  h2{font-size:30px;margin-bottom:4px}
+  .lead{color:var(--ink-soft);margin:0 0 18px}
   .opts{display:grid;gap:12px;margin-bottom:24px}
-  .opt{font:inherit;text-align:left;min-height:60px;padding:12px 18px;border-radius:16px;border:1.5px solid var(--line);background:#fff;color:var(--sea);cursor:pointer;display:block;width:100%}
-  .opt b{display:block;font-size:18px}
-  .opt span{font-size:15px;color:var(--soft)}
-  .opt[aria-pressed="true"]{background:#FDEBD6;border:2px solid var(--sea)}
-  .opt:focus-visible,.btn:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
-  .nav{display:flex;gap:12px}
-  .btn{font:inherit;font-weight:700;font-size:18px;min-height:52px;padding:0 24px;border-radius:16px;border:1.5px solid var(--sea);background:transparent;color:var(--sea);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
-  .btn.p{background:var(--sea);color:var(--cream);flex:1}
-  .btn[disabled]{opacity:.4;cursor:not-allowed}
-  .sum{background:#fff;border-radius:20px;padding:6px 18px;box-shadow:0 8px 24px rgba(18,52,59,.1);margin-bottom:22px}
+  .opt{font:inherit;text-align:left;min-height:64px;padding:14px 56px 14px 18px;border-radius:22px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer;display:block;width:100%;position:relative;box-shadow:var(--shadow);transition:border-color .12s,transform .12s}
+  .opt::after{content:"";position:absolute;right:18px;top:50%;width:26px;height:26px;margin-top:-13px;border-radius:50%;border:2px solid var(--line);background:var(--surface);box-sizing:border-box}
+  .opt b{display:block;font-size:17.5px;font-weight:800}
+  .opt span{font-size:14.5px;color:var(--ink-soft)}
+  .opt:hover{border-color:var(--tang)}
+  .opt[aria-pressed="true"]{background:var(--tang-50);border:2.5px solid var(--tang);box-shadow:0 8px 18px rgba(232,100,28,.16)}
+  .opt[aria-pressed="true"]::after{content:"✓";border:0;background:var(--tang);color:var(--ink);font-weight:800;font-size:15px;display:grid;place-items:center;line-height:26px;text-align:center}
+  @media (prefers-reduced-motion:reduce){.opt{transition:none}}
+  .nav{display:flex;gap:10px}
+  .nav .btn.p{flex:1}
+  .sum{background:var(--surface);border:1.5px solid var(--line);border-radius:22px;padding:6px 18px;box-shadow:var(--shadow);margin-bottom:22px}
   .sum div{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
   .sum div:last-child{border-bottom:0}
   .sum dt{color:var(--soft);font-size:15px}.sum dd{margin:0;font-weight:700;text-align:right}
   .note{font-size:15px;color:var(--soft);margin:0 0 16px}
-  h3.rt{font-family:'Noto Serif KR',Georgia,serif;font-size:22px;margin:0 0 10px}
-  .rec{background:#fff;border-radius:20px;padding:16px 18px;box-shadow:0 8px 24px rgba(18,52,59,.1);margin-bottom:12px}
-  .rec .no{font-size:13px;font-weight:700;color:var(--acc)}
-  .rec .jj{font-family:'Noto Serif KR',Georgia,serif;font-weight:700;font-size:28px;line-height:1.3}
+  h3.rt{font-size:26px;margin:0 0 10px}
+  .rec{background:var(--surface);border:1.5px solid var(--line);border-radius:24px;padding:14px 16px;box-shadow:var(--shadow);margin-bottom:12px}
+  .rec .no{font-size:12.5px;font-weight:800;color:var(--acc)}
+  .rec .jj{font-family:var(--display);font-size:30px;line-height:1.25}
   .rec .mm{font-weight:700}
-  .rec .why{margin:6px 0 0;color:var(--soft);font-size:15.5px}
+  .rec .why{margin:4px 0 0;color:var(--ink-soft);font-size:15px}
   .copyrow{margin:6px 0 14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}.copyrow .btn{min-height:44px}.copyrow .cmsg{font-weight:700;color:var(--soft)}
-  .copybox{width:100%;min-height:150px;border:1.5px solid var(--line);border-radius:12px;padding:10px;font:inherit;font-size:15px}
-  .rec .chk{display:inline-block;margin-top:8px;font-size:13px;font-weight:700;background:#FFF1C9;border:1.5px solid #C98A00;color:#6b4a00;border-radius:999px;padding:1px 10px}
-  .rec .chk.ok{background:#D7EDDC;border-color:#1F6B3C;color:#1F6B3C}
+  .copybox{width:100%;min-height:150px;border:1.5px solid var(--line);border-radius:16px;padding:10px;font:inherit;font-size:15px}
+  .rec .chk{margin-top:8px;justify-self:start}
   .chknote{font-size:15px;color:var(--soft);margin:6px 0 0}
   .rec.hasimg{display:grid;grid-template-columns:96px 1fr;column-gap:14px;align-items:start}
   .rec.hasimg>.pic{grid-row:1/span 6}
   .pic{width:96px;margin:0}
-  .pic img,.pic svg{display:block;width:96px;height:96px;border-radius:14px;border:1.5px solid var(--line);background:var(--sand);object-fit:cover}
+  .pic img,.pic svg{display:block;width:96px;height:96px;border-radius:20px;background:var(--band);object-fit:cover}
   .pic small{display:block;margin-top:3px;font-size:11px;line-height:1.3;color:var(--soft);text-align:center}
   @media (max-width:360px){.rec.hasimg{grid-template-columns:80px 1fr}.pic,.pic img,.pic svg{width:80px}.pic img,.pic svg{height:80px}}
   .copyrow .btn{font-size:16px;padding:0 16px}
-  .load{background:#fff;border-radius:20px;padding:18px 18px 16px;box-shadow:0 8px 24px rgba(18,52,59,.1);text-align:center;margin-bottom:14px}
+  .load{background:var(--surface);border-radius:24px;padding:18px 18px 16px;box-shadow:var(--shadow);text-align:center;margin-bottom:14px}
   .loadart svg{display:block;margin:0 auto;border-radius:16px;background:var(--sand);overflow:hidden}
   .loadt{margin:10px 0 2px;font-size:17px}.loads{margin:0;color:var(--soft);font-size:14.5px}
   .wv{animation:wv 2.4s ease-in-out infinite alternate}.wv.w2{animation-duration:3.1s;animation-direction:alternate-reverse}
@@ -66,25 +63,25 @@
   @keyframes bub{0%{transform:translateY(8px);opacity:0}20%{opacity:1}100%{transform:translateY(-34px);opacity:0}}
   .sun{animation:sun 3s ease-in-out infinite alternate}@keyframes sun{from{transform:translateY(2px)}to{transform:translateY(-2px)}}
   @media (prefers-reduced-motion:reduce){.wv,.bub,.sun{animation:none}.bub{opacity:1}}
-  .empty{background:#fff;border-radius:20px;padding:20px 18px;box-shadow:0 8px 24px rgba(18,52,59,.1);text-align:center;margin-bottom:12px}
+  .empty{background:var(--surface);border-radius:24px;padding:20px 18px;box-shadow:var(--shadow);text-align:center;margin-bottom:12px}
   .empty svg{display:block;margin:0 auto 8px}.empty p{margin:0;color:var(--soft)}
-  .ai{background:#fff;border:1.5px dashed var(--soft);border-radius:16px;padding:12px 16px;margin-bottom:14px;font-size:15.5px;color:var(--soft)}
+  .ai{background:var(--surface);border:1.5px dashed var(--line);border-radius:18px;padding:12px 16px;margin-bottom:14px;font-size:15.5px;color:var(--soft)}
   .ai b{color:var(--sea)}
   .spin{display:inline-block;vertical-align:-4px;width:18px;height:18px;margin-right:8px;border:3px solid var(--sand);border-top-color:var(--tang);border-radius:50%;animation:sp .9s linear infinite}
   @keyframes sp{to{transform:rotate(360deg)}}
   @media (prefers-reduced-motion:reduce){.spin{animation:none}}
-  .aibadge{display:inline-block;font-size:13px;font-weight:700;background:var(--sea);color:var(--cream);border-radius:999px;padding:1px 10px;margin-left:6px}
+  .aibadge{display:inline-block;font-family:var(--font);font-size:13px;font-weight:700;background:var(--tang-100);color:var(--ink);border-radius:999px;padding:1px 10px;margin-left:6px}
   .scene{margin:6px 0 0;font-size:15.5px}
   .closing{font-weight:700;margin:4px 0 18px}
-  @media (max-width:480px){h2{font-size:23px}.nav .btn:not(.p){padding:0 18px}}
+  @media (max-width:480px){h2{font-size:26px}.nav .btn:not(.p){padding:0 18px}.hello .pic{width:88px}}
 </style>
 </head>
 <body>
-<header><div class="in"><a href="index.html">숨비 할망 Agent</a><a class="skip" href="index.html#today">건너뛰기</a></div></header>
+<header class="sodabar"><div class="in"><a class="logo" href="index.html">숨비 할망</a><a class="skip" href="index.html#today">건너뛰기</a></div></header>
 <main>
   <p class="prog" id="prog" aria-live="polite"></p>
   <div class="track" aria-hidden="true"><i id="bar"></i></div>
-  <div class="hello"><div class="face" aria-hidden="true">할</div><p id="say"></p></div>
+  <div class="hello halmang"><img class="pic" id="hpic" src="images/halmang/hello.png" alt="" width="104" height="95"><p class="say" id="say"></p></div>
   <section id="box" aria-live="polite"></section>
 </main>
 <script src="config.js"></script>
@@ -135,7 +132,7 @@ var WORDS=[{"id":1,"j":"혼저옵서","m":"어서 오세요","s":["식당","시�
     var q=Q[i];
     $('#prog').textContent=(i+1)+' / '+Q.length;
     $('#bar').style.width=((i+1)/Q.length*100)+'%';
-    $('#say').innerHTML=esc(q.say)+'<small>'+esc(q.sub)+'</small>';
+    $('#say').innerHTML=esc(q.say)+'<small>'+esc(q.sub)+'</small>';$('#hpic').src='images/halmang/hello.png';
     var h='<h2>'+esc(q.t)+'</h2><p class="lead">하나만 골라 줘.</p><div class="opts" role="group" aria-label="'+esc(q.t)+'">';
     q.o.forEach(function(o,n){h+='<button class="opt" data-n="'+n+'" aria-pressed="'+(A[q.k]===n)+'"><b>'+esc(o[0])+'</b><span>'+esc(o[1])+'</span></button>'});
     h+='</div><div class="nav">'+(i>0?'<button class="btn" id="back">이전</button>':'')+'<button class="btn p" id="next"'+(A[q.k]===undefined?' disabled':'')+'>'+(i===Q.length-1?'추천 받기':'다음')+'</button></div>';
@@ -169,14 +166,14 @@ var WORDS=[{"id":1,"j":"혼저옵서","m":"어서 오세요","s":["식당","시�
   function emptyHtml(){
     var more=SHOWN.length>0;
     COPY=[];
-    return '<div class="empty" role="status"><svg viewBox="0 0 96 96" aria-hidden="true" width="84" height="84"><rect width="96" height="96" rx="20" fill="#F1E7D3"/><path d="M14 58c11-8 22-8 33 0s22 8 33 0v26H14z" fill="#12343B"/><ellipse cx="48" cy="42" rx="16" ry="12" fill="none" stroke="#9F410F" stroke-width="4"/><path d="M38 42h20" stroke="#9F410F" stroke-width="4" stroke-linecap="round"/></svg>'
+    return '<div class="empty" role="status"><img src="images/halmang/think.png" alt="" width="120" height="115" style="display:block;margin:0 auto 6px">'
       +'<h3 class="rt">'+(more?'골라 줄 말을 다 보여 줬어':'딱 맞는 말을 못 찾았어')+'</h3>'
       +'<p>'+(more?'이 입력으로 고를 수 있는 말은 여기까지야. 처음 3개를 다시 보거나, 입력을 바꿔 보자.':'이 입력에 맞는 말이 아직 단어장에 없어. 곳이나 궁금한 말을 바꿔 보자.')+'</p></div>'
       +'<div class="copyrow">'+(more?'<button class="btn p" id="restart" type="button">처음부터 다시 보기</button>':'')+'<button class="btn'+(more?'':' p')+'" id="change" type="button">입력 바꾸기</button></div>';
   }
   /* 로딩 화면: 할망이 바당에서 말을 건져 올리는 중 */
   function loadingHtml(ai){
-    return '<div class="load" role="status" aria-live="polite"><div class="loadart" aria-hidden="true"><svg viewBox="0 0 120 90" width="120" height="90"><circle class="sun" cx="88" cy="22" r="11" fill="#F2A154"/><circle class="bub b1" cx="48" cy="52" r="4" fill="#fff" stroke="#12343B" stroke-width="2"/><circle class="bub b2" cx="62" cy="58" r="3" fill="#fff" stroke="#12343B" stroke-width="2"/><circle class="bub b3" cx="54" cy="60" r="2.5" fill="#fff" stroke="#12343B" stroke-width="2"/><g class="wv"><path d="M-20 50c10-7 20-7 30 0s20 7 30 0 20-7 30 0 20 7 30 0 20-7 30 0V90H-20z" fill="#12343B"/></g><g class="wv w2"><path d="M-20 62c10-6 20-6 30 0s20 6 30 0 20-6 30 0 20 6 30 0 20-6 30 0V90H-20z" fill="#9F410F" opacity=".6"/></g></svg></div>'
+    return '<div class="load" role="status" aria-live="polite"><div class="loadart" aria-hidden="true"><svg viewBox="0 0 120 90" width="120" height="90"><circle class="sun" cx="88" cy="22" r="11" fill="#FF9A4D"/><circle class="bub b1" cx="48" cy="52" r="4" fill="#fff" stroke="#1F5F99" stroke-width="2"/><circle class="bub b2" cx="62" cy="58" r="3" fill="#fff" stroke="#1F5F99" stroke-width="2"/><circle class="bub b3" cx="54" cy="60" r="2.5" fill="#fff" stroke="#1F5F99" stroke-width="2"/><g class="wv"><path d="M-20 50c10-7 20-7 30 0s20 7 30 0 20-7 30 0 20 7 30 0 20-7 30 0V90H-20z" fill="#1F5F99"/></g><g class="wv w2"><path d="M-20 62c10-6 20-6 30 0s20 6 30 0 20-6 30 0 20 6 30 0 20-6 30 0V90H-20z" fill="#5DCAA5" opacity=".8"/></g></svg></div>'
       +'<p class="loadt"><b>할망이 바당에 들어가 말을 건지는 중이여…</b></p>'
       +'<p class="loads">'+(ai?'AI가 고르는 중이에요. 길면 15초까지 걸려요.':'점수 규칙으로 고르는 중이에요. 잠깐만요.')+'</p></div>';
   }
@@ -208,7 +205,7 @@ var WORDS=[{"id":1,"j":"혼저옵서","m":"어서 오세요","s":["식당","시�
       .then(function(j){clearTimeout(t);var v=validate(j);if(!v)throw new Error('bad format');return v},function(e){clearTimeout(t);throw e});
   }
   /* 단어 그림: 있으면 AI로 만든 이미지(표시 포함), 없으면 프로젝트 색 기본 그림 */
-  var DEF='<svg viewBox="0 0 96 96" role="img" aria-label="기본 그림" xmlns="http://www.w3.org/2000/svg"><rect width="96" height="96" fill="#F1E7D3"/><circle cx="64" cy="30" r="13" fill="#F2A154"/><path d="M0 62c12-9 24-9 36 0s24 9 36 0 16-6 24-2V96H0z" fill="#12343B"/><path d="M0 74c12-8 24-8 36 0s24 8 36 0 16-5 24-1V96H0z" fill="#9F410F" opacity=".55"/></svg>';
+  var DEF='<svg viewBox="0 0 96 96" role="img" aria-label="기본 그림" xmlns="http://www.w3.org/2000/svg"><rect width="96" height="96" fill="#FFF1B8"/><circle cx="64" cy="30" r="13" fill="#FF9A4D"/><path d="M0 62c12-9 24-9 36 0s24 9 36 0 16-6 24-2V96H0z" fill="#1C7A5E" opacity=".85"/><path d="M0 74c12-8 24-8 36 0s24 8 36 0 16-5 24-1V96H0z" fill="#5DCAA5"/></svg>';
   /* 확인 상태 표시: 사전으로 확인한 건 '뜻'뿐이라 초록 표시에도 '뜻'을 넣어요 */
   function chkBadge(w){return w.ok?'<span class="chk ok">뜻 사전 확인</span>':'<span class="chk">사전 확인 전</span>'}
   function chkLine(arr){var n=arr.filter(function(r){return r.ok}).length;
@@ -256,7 +253,7 @@ var WORDS=[{"id":1,"j":"혼저옵서","m":"어서 오세요","s":["식당","시�
   function done(){
     var kind=pick('kind'),place=pick('place'),time=pick('time'),topic=pick('topic');SHOWN=[];
     $('#prog').textContent='끝났어요';$('#bar').style.width='100%';
-    $('#say').innerHTML='폭삭 속았수다! 다 골랐구나.<small>수고하셨어요! 다 골랐네요.</small>';
+    $('#say').innerHTML='폭삭 속았수다! 다 골랐구나.<small>수고하셨어요! 다 골랐네요.</small>';$('#hpic').src='images/halmang/good.png';
     $('#box').innerHTML='<h2>할망이 이렇게 준비할게</h2><p class="lead">고른 대로 오늘 화면을 맞춰 줄게.</p>'
      +'<div id="recslot" aria-live="polite"></div>'+'<h3 class="rt">고른 내용</h3><dl class="sum" style="margin-top:0">'
      +'<div><dt>길손</dt><dd>'+esc(kind[0])+'</dd></div>'

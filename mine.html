@@ -4,21 +4,21 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>내 기록 · 숨비 할망 Agent</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@700&display=swap">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@400;500;700;800&family=Jua&display=swap">
+<link rel="stylesheet" href="soda.css">
 <style>
-  :root{--sea:#12343B;--tang:#F2A154;--cream:#FBF6EC;--sand:#F1E7D3;--acc:#9F410F;--soft:#3F5559;--line:#E3D8C0}
-  *{box-sizing:border-box}
-  body{margin:0;background:var(--cream);color:var(--sea);font-family:'Noto Sans KR','Malgun Gothic',Arial,sans-serif;font-size:17px;line-height:1.7;word-break:keep-all;overflow-wrap:break-word}
-  header{background:var(--sea);color:var(--cream);border-bottom:3px solid var(--tang)}
-  header .in{max-width:680px;margin:0 auto;padding:12px 20px;display:flex;justify-content:space-between;align-items:center}
-  header a{color:var(--cream);text-decoration:none;font-family:'Noto Serif KR',Georgia,serif;font-weight:700;font-size:19px}
-  header a.skip{font-family:inherit;font-size:15px;font-weight:500;opacity:.85}
+  .sodabar .in{max-width:680px}
+  .item{border-radius:20px!important;box-shadow:var(--shadow)}
+  .detail{border-radius:20px!important}
+  .btn[aria-pressed=true]{background:var(--tang-100)!important;color:var(--ink)!important;border-color:var(--tang)!important}
+  body{font-size:17px;line-height:1.7;word-break:keep-all;overflow-wrap:break-word}
   main{max-width:680px;margin:0 auto;padding:28px 20px 140px}
-  h1{font-family:'Noto Serif KR',Georgia,serif;font-size:26px;margin:0 0 8px}
+  h1{font-size:26px;margin:0 0 8px}
   h2{font-size:20px;margin:0 0 8px}
   p{margin:0 0 12px;color:var(--soft)}
-  .btn{font:inherit;font-weight:700;min-height:44px;padding:0 16px;border-radius:12px;border:2px solid var(--sea);background:#fff;color:var(--sea);cursor:pointer}
-  .btn.p{background:var(--sea);color:var(--cream)}
+  .btn{min-height:44px;padding:0 16px;font-size:16px}
   .btn.d{border-color:#8a2d00;color:#8a2d00}
   .btn[aria-pressed=true]{background:var(--sea);color:var(--cream)}
   .tabs{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
@@ -38,7 +38,7 @@
 </style>
 </head>
 <body>
-<header><div class="in"><a href="index.html">숨비 할망 Agent</a><a class="skip" href="index.html">처음 화면</a></div></header>
+<header class="sodabar"><div class="in"><a class="logo" href="index.html">숨비 할망</a><a class="skip" href="index.html">처음 화면</a></div></header>
 <main>
   <h1>내 기록</h1>
   <p>로그인하고 쓰면서 남은 기록이에요. 내 기록은 나만 볼 수 있어요.</p>

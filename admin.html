@@ -4,22 +4,21 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>관리자 메뉴 · 숨비 할망 Agent</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@700&display=swap">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@400;500;700;800&family=Jua&display=swap">
+<link rel="stylesheet" href="soda.css">
 <style>
-  :root{--sea:#12343B;--tang:#F2A154;--cream:#FBF6EC;--sand:#F1E7D3;--acc:#9F410F;--soft:#3F5559;--line:#E3D8C0}
-  *{box-sizing:border-box}
-  body{margin:0;background:var(--cream);color:var(--sea);font-family:'Noto Sans KR','Malgun Gothic',Arial,sans-serif;font-size:16px;line-height:1.65;word-break:keep-all;overflow-wrap:break-word}
-  header{background:var(--sea);color:var(--cream);border-bottom:3px solid var(--tang)}
-  header .in{max-width:980px;margin:0 auto;padding:12px 20px;display:flex;justify-content:space-between;align-items:center;gap:12px}
-  header a{color:var(--cream);text-decoration:none;font-family:'Noto Serif KR',Georgia,serif;font-weight:700;font-size:19px}
-  header a.skip{font-family:inherit;font-size:15px;font-weight:500;opacity:.85}
+  .sodabar .in{max-width:980px}
+  .btn[aria-pressed=true]{background:var(--tang-100)!important;color:var(--ink)!important;border-color:var(--tang)!important}
+  .chip.adm{background:var(--tang)!important;color:var(--ink)!important}
+  body{font-size:16px;line-height:1.65;word-break:keep-all;overflow-wrap:break-word}
   main{max-width:980px;margin:0 auto;padding:24px 20px 140px}
-  h1{font-family:'Noto Serif KR',Georgia,serif;font-size:26px;margin:0 0 6px}
+  h1{font-size:26px;margin:0 0 6px}
   h2{font-size:20px;margin:22px 0 8px}
   h3{font-size:17px;margin:18px 0 6px}
   p{margin:0 0 12px;color:var(--soft)}
-  .btn{font:inherit;font-weight:700;min-height:44px;padding:0 16px;border-radius:12px;border:2px solid var(--sea);background:#fff;color:var(--sea);cursor:pointer}
-  .btn.p{background:var(--sea);color:var(--cream)}
+  .btn{min-height:44px;padding:0 16px;font-size:16px}
   .btn.d{border-color:#8a2d00;color:#8a2d00}
   .btn.s{min-height:38px;padding:0 12px;font-size:14.5px}
   .btn[aria-pressed=true]{background:var(--sea);color:var(--cream)}
@@ -59,7 +58,7 @@
 </style>
 </head>
 <body>
-<header><div class="in"><a href="index.html">숨비 할망 Agent</a><a class="skip" href="index.html">처음 화면</a></div></header>
+<header class="sodabar"><div class="in"><a class="logo" href="index.html">숨비 할망</a><a class="skip" href="index.html">처음 화면</a></div></header>
 <main>
   <h1>관리자 메뉴</h1>
   <p>회원 현황, 이용 기록 통계, 서비스 데이터(단어장)를 볼 수 있어요. 관리자 계정으로 로그인한 사람만 열 수 있어요.</p>

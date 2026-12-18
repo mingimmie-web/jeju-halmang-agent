@@ -53,8 +53,8 @@ const server=http.createServer(async(req,res)=>{
     }
     if(req.method==='GET'){
       let f=p==='/'?'/index.html':p;
-      // 루트의 화면 파일과 images/, images/thumb/ 만 보여 줌 (docs, prompts, devserver, .git 등은 안 보임)
-      if(!/^\/(images\/(thumb\/)?)?[A-Za-z0-9._-]+\.(html|js|css|json|png|jpg|svg)$/.test(f)||f.startsWith('/.'))return send(res,404,'not found');
+      // 루트의 화면 파일과 images/, images/thumb/, images/halmang/ 만 보여 줌 (docs, prompts, devserver, .git 등은 안 보임)
+      if(!/^\/(images\/((thumb|halmang)\/)?)?[A-Za-z0-9._-]+\.(html|js|css|json|png|jpg|svg)$/.test(f)||f.startsWith('/.'))return send(res,404,'not found');
       const fp=path.join(ROOT,f);if(!fp.startsWith(ROOT)||!fs.existsSync(fp))return send(res,404,'not found');
       return send(res,200,fs.readFileSync(fp),TYPES[path.extname(fp)]||'application/octet-stream');
     }
