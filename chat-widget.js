@@ -1,12 +1,13 @@
 /* 오른쪽 아래 '할망에게 물어보기' 대화 아이콘 + 작은 대화창
    - 화면마다 <script src="chat-widget.js" defer></script> 한 줄만 넣으면 떠요.
-   - 질문에 답만 하는 챗봇이에요(되묻지 않음). 답은 config.js의 endpoint로 요청하고, 연결이 없으면 솔직하게 안내해요.
+   - 질문에 답만 하는 챗봇이에요(되묻지 않고, 계획을 짜 주지 않음). 답의 근거는 words.json(단어장)뿐이에요.
+   - AI 응답이 있으면 AI 답을 보여 주고, AI 연결이 없거나 실패하면 같은 버튼·같은 흐름으로 단어장에서 바로 찾은 규칙 기반 답을 보여 줘요.
    - 대화 내용은 이 탭이 열려 있는 동안(sessionStorage)만 남아요. */
 (function(){
   if(window.__halmangWidget)return;window.__halmangWidget=true;
   function start(){
     var CFG=window.HALMANG_CONFIG||{aiEnabled:false};
-    var ON=CFG.aiEnabled&&CFG.endpoint&&!(CFG.features&&CFG.features.chat===false);
+    var ON=!!(CFG.aiEnabled&&CFG.endpoint&&!(CFG.features&&CFG.features.chat===false));
     var host=document.createElement('div');host.id='halmang-widget';document.body.appendChild(host);
     var root=host.attachShadow({mode:'open'});
     root.innerHTML='<style>'+
@@ -33,6 +34,7 @@
       '@keyframes d{0%,80%,100%{opacity:.25}40%{opacity:1}}@media (prefers-reduced-motion:reduce){.dots i{animation:none;opacity:.6}}'+
       '.chips{display:flex;flex-wrap:wrap;gap:6px;margin-left:38px}'+
       '.chip{font:inherit;font-size:14px;border:1.5px solid var(--line);background:#fff;color:var(--sea);border-radius:999px;padding:5px 12px;cursor:pointer;min-height:38px}'+
+      '.chip:hover{border-color:var(--tang)}.chip.more{background:var(--sand)}'+
       '.note{flex:none;margin:0;padding:0 14px 6px;font-size:12.5px;color:var(--soft)}'+
       'form{flex:none;display:flex;gap:8px;padding:10px 12px;background:var(--sand);border-top:1.5px solid var(--line)}'+
       'input{flex:1;min-width:0;font:inherit;min-height:46px;padding:0 12px;border:1.5px solid var(--line);border-radius:12px;background:#fff;color:var(--sea)}'+
@@ -52,9 +54,16 @@
         '<form id="f" autocomplete="off"><label for="q" style="position:absolute;left:-9999px">궁금한 제주어 물어보기</label><input id="q" type="text" maxlength="200" placeholder="예: 고맙수다가 무슨 뜻이야?"><button class="send" id="send" type="submit">보내기</button></form>'+
       '</section></div>';
     var $=function(s){return root.querySelector(s)};
-    var fab=$('#fab'),panel=$('#panel'),log=$('#log'),q=$('#q'),send=$('#send'),busy=false,ALLOW=null,HIST=[],MSGS=[],cw=null;
+    var fab=$('#fab'),panel=$('#panel'),log=$('#log'),q=$('#q'),send=$('#send'),noteEl=$('#note');
+    var busy=false,ALLOW=null,WORDS=null,HIST=[],MSGS=[],chipsEl=null,lastWord=null,pg=0;
     var KEY='halmang-chat';
-    $('#note').textContent=ON?'단어는 모두 사전 확인 전이에요. 답은 AI가 단어장만 보고 쓴 거예요.':'지금은 AI를 연결하지 않아서 답하지 못해요. 내 컴퓨터 테스트에서만 동작해요.';
+    var NOTE_AI='단어는 모두 사전 확인 전이에요. 답은 AI가 단어장만 보고 쓴 거예요.';
+    var NOTE_RULE='단어는 모두 사전 확인 전이에요. 지금은 AI 없이 단어장에서 바로 찾아 답해요.';
+    var NOTE_FALL='AI 연결이 안 돼서 단어장에서 바로 찾아 답했어요. 단어는 모두 사전 확인 전이에요.';
+    noteEl.textContent=ON?NOTE_AI:NOTE_RULE;
+    var NONE='저장된 정보에는 없어요.';
+    var PLAN='나는 물어보는 말에 답만 해요. 코스나 계획은 짜 주지 않아요.';
+    var CHECK=' (사전 확인 전이에요)';
 
     /* 아이콘 위치: 휴대폰 화면 아래 메뉴 탭이 있으면 그 위로 */
     function place(){
@@ -74,46 +83,144 @@
       if(keep&&typeof text==='string'){MSGS.push({who:who,text:text,cls:cls||''});save()}
       return m;
     }
-    function greet(){
-      add('bot','혼저옵서예! 나는 숨비 할망이여. 궁금한 제주어를 물어봐요.');
-      cw=document.createElement('div');cw.className='chips';
-      ['혼저옵서가 무슨 뜻이야?','식당에서 쓰는 말은?','제일 쉬운 말은?'].forEach(function(t){
-        var c=document.createElement('button');c.type='button';c.className='chip';c.textContent=t;c.addEventListener('click',function(){ask(t)});cw.appendChild(c)});
-      log.appendChild(cw);
+
+    /* ── 버튼(칩): AI가 있든 없든 똑같이 나와요 ── */
+    function setChips(list){
+      if(chipsEl&&chipsEl.parentNode)chipsEl.parentNode.removeChild(chipsEl);
+      chipsEl=document.createElement('div');chipsEl.className='chips';
+      list.forEach(function(c){
+        var b=document.createElement('button');b.type='button';b.className='chip'+(c.more?' more':'');b.textContent=c.t;
+        b.addEventListener('click',c.fn||function(){ask(c.q||c.t)});chipsEl.appendChild(b);
+      });
+      log.appendChild(chipsEl);log.scrollTop=log.scrollHeight;
     }
-    var saved=null;try{saved=JSON.parse(sessionStorage.getItem(KEY)||'null')}catch(e){}
-    if(saved&&saved.m&&saved.m.length){
+    function mainChips(){
+      setChips([{t:'혼저옵서가 무슨 뜻이야?'},{t:'식당에서 쓰는 말은?'},{t:'메뉴판에서 보이는 말은?'},{t:'제일 쉬운 말은?'},{t:'단어 하나 고르기',more:true,fn:function(){pick(0)}}]);
+    }
+    function followChips(){
+      setChips([{t:'어디서 써?',q:'그건 어디서 쓰는 말이야?'},{t:'난이도는?',q:'그건 난이도가 어때?'},{t:'누구에게 써?',q:'그건 누구에게 쓰는 말이야?'},{t:'예문 보여 줘'},{t:'다른 말 고르기',more:true,fn:function(){pick(0)}}]);
+    }
+    function pick(n){ /* 단어를 8개씩 버튼으로 보여 주기 */
+      if(!WORDS){add('bot','단어장을 불러오지 못했어요.','err');return}
+      var order=WORDS.slice().sort(function(a,b){return (b['메뉴판·간판에 나오는 말']?1:0)-(a['메뉴판·간판에 나오는 말']?1:0)||a.id-b.id});
+      if(n>=order.length)n=0;pg=n;
+      var part=order.slice(n,n+8);
+      add('bot','궁금한 말을 골라 봐. ('+(n+1)+'~'+(n+part.length)+' / '+order.length+')');
+      var list=part.map(function(w){return {t:w['제주어'],q:w['제주어']+'의 뜻은?'}});
+      list.push({t:n+8<order.length?'다른 말 보기':'처음부터 보기',more:true,fn:function(){pick(n+8)}});
+      list.push({t:'그만 고르기',more:true,fn:mainChips});
+      setChips(list);
+    }
+
+    /* ── 규칙 기반 답: 단어장(words.json)에서 바로 찾기 ── */
+    function josa(w,a,b){var c=w.charCodeAt(w.length-1);if(c<0xAC00||c>0xD7A3)return b;return (c-0xAC00)%28?a:b}
+    function ida(v){return josa(String(v),'이','')}
+    function norm(s){return String(s||'').replace(/[\s「」'"’‘“”?？!.,~]/g,'')}
+    function forms(w){var f=[w['제주어']];String(w['다른 표기']||'').split(/[,·\/]\s*/).forEach(function(x){if(x.trim())f.push(x.trim())});return f}
+    function findWord(text){
+      if(!WORDS)return null;var t=norm(text),best=null,bl=0;
+      WORDS.forEach(function(w){forms(w).forEach(function(f){var n=norm(f);if(n.length>=1&&t.indexOf(n)>-1&&n.length>bl){best=w;bl=n.length}})});
+      return best;
+    }
+    function intent(t){
+      if(/예문|문장|말로\s*어떻게/.test(t))return 'ex';
+      if(/누구|높임|존댓|어른|손윗|웃어른/.test(t))return 'who';
+      if(/난이도|어려|어렵|쉬워|쉬운가|쉬워요/.test(t))return 'diff';
+      if(/어디|언제|상황|장면|어떤\s*때/.test(t))return 'where';
+      if(/분위기|태그|느낌/.test(t))return 'tag';
+      return 'mean';
+    }
+    function wordAnswer(w,it){
+      var j=w['제주어'],jt='「'+j+'」';
+      if(it==='ex'){var e=w['예문(제주어)'];if(!e)return NONE;return jt+josa(j,'은','는')+' 이런 문장에 나온단다. "'+e+'"'+(w['예문 풀이']?'('+w['예문 풀이']+')':'')+CHECK}
+      if(it==='who'){var h=w['높임·대상'];if(!h)return NONE;return jt+'의 높임·대상은 \''+h+'\''+ida(h)+'라고 적혀 있단다.'+CHECK}
+      if(it==='diff'){var d=w['난이도'];if(!d)return NONE;return jt+'의 난이도는 \''+d+'\''+ida(d)+'란다.'+CHECK}
+      if(it==='where'){var s=(w['상황']||[]).join('·'),u=w['사용 장면'];if(!s&&!u)return NONE;return jt+josa(j,'은','는')+' '+(s?s+'에서 쓰는 말이란다.':'')+(u?' 쓰는 때는 \''+u+'\''+ida(u)+'야.':'')+CHECK}
+      if(it==='tag'){var t=(w['분위기 태그']||[]).join('·');if(!t)return NONE;return jt+'의 분위기 태그는 '+t+'이란다.'+CHECK}
+      var m=w['표준어 뜻'];if(!m)return NONE;
+      var out=jt+josa(j,'은','는')+' \''+m+'\''+ida(m)+'라는 뜻이란다.';
+      if(w['상황']&&w['상황'].length)out+=' '+w['상황'].join('·')+'에서 쓰는 말이야.';
+      if(w['난이도'])out+=' 난이도는 '+w['난이도']+'이야.';
+      return out+CHECK;
+    }
+    function listAnswer(label,items){
+      if(!items.length)return NONE;
+      var lines=items.slice(0,5).map(function(w){return '· '+w['제주어']+' — '+w['표준어 뜻']});
+      return label+' 찾아봤단다.\n'+lines.join('\n')+(items.length>5?'\n5개만 말해 줄게.':'')+'\n'+CHECK.trim();
+    }
+    function ruleAnswer(text){
+      var t=String(text||'');
+      if(/코스|일정|계획|짜\s*줘|짜줘|시간표/.test(t))return {text:PLAN};
+      if(!WORDS)return {text:'단어장을 불러오지 못해서 지금은 답할 수 없어요.',err:true};
+      var w=findWord(t),it=intent(t);
+      if(/가격|값이|얼마|유래|어원|맛있|맛은|맛이|칼로리|파는\s*곳|어디서\s*(팔|사|파)|영업|주소|사진|만드는\s*법|레시피/.test(t))return {text:NONE,word:w};
+      if(w)return {text:wordAnswer(w,it),word:w};
+      if(lastWord&&it!=='mean')return {text:wordAnswer(lastWord,it),word:lastWord};
+      /* 조건을 모두 겹쳐서 찾기: 곳 + 쉬운 + 메뉴판 + 인사 + 음식 */
+      var fl=[],lab=[],place=/(식당|시장|바다|집|이웃)/.exec(t);
+      if(place){fl.push(function(x){return (x['상황']||[]).indexOf(place[1])>-1});lab.push([place[1],place[1]+'에서 쓰는 말을'])}
+      if(/쉬운|쉬움|쉬워/.test(t)){fl.push(function(x){return x['난이도']==='쉬움'});lab.push(['쉬운','쉬운 말을'])}
+      if(/메뉴판|간판/.test(t)){fl.push(function(x){return x['메뉴판·간판에 나오는 말']});lab.push(['메뉴판','메뉴판에서 보이는 말을'])}
+      if(/인사/.test(t)){fl.push(function(x){return (x['분위기 태그']||[]).indexOf('인사')>-1});lab.push(['인사','인사하는 말을'])}
+      if(/음식|먹는|국수|떡/.test(t)){fl.push(function(x){return (x['분위기 태그']||[]).indexOf('음식')>-1});lab.push(['음식','음식 이름을'])}
+      if(fl.length&&/말|쓰는|뭐|알려|목록|보이|있/.test(t)){
+        var items=WORDS.filter(function(x){return fl.every(function(g){return g(x)})});
+        var label=lab.length===1?lab[0][1]:'조건('+lab.map(function(x){return x[0]}).join('·')+')에 맞는 말을';
+        return {text:listAnswer(label,items)};
+      }
+      if(/^(안녕|하이|hello|hi)/i.test(t.trim()))return {text:'어서 오렴, 길손이구나. 궁금한 제주어를 물어봐.'};
+      return {text:NONE};
+    }
+
+    function restore(){
+      var saved=null;try{saved=JSON.parse(sessionStorage.getItem(KEY)||'null')}catch(e){}
       add('bot','혼저옵서예! 나는 숨비 할망이여. 궁금한 제주어를 물어봐요.');
-      saved.m.forEach(function(x){add(x.who,x.text,x.cls)});MSGS=saved.m;HIST=saved.h||[];
-    }else greet();
+      if(saved&&saved.m&&saved.m.length){saved.m.forEach(function(x){add(x.who,x.text,x.cls)});MSGS=saved.m;HIST=saved.h||[]}
+      mainChips();
+    }
+    restore();
 
     fetch('words.json').then(function(r){return r.json()}).then(function(d){
-      var a=[];d.words.forEach(function(w){[w['제주어'],w['다른 표기'],w['예문(제주어)']].forEach(function(s){if(s)a.push(s)})});
+      WORDS=d.words;var a=[];d.words.forEach(function(w){[w['제주어'],w['다른 표기'],w['예문(제주어)']].forEach(function(s){if(s)a.push(s)})});
       a.sort(function(x,y){return y.length-x.length});ALLOW=a;
-    }).catch(function(){ALLOW=null});
-    function valid(r){
+    }).catch(function(){WORDS=null;ALLOW=null});
+
+    function validAI(r){
       if(!r||typeof r.answer!=='string'||!r.answer.trim()||r.answer.length>700||!ALLOW)return null;
       var t=r.answer;ALLOW.forEach(function(s){t=t.split(s).join('')});
       if(/(수다|우꽈|수광|읍서|쿠다|햄수|마씸|마씀)/.test(t))return null;
       return r.answer.trim();
     }
+    function done(text,asked,aiUsed,cls,word){
+      add('bot',text,cls,true);
+      HIST.push({role:'user',text:asked},{role:'bot',text:text});save();
+      noteEl.textContent=aiUsed?NOTE_AI:(ON?NOTE_FALL:NOTE_RULE);
+      var w=word||findWord(asked)||(cls?null:findWord(text.slice(0,24)));
+      if(w)lastWord=w;
+      if(w&&!cls&&text!==NONE&&text!==PLAN)followChips();else mainChips();
+      busy=false;send.disabled=false;q.disabled=false;if(!panel.hidden)q.focus();
+    }
     function ask(text){
-      text=(text||'').trim();if(!text||busy)return;
-      if(cw&&cw.parentNode){cw.parentNode.removeChild(cw);cw=null}
+      text=(text||'').trim();if(busy)return;
+      if(!text){add('bot','궁금한 제주어를 써 주거나 아래 버튼을 눌러 봐.');q.focus();return}
+      if(chipsEl&&chipsEl.parentNode){chipsEl.parentNode.removeChild(chipsEl);chipsEl=null}
       add('me',text,'',true);q.value='';
-      if(!ON){add('bot','아직 AI가 연결되지 않아서 답할 수 없어요. 내 컴퓨터 테스트에서만 동작해요.','err',true);return}
       busy=true;send.disabled=true;q.disabled=true;
       var w=document.createElement('span');w.innerHTML='생각하는 중<span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>';
       w.setAttribute('role','status');var wm=add('bot',w,'wait');
+      function rule(){
+        var r=ruleAnswer(text);
+        setTimeout(function(){if(wm.parentNode)wm.parentNode.removeChild(wm);done(r.text,text,false,r.err?'err':'',r.word)},ON?0:350);
+      }
+      if(!ON){rule();return}
       var ctl=new AbortController(),tm=setTimeout(function(){ctl.abort()},CFG.timeoutMs||15000);
       fetch(CFG.endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({feature:'chat',question:text,history:HIST.slice(-6)}),signal:ctl.signal})
         .then(function(r){if(!r.ok)throw new Error('http '+r.status);return r.json()})
         .then(function(j){
-          clearTimeout(tm);var a=valid(j);wm.parentNode.removeChild(wm);
-          if(a){add('bot',a,'',true);HIST.push({role:'user',text:text},{role:'bot',text:a});save()}
-          else add('bot','답을 확인하지 못했어요. 다시 물어봐 주세요.','err',true);
-        },function(){clearTimeout(tm);if(wm.parentNode)wm.parentNode.removeChild(wm);add('bot','지금은 대답할 수 없어요. 조금 뒤에 다시 물어봐 주세요.','err',true)})
-        .then(function(){busy=false;send.disabled=false;q.disabled=false;if(!panel.hidden)q.focus()});
+          clearTimeout(tm);var a=validAI(j);
+          if(a){if(wm.parentNode)wm.parentNode.removeChild(wm);done(a,text,true,'')}
+          else rule();
+        },function(){clearTimeout(tm);rule()});
     }
     function setOpen(on){
       panel.hidden=!on;fab.setAttribute('aria-expanded',String(on));
@@ -124,6 +231,7 @@
     $('#x').addEventListener('click',function(){setOpen(false)});
     root.addEventListener('keydown',function(e){if(e.key==='Escape'&&!panel.hidden)setOpen(false)});
     $('#f').addEventListener('submit',function(e){e.preventDefault();ask(q.value)});
+    if(window.HALMANG_CHAT_AUTOOPEN)setOpen(true);
   }
   function init(){
     if(window.HALMANG_CONFIG)return start();
