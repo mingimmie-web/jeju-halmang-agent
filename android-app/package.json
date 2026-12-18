@@ -1,0 +1,14 @@
+{
+  "name": "sumbi-halmang-android",
+  "private": true,
+  "version": "0.1.0",
+  "description": "숨비 할망 안드로이드 앱 껍데기: 배포된 사이트 주소를 앱 화면으로 보여 줍니다. 비밀 값은 없습니다.",
+  "dependencies": {
+    "@capacitor/android": "^9.2.0",
+    "@capacitor/core": "^9.2.0"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "^4.0.0",
+    "@capacitor/cli": "^9.2.0"
+  }
+}

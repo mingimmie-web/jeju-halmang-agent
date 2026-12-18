@@ -35,3 +35,11 @@ devserver/queue/
 
 # 가입자·기록(로그인 기능) 파일: 비밀번호 해시와 개인 기록이 있어 올리지 않음
 devserver/data/
+
+# 안드로이드 앱: 자동 생성물과 서명 키는 올리지 않음
+android-app/android/
+android-app/node_modules/
+*.keystore
+*.jks
+keystore.properties
+local.properties

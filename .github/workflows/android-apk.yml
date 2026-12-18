@@ -1,0 +1,61 @@
+name: Android APK 만들기 (시험 설치용)
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'android-app/**'
+      - 'tools/make-app-icon.js'
+      - '.github/workflows/android-apk.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: android-app
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: android-app/package-lock.json
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: 도구 설치
+        run: npm ci
+
+      - name: 안드로이드 프로젝트 만들기
+        run: npx cap add android
+
+      - name: 앱 아이콘 만들기
+        run: npx capacitor-assets generate --android
+
+      - name: 설정 맞추기
+        run: npx cap sync android
+
+      - name: SDK 사용 동의 (자동 설치용)
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+
+      - name: APK 빌드 (임시 서명)
+        working-directory: android-app/android
+        run: ./gradlew assembleDebug --no-daemon
+
+      - name: 파일 이름 정리
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk sumbi-halmang.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sumbi-halmang-apk
+          path: android-app/sumbi-halmang.apk
+          if-no-files-found: error
+          retention-days: 30

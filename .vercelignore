@@ -1,0 +1,4 @@
+# 앱 껍데기·자동 빌드 파일은 사이트로 배포하지 않음
+android-app
+.github
+tools

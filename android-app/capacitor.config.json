@@ -1,0 +1,10 @@
+{
+  "appId": "com.sumbihalmang.app",
+  "appName": "숨비 할망",
+  "webDir": "www",
+  "server": {
+    "url": "https://jeju-halmang-agent.vercel.app",
+    "allowNavigation": ["jeju-halmang-agent.vercel.app"],
+    "androidScheme": "https"
+  }
+}
