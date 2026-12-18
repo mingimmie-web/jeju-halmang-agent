@@ -1,17 +1,35 @@
-/* 로그인 선택·가입·로그인·기록 저장 도우미 (화면마다 <script src="account.js"> 한 줄)
-   - 로그인 서버가 있을 때만(내 컴퓨터 테스트 서버) 동작해요. 공개 사이트에는 서버가 없어서 아무것도 보이지 않아요.
-   - '로그인 없이 쓰기'를 고르면 이 파일은 내 기록(추천·배움·찜)을 서버에도 브라우저에도 새로 저장하지 않아요.
+/* 로그인 선택·가입·로그인·기록 저장 도우미 (화면마다 <script src="sb.js"> 다음에 <script src="account.js"> 한 줄)
+   - Supabase 연결 값(/supabase-config.js)이 있을 때만(지금은 내 컴퓨터 테스트 서버) 동작해요. 공개 사이트에는 그 파일이 없어서 아무것도 보이지 않아요.
+   - '로그인 없이 쓰기'를 고르면 이 파일은 내 기록(추천·배움·찜)을 Supabase에도 브라우저에도 새로 저장하지 않아요.
      (오늘 목표처럼 화면이 원래 브라우저에 두던 설정은 이 파일과 별개로 그대로예요.)
-   - 비밀번호는 이 화면에 저장하지 않고 서버로만 보내요. */
+   - 비밀번호는 이 화면에 저장하지 않고 Supabase 로그인(Auth)으로만 보내요. 거기서 되돌릴 수 없는 해시로 저장돼요.
+   - 아이디만 받아요. 화면 안에서 '아이디@halmang.local' 모양으로 바꿔 Auth에 보내요(실제 메일은 보내지 않음). */
 (function(){
   if(window.HalmangAccount)return;
-  var me=null,role=null,serverOn=false,listeners=[];
-  function api(path,method,body){
-    var h={'Content-Type':'application/json'};if(method&&method!=='GET')h['X-Halmang']='1';
-    return fetch(path,{method:method||'GET',headers:h,credentials:'same-origin',body:body?JSON.stringify(body):undefined})
-      .then(function(r){return r.json().then(function(j){return {ok:r.ok,status:r.status,j:j}},function(){return {ok:r.ok,status:r.status,j:{}}})});
+  var me=null,role=null,serverOn=false,listeners=[],SB=null;
+  var ID_RE=/^[a-z0-9_]{3,20}$/;
+  function fromEmail(e){return String(e||'').split('@')[0]}
+  /* 로그인한 사람의 아이디·구분 읽기 (구분은 profiles 표에서, 내 것만 읽혀요) */
+  function loadMe(user){
+    if(!user){me=null;role=null;return Promise.resolve()}
+    me=fromEmail(user.email);role='일반';
+    return SB.client.from('profiles').select('username,role').eq('id',user.id).maybeSingle().then(function(r){
+      if(r.data){me=r.data.username;role=r.data.role||'일반'}
+    },function(){});
   }
-  var ready=api('/api/me').then(function(r){serverOn=!!(r.ok&&typeof r.j['로그인']==='boolean');me=serverOn&&r.j['로그인']?r.j['아이디']:null;role=me?r.j['역할']||'일반':null},function(){serverOn=false;me=null});
+  var ready=window.HalmangSB.ready.then(function(sb){
+    if(!sb){serverOn=false;return}
+    SB=sb;serverOn=true;
+    return sb.client.auth.getSession().then(function(r){return loadMe(r.data&&r.data.session?r.data.session.user:null)},function(){me=null});
+  },function(){serverOn=false;me=null});
+  function errText(e){
+    var m=String((e&&(e.message||e.error_description))||'').toLowerCase(),c=e&&(e.code||e.error_code)||'';
+    if(e&&e.status===429||c==='over_request_rate_limit')return '시도가 너무 많아요. 잠시 뒤에 다시 해 주세요.';
+    if(c==='user_already_exists'||m.indexOf('already')>=0)return '이미 있는 아이디예요. 다른 아이디로 해 주세요.';
+    if(c==='weak_password'||m.indexOf('password')>=0&&m.indexOf('least')>=0)return '비밀번호는 8자 이상으로 만들어 주세요.';
+    if(c==='invalid_credentials'||m.indexOf('invalid login')>=0)return '아이디나 비밀번호가 맞지 않아요.';
+    return '잘 안 됐어요. 다시 해 주세요.';
+  }
   function emit(){listeners.forEach(function(f){try{f(me)}catch(e){}})}
 
   var host=document.createElement('div');host.id='halmang-account';
@@ -69,7 +87,7 @@
       var l=el('button','로그인',{type:'button'});l.addEventListener('click',function(){openForm()});pill.appendChild(l);
     }
   }
-  function logout(){api('/api/logout','POST').then(function(){me=null;role=null;try{sessionStorage.setItem('halmang-mode','guest')}catch(e){}renderPill();emit();toast('로그아웃했어요.')})}
+  function logout(){SB.client.auth.signOut().then(function(){me=null;role=null;try{sessionStorage.setItem('halmang-mode','guest')}catch(e){}renderPill();emit();toast('로그아웃했어요.')})}
 
   /* 선택 화면과 로그인 창 */
   var lastFocus=null;
@@ -82,7 +100,7 @@
     dlg.appendChild(mk('p','','언제든 바꿀 수 있어요.'));
     var g=mk('button','big');g.type='button';var b1=mk('b','','로그인 없이 쓰기');g.appendChild(b1);g.appendChild(mk('span','','가입 없이 바로 써요. 추천·배움·찜 기록은 저장되지 않아요.'));
     g.addEventListener('click',function(){try{sessionStorage.setItem('halmang-mode','guest')}catch(e){}hide();renderPill()});
-    var l=mk('button','big');l.type='button';l.appendChild(mk('b','','로그인하고 쓰기'));l.appendChild(mk('span','','아이디와 비밀번호로 로그인해요. 추천·배움·찜 기록이 서버에 저장돼요.'));
+    var l=mk('button','big');l.type='button';l.appendChild(mk('b','','로그인하고 쓰기'));l.appendChild(mk('span','','아이디와 비밀번호로 로그인해요. 추천·배움·찜 기록이 저장돼요.'));
     l.addEventListener('click',function(){openForm()});
     dlg.appendChild(g);dlg.appendChild(l);show();g.focus();
   }
@@ -99,19 +117,27 @@
     var bl=mk('button','btn p','로그인');bl.type='button';
     var bs=mk('button','btn','새로 가입하기');bs.type='button';
     var bb=mk('button','btn','뒤로');bb.type='button';
-    function go(path){
-      er.textContent='';bl.disabled=bs.disabled=true;
-      api(path,'POST',{'아이디':ia.value,'비밀번호':ip.value}).then(function(r){
-        bl.disabled=bs.disabled=false;
-        if(!r.ok){er.textContent=r.j['오류']||'잘 안 됐어요. 다시 해 주세요.';return}
-        me=r.j['아이디'];role=r.j['역할']||'일반';ip.value='';try{sessionStorage.setItem('halmang-mode','user')}catch(e){}
-        hide();renderPill();emit();toast(me+'님, 어서 오세요. 이제부터 기록이 저장돼요.');
-      },function(){bl.disabled=bs.disabled=false;er.textContent='서버에 연결하지 못했어요.'});
+    function go(signup){
+      er.textContent='';
+      var id=ia.value.trim().toLowerCase(),pw=ip.value;
+      if(!ID_RE.test(id)){er.textContent='아이디는 영문 소문자·숫자·밑줄(_) 3~20자로 써 주세요.';return}
+      if(signup&&pw.length<8){er.textContent='비밀번호는 8자 이상으로 만들어 주세요.';return}
+      if(!pw){er.textContent='비밀번호를 써 주세요.';return}
+      bl.disabled=bs.disabled=true;
+      var email=id+'@'+SB.domain;
+      var p=signup?SB.client.auth.signUp({email:email,password:pw}):SB.client.auth.signInWithPassword({email:email,password:pw});
+      p.then(function(r){
+        if(r.error||!r.data||!r.data.session){bl.disabled=bs.disabled=false;er.textContent=r.error?errText(r.error):'가입은 됐지만 로그인되지 않았어요. 로그인을 눌러 주세요.';return}
+        return loadMe(r.data.session.user).then(function(){
+          bl.disabled=bs.disabled=false;ip.value='';try{sessionStorage.setItem('halmang-mode','user')}catch(e){}
+          hide();renderPill();emit();toast(me+'님, 어서 오세요. 이제부터 기록이 저장돼요.');
+        });
+      },function(){bl.disabled=bs.disabled=false;er.textContent='연결하지 못했어요.'});
     }
-    bl.addEventListener('click',function(){go('/api/login')});
-    bs.addEventListener('click',function(){ip.autocomplete='new-password';go('/api/signup')});
+    bl.addEventListener('click',function(){go(false)});
+    bs.addEventListener('click',function(){ip.autocomplete='new-password';go(true)});
     bb.addEventListener('click',openChoose);
-    [ia,ip].forEach(function(i){i.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();go('/api/login')}})});
+    [ia,ip].forEach(function(i){i.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();go(false)}})});
     row.appendChild(bl);row.appendChild(bs);row.appendChild(bb);
     [la,ia,ha,lp,ip,hp,er,row].forEach(function(n){dlg.appendChild(n)});
     show();ia.focus();
@@ -127,9 +153,9 @@
   function save(kind,content){
     return ready.then(function(){
       if(!serverOn||!me)return null;
-      return api('/api/records','POST',{'종류':kind,'내용':content}).then(function(r){
-        if(r.ok){toast('내 기록에 저장했어요 ('+kind+')');return r.j}
-        if(r.status===401){me=null;role=null;renderPill();emit()}
+      return SB.client.rpc('save_record',{p_kind:kind,p_content:content}).then(function(r){
+        if(!r.error){toast('내 기록에 저장했어요 ('+kind+')');return r.data}
+        if(r.error.code==='28000'||r.status===401){me=null;role=null;renderPill();emit()}
         return null;
       },function(){return null});
     });
@@ -149,7 +175,7 @@
     });
   }
 
-  window.HalmangAccount={ready:ready,user:function(){return me},role:function(){return role},serverOn:function(){return serverOn},save:save,favButtons:favButtons,open:function(){openForm()},onChange:function(f){listeners.push(f)}};
+  window.HalmangAccount={ready:ready,user:function(){return me},role:function(){return role},serverOn:function(){return serverOn},save:save,favButtons:favButtons,client:function(){return SB&&SB.client},open:function(){openForm()},onChange:function(f){listeners.push(f)}};
 
   function init(){
     document.body.appendChild(host);place();window.addEventListener('resize',place);

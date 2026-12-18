@@ -1,5 +1,5 @@
 // 내 컴퓨터 전용 AI 테스트 서버 (인터넷에 열리지 않음: 127.0.0.1에서만 받음)
-// 하는 일: ① 화면 파일 보여 주기 ② /config.js 를 'AI 켬' 상태로 대신 내려 주기(진짜 config.js는 그대로 '연결 안 함')
+// 하는 일: ① 화면 파일 보여 주기 ②-1 /supabase-config.js (Supabase 로그인용 공개 키, 로컬 파일) ② /config.js 를 'AI 켬' 상태로 대신 내려 주기(진짜 config.js는 그대로 '연결 안 함')
 //          ③ /api/ai 로 온 요청을 queue 폴더에 두고, 하위 에이전트가 쓴 답을 기다렸다가 돌려주기
 // 사용: node devserver/server.js
 const http=require('http'),fs=require('fs'),path=require('path');
@@ -7,8 +7,6 @@ const ROOT=path.resolve(__dirname,'..'), Q=path.join(__dirname,'queue');
 fs.mkdirSync(Q,{recursive:true});
 const PORT=parseInt(process.env.PORT||'8787',10), WAIT_MS=85000;
 const TYPES={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css','.json':'application/json; charset=utf-8','.png':'image/png','.jpg':'image/jpeg','.svg':'image/svg+xml'};
-const accounts=require('./accounts');
-const admin=require('./admin');
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const send=(res,code,body,type)=>{res.writeHead(code,{'Content-Type':type||'text/plain; charset=utf-8','Cache-Control':'no-store'});res.end(body)};
 function agentAlive(){try{return Date.now()-fs.statSync(path.join(Q,'heartbeat')).mtimeMs<20000}catch(e){return false}}
@@ -18,8 +16,9 @@ const server=http.createServer(async(req,res)=>{
     if(req.method==='GET'&&p==='/config.js'){
       return send(res,200,"window.HALMANG_CONFIG={aiEnabled:true,endpoint:'/api/ai',timeoutMs:"+(WAIT_MS+5000)+",maxWords:3,features:{recommend:true,wordCard:true,chat:true},systemPromptFile:'prompts/system-prompt.md'};",TYPES['.js']);
     }
-    if(await admin.handle(req,res,u,p))return; // 관리자 메뉴 (요청마다 관리자인지 서버가 다시 확인)
-    if(await accounts.handle(req,res,u,p))return; // 가입·로그인·내 기록
+    if(req.method==='GET'&&p==='/supabase-config.js'){ // Supabase 접속 값(공개용 키만). 내 컴퓨터의 로컬 파일이 있을 때만 내려 줌 → 공개 사이트에는 없음
+      try{return send(res,200,fs.readFileSync(path.join(__dirname,'supabase-config.local.js')),TYPES['.js'])}catch(e){return send(res,404,'no supabase config')}
+    }
     if(req.method==='GET'&&p==='/api/status') return send(res,200,JSON.stringify({agentAlive:agentAlive()}),TYPES['.json']);
     if(req.method==='POST'&&p==='/api/ai'){
       let body='';for await(const c of req){body+=c;if(body.length>300000)return send(res,413,'too large')}

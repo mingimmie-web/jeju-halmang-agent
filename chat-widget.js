@@ -180,8 +180,9 @@
     }
     restore();
 
-    fetch('words.json').then(function(r){return r.json()}).then(function(d){
-      WORDS=d.words;var a=[];d.words.forEach(function(w){[w['제주어'],w['다른 표기'],w['예문(제주어)']].forEach(function(s){if(s)a.push(s)})});
+    /* 단어장: Supabase에서 읽고(관리자가 고친 내용이 반영돼요), 안 되거나 연결 도우미가 없는 화면이면 words.json */
+    (window.HalmangSB?window.HalmangSB.loadWords():fetch('words.json').then(function(r){return r.json()}).then(function(d){return d.words})).then(function(list){
+      WORDS=list;var a=[];list.forEach(function(w){[w['제주어'],w['다른 표기'],w['예문(제주어)']].forEach(function(s){if(s)a.push(s)})});
       a.sort(function(x,y){return y.length-x.length});ALLOW=a;
     }).catch(function(){WORDS=null;ALLOW=null});
 

@@ -47,13 +47,13 @@
   <ul class="list" id="list"></ul>
 </main>
 <script src="config.js"></script>
+<script src="sb.js"></script>
 <script src="account.js"></script>
 <script>
 (function(){
   var $=function(s){return document.querySelector(s)};
   var A=window.HalmangAccount,WORDS={},recs=[],filter='전체',openId=null,confirmId=null;
   function el(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!==undefined)e.textContent=txt;return e}
-  function api(path,method){var h={'Content-Type':'application/json'};if(method&&method!=='GET')h['X-Halmang']='1';return fetch(path,{method:method||'GET',headers:h,credentials:'same-origin'}).then(function(r){return r.json().then(function(j){return {ok:r.ok,status:r.status,j:j}},function(){return {ok:r.ok,status:r.status,j:{}}})})}
   function wname(id){var w=WORDS[id];return w?w['제주어']:'(삭제된 말)'}
   function wmean(id){var w=WORDS[id];return w?w['표준어 뜻']:''}
   function when(iso){var d=new Date(iso);return isNaN(d)?iso:d.toLocaleString('ko-KR',{year:'numeric',month:'long',day:'numeric',hour:'2-digit',minute:'2-digit'})}
@@ -103,9 +103,10 @@
     ['전체','추천','배움','찜'].forEach(function(k){var b=el('button','btn',k);b.type='button';b.setAttribute('aria-pressed',String(filter===k));b.addEventListener('click',function(){filter=k;openId=null;confirmId=null;tabs();draw()});t.appendChild(b)});
   }
   function del(id){
-    api('/api/records/'+id,'DELETE').then(function(r){
-      if(r.ok){recs=recs.filter(function(x){return x['번호']!==id});openId=null;confirmId=null;draw();$('#state').textContent='기록을 지웠어요.'}
-      else{$('#state').textContent=(r.j['오류']||'지우지 못했어요.')}
+    /* 내 기록만 지워져요(접근 규칙). 지워진 줄 수를 확인해서 알려 줘요. */
+    A.client().from('records').delete().eq('id',id).select('id').then(function(r){
+      if(!r.error&&r.data&&r.data.length){recs=recs.filter(function(x){return x['번호']!==id});openId=null;confirmId=null;draw();$('#state').textContent='기록을 지웠어요.'}
+      else{$('#state').textContent='지우지 못했어요.'}
     });
   }
   function msg(text,withLogin){
@@ -117,10 +118,10 @@
     A.ready.then(function(){
       if(!A.serverOn()){msg('로그인과 내 기록은 내 컴퓨터 테스트 서버에서만 열려요. 지금 이 주소에서는 쓸 수 없어요.');return}
       if(!A.user()){msg('로그인하고 쓰면 기록을 여기서 볼 수 있어요.',true);return}
-      Promise.all([fetch('words.json').then(function(r){return r.json()}),api('/api/records')]).then(function(x){
-        x[0].words.forEach(function(w){WORDS[w.id]=w});
-        if(!x[1].ok){msg(x[1].j['오류']||'기록을 불러오지 못했어요.',x[1].status===401);return}
-        recs=x[1].j['기록'];tabs();draw();
+      Promise.all([window.HalmangSB.loadWords(),A.client().from('records').select('id,kind,created_at,content').order('created_at',{ascending:false})]).then(function(x){
+        x[0].forEach(function(w){WORDS[w.id]=w});
+        if(x[1].error){msg('기록을 불러오지 못했어요.',x[1].status===401);return}
+        recs=x[1].data.map(function(r){return {'번호':r.id,'종류':r.kind,'만든 때':r.created_at,'내용':r.content}});tabs();draw();
       },function(){msg('기록을 불러오지 못했어요.')});
     });
   }

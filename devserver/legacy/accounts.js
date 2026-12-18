@@ -5,8 +5,8 @@
 // - 기록은 항상 '로그인한 사람의 번호'로만 만들고 읽고 지움 (화면이 보낸 사용자 값은 쓰지 않음)
 const fs=require('fs'),path=require('path'),crypto=require('crypto');
 // 시험용으로 다른 폴더를 쓰고 싶을 때만 환경 변수로 바꿈 (평소에는 아래 기본 위치)
-const DIR=process.env.HALMANG_DATA_DIR||path.join(__dirname,'data'),UF=path.join(DIR,'users.json'),RF=path.join(DIR,'records.json');
-const WORDS_FILE=process.env.HALMANG_WORDS_FILE||path.join(__dirname,'..','words.json');
+const DIR=process.env.HALMANG_DATA_DIR||path.join(__dirname,'..','data'),UF=path.join(DIR,'users.json'),RF=path.join(DIR,'records.json');
+const WORDS_FILE=process.env.HALMANG_WORDS_FILE||path.join(__dirname,'..','..','words.json');
 const norm=s=>String(s).replace(/[\s?？!.,]/g,'');
 let IDS=new Set(),BYNAME=new Map();
 // 단어장이 바뀌면(관리자가 고치면) 새로 읽음: 기록 저장 때 쓰는 '있는 단어 번호' 표를 다시 만듦
