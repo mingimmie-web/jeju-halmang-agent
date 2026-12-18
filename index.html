@@ -93,6 +93,13 @@
   .demo{background:#fff9ee;border-bottom:2px solid var(--line);padding:10px 0;font-size:16px;color:var(--soft)}
   .demo b{color:var(--acc)}
   .cta small{display:block;font-weight:400;font-size:15px;opacity:.85}
+  .startq{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-top:16px;padding:14px 18px;max-width:560px;background:var(--cream);color:var(--sea);border-radius:16px;border-left:8px solid var(--tang);text-decoration:none;box-shadow:0 3px 0 rgba(0,0,0,.25)}
+  .startq b{display:block;font-size:19px;line-height:1.35}
+  .startq small{display:block;font-size:15px;color:var(--soft);line-height:1.4;margin-top:2px}
+  .startq .sq-a{flex:none;width:44px;height:44px;border-radius:50%;background:var(--tang);color:var(--sea);display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:700}
+  .startq:hover{filter:brightness(1.04)}
+  .startq:focus-visible{outline:3px solid var(--tang);outline-offset:3px}
+  .soon{display:inline-block;vertical-align:middle;margin-left:6px;padding:2px 10px;border-radius:999px;border:1.5px solid var(--acc);color:var(--acc);font-size:15px;font-weight:700;letter-spacing:0}
   .cta .btn{flex-direction:column;line-height:1.3;padding:8px 24px}
   .drop.over{background:var(--tang)}
   .drop input{position:absolute;width:1px;height:1px;opacity:0}
@@ -207,13 +214,13 @@
       <div>
         <p class="eyebrow">혼저옵서, 제주어 · 제주어 학습 웹사이트</p>
         <h1 id="hero-title">숨비 할망 Agent</h1>
-        <p class="what"><b>지금 필요한 제주어</b>를 바로 알려 주는, 다정한 길동무 숨비 할망.<br>식당 메뉴판 사진을 올리거나 오늘 있는 곳을 누르면, 할망이 뜻을 알려 줘요.</p>
+        <p class="what"><b>지금 필요한 제주어</b>를 바로 알려 주는, 다정한 길동무 숨비 할망.<br>메뉴판·간판 사진을 올리거나 오늘 있는 곳을 누르면, 할망이 뜻을 알려 줘요.</p>
         <div class="kw" aria-label="분위기 키워드"><span>따뜻한</span><span>곁에 있는</span><span>믿음직한</span></div>
         <div class="cta">
-          <a class="btn p" href="#photo">메뉴판 사진으로 풀기<small>모르는 글자가 있을 때</small></a>
+          <a class="btn p" href="#photo">사진 속 제주어 풀기<small>메뉴판·간판 사진으로 (준비 중)</small></a>
           <a class="btn g" href="#today">있는 곳 고르기<small>그 자리에서 쓰는 말 배우기</small></a>
         </div>
-        <p class="small" style="margin-top:14px"><a href="taste.html" style="color:var(--acc);font-weight:700">질문 4개로 내게 맞게 시작하기 →</a> &nbsp;·&nbsp; <a href="chat.html" style="color:var(--acc);font-weight:700">할망에게 물어보기 →</a></p>
+        <a class="startq" href="taste.html"><span class="sq-b"><b>질문 4개로 내게 맞는 말 받기</b><small>금방 끝나요 · 할망이 나에게 필요한 말을 골라 줘요</small></span><span class="sq-a" aria-hidden="true">→</span></a>
       </div>
       <div class="hello" aria-label="숨비 할망의 인사">
         <div class="row">
@@ -252,8 +259,8 @@
   <section class="sec alt" id="photo" aria-labelledby="photo-t">
     <div class="wrap">
       <p class="eyebrow">사진</p>
-      <h2 id="photo-t">메뉴판을 보여 줘</h2>
-      <p class="lead">사진을 찍거나 골라 줘. 사진은 글자를 읽는 데만 쓸게.</p>
+      <h2 id="photo-t">사진 속 제주어 풀기 <span class="soon">준비 중</span></h2>
+      <p class="lead">메뉴판이나 간판 사진을 올리면 할망이 뜻을 알려 줄 거야. 사진은 글자를 읽는 데만 쓸게.</p>
       <div class="photo-grid">
         <div>
           <label class="drop" id="drop" for="file">
@@ -262,7 +269,7 @@
             <p class="small" style="margin-top:12px;color:var(--soft)">휴대폰은 카메라나 앨범, 컴퓨터는 파일 선택 또는 끌어다 놓기</p>
             <p class="small" style="font-size:15px;color:var(--soft);margin-top:4px">사진을 찍으려면 카메라가 필요해. 글자를 읽는 데만 쓸게.</p>
           </label>
-          <img id="preview" class="preview" alt="올린 메뉴판 사진 미리보기" hidden>
+          <img id="preview" class="preview" alt="올린 사진 미리보기" hidden>
         </div>
         <div id="photoout" aria-live="polite">
           <p class="empty">사진을 올리면 할망이 한 글자씩 읽어 줄게.</p>
@@ -432,7 +439,7 @@
       list.forEach(function(j){ if(learned.indexOf(j)<0) learned.push(j); });
       store.set('learned',learned); showGoal();
       var html='<h3 style="font-size:24px;margin-bottom:6px">'+esc(s)+'에 가면 이 말부터</h3><p class="wcg" id="wcg"></p><p class="wload" id="wload" role="status" hidden><span class="spin" aria-hidden="true"></span><span>할망이 설명을 쓰는 중이야…</span></p><p class="lead" style="margin-bottom:14px">많이 알아도 입에 안 붙으면 소용없어. '+(list.length>1?'두 마디':'한 마디')+'만 알려 줄게.</p><div class="grid2">'+list.map(card).join('')+'</div>';
-      html+='<div class="actions"><a class="btn s" href="#photo">메뉴판 사진으로 풀기</a><a class="btn" href="#quiz">배운 말 복습하기</a></div>';
+      html+='<div class="actions"><a class="btn s" href="#photo">사진으로 풀기</a><a class="btn" href="#quiz">배운 말 복습하기</a></div>';
       if(learned.length>=goal) html+='<p class="goal" style="margin-top:18px">오늘 목표를 다 채웠네! 폭삭 속았수다 <small style="font-weight:400">(수고 많으셨습니다)</small></p>';
       $('#suggest').innerHTML=html;
       wcFill(s,list);
