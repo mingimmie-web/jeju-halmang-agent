@@ -258,7 +258,7 @@ begin
     '쓰인 기록', coalesce((select jsonb_object_agg(x.id::text, x.c) from (
         select w.id, (select count(*) from public.records r where (r.content->'단어 번호') @> to_jsonb(w.id) or (r.content->'틀린 말') @> to_jsonb(w.id)) as c
         from public.words w) x), '{}'::jsonb),
-    '선택지', jsonb_build_object('난이도', '["쉬움","보통","어려움"]'::jsonb, '상황', '["식당","시장","이웃","바다","집"]'::jsonb,
+    '선택지', jsonb_build_object('난이도', '["쉬움","보통","어려움"]'::jsonb, '상황', '["식당","시장","이웃","바다","집","나들이"]'::jsonb,
                                '어울리는 사용자', '["여행자","학생","이주민"]'::jsonb, '확인 상태', '["확인 필요","확인 완료"]'::jsonb));
 end $$;
 
@@ -286,9 +286,9 @@ begin
     o := o || jsonb_build_object(f.k, v);
   end loop;
 
-  if jsonb_typeof(p_word->'상황') is distinct from 'array' then raise exception '상황 칸은 식당·시장·이웃·바다·집 중에서 하나 이상 골라 주세요.'; end if;
+  if jsonb_typeof(p_word->'상황') is distinct from 'array' then raise exception '상황 칸은 식당·시장·이웃·바다·집·나들이 중에서 하나 이상 골라 주세요.'; end if;
   arr := public._uniq_text_array(p_word->'상황');
-  if cardinality(arr) = 0 or not (arr <@ array['식당','시장','이웃','바다','집']) then raise exception '상황 칸은 식당·시장·이웃·바다·집 중에서 하나 이상 골라 주세요.'; end if;
+  if cardinality(arr) = 0 or not (arr <@ array['식당','시장','이웃','바다','집','나들이']) then raise exception '상황 칸은 식당·시장·이웃·바다·집·나들이 중에서 하나 이상 골라 주세요.'; end if;
   o := o || jsonb_build_object('상황', to_jsonb(arr));
 
   if jsonb_typeof(p_word->'어울리는 사용자') is distinct from 'array' then raise exception '어울리는 사용자 칸은 여행자·학생·이주민 중에서 하나 이상 골라 주세요.'; end if;

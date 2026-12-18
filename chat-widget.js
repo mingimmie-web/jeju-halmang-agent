@@ -157,7 +157,7 @@
       if(w)return {text:wordAnswer(w,it),word:w};
       if(lastWord&&it!=='mean')return {text:wordAnswer(lastWord,it),word:lastWord};
       /* 조건을 모두 겹쳐서 찾기: 곳 + 쉬운 + 메뉴판 + 인사 + 음식 */
-      var fl=[],lab=[],place=/(식당|시장|바다|집|이웃)/.exec(t);
+      var fl=[],lab=[],place=/(식당|시장|바다|집|이웃|나들이)/.exec(t);
       if(place){fl.push(function(x){return (x['상황']||[]).indexOf(place[1])>-1});lab.push([place[1],place[1]+'에서 쓰는 말을'])}
       if(/쉬운|쉬움|쉬워/.test(t)){fl.push(function(x){return x['난이도']==='쉬움'});lab.push(['쉬운','쉬운 말을'])}
       if(/메뉴판|간판/.test(t)){fl.push(function(x){return x['메뉴판·간판에 나오는 말']});lab.push(['메뉴판','메뉴판에서 보이는 말을'])}
