@@ -62,7 +62,7 @@
 <header><div class="in"><a href="index.html">숨비 할망 Agent</a><a class="skip" href="index.html">처음 화면</a></div></header>
 <main>
   <h1>관리자 메뉴</h1>
-  <p>회원 현황, 이용 기록 통계, 서비스 데이터(단어장)를 볼 수 있어요. 이 화면은 내 컴퓨터 테스트 서버에서만 열려요.</p>
+  <p>회원 현황, 이용 기록 통계, 서비스 데이터(단어장)를 볼 수 있어요. 관리자 계정으로 로그인한 사람만 열 수 있어요.</p>
   <div id="state" role="status" aria-live="polite"></div>
   <div class="tabs" id="tabs" role="group" aria-label="관리자 메뉴 고르기" hidden></div>
   <section id="panel" aria-live="polite"></section>
@@ -319,7 +319,7 @@
   }
 
   A.ready.then(function(){
-    if(!A.serverOn()){msg('관리자 메뉴는 내 컴퓨터 테스트 서버에서만 열려요. 지금 이 주소에서는 쓸 수 없어요.');return}
+    if(!A.serverOn()){msg('이 주소에서는 로그인을 쓸 수 없어요(Supabase 연결 값이 없어요).');return}
     if(!A.user()){msg('관리자 계정으로 로그인해 주세요.',true);return}
     if(A.role()!=='관리자'){msg('관리자만 열 수 있는 화면이에요.');return}
     drawTabs();show();
