@@ -14,13 +14,21 @@ const server=http.createServer(async(req,res)=>{
   try{
     const u=new URL(req.url,'http://x'); const p=decodeURIComponent(u.pathname);
     if(req.method==='GET'&&p==='/config.js'){
-      return send(res,200,"window.HALMANG_CONFIG={aiEnabled:true,endpoint:'/api/ai',timeoutMs:"+(WAIT_MS+5000)+",maxWords:3,features:{recommend:true,wordCard:true},systemPromptFile:'prompts/system-prompt.md'};",TYPES['.js']);
+      return send(res,200,"window.HALMANG_CONFIG={aiEnabled:true,endpoint:'/api/ai',timeoutMs:"+(WAIT_MS+5000)+",maxWords:3,features:{recommend:true,wordCard:true,chat:true},systemPromptFile:'prompts/system-prompt.md'};",TYPES['.js']);
     }
     if(req.method==='GET'&&p==='/api/status') return send(res,200,JSON.stringify({agentAlive:agentAlive()}),TYPES['.json']);
     if(req.method==='POST'&&p==='/api/ai'){
       let body='';for await(const c of req){body+=c;if(body.length>300000)return send(res,413,'too large')}
       let j;try{j=JSON.parse(body)}catch(e){return send(res,400,'bad json')}
-      if(!j||(j.feature!=='recommend'&&j.feature!=='word-card'))return send(res,400,'unknown feature');
+      if(!j||(j.feature!=='recommend'&&j.feature!=='word-card'&&j.feature!=='chat'))return send(res,400,'unknown feature');
+      if(j.feature==='chat'){
+        // 챗봇: 질문만 받고, 답의 근거 자료(words.json)는 서버가 직접 붙임 (화면이 보낸 자료는 쓰지 않음)
+        if(typeof j.question!=='string'||!j.question.trim()||j.question.length>200)return send(res,400,'bad question');
+        const hist=Array.isArray(j.history)?j.history.slice(-6).map(h=>({role:h&&h.role==='bot'?'bot':'user',text:String((h&&h.text)||'').slice(0,400)})):[];
+        const F=['id','제주어','다른 표기','표준어 뜻','상황','난이도','분위기 태그','사용 장면','높임·대상','예문(제주어)','예문 풀이','확인 상태'];
+        const words=JSON.parse(fs.readFileSync(path.join(ROOT,'words.json'),'utf8')).words.map(w=>{const o={};F.forEach(k=>{if(w[k]!==undefined&&w[k]!=='')o[k]=w[k]});return o});
+        j={feature:'chat',question:j.question.trim(),history:hist,'자료':words};
+      }
       const id=Date.now().toString(36)+Math.random().toString(36).slice(2,6);
       const rq=path.join(Q,'req-'+id+'.json'),rs=path.join(Q,'resp-'+id+'.json');
       fs.writeFileSync(rq,JSON.stringify({id,request:j}));

@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>할망에게 물어보기 · 숨비 할망 Agent</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@700&display=swap">
+<style>
+  :root{--sea:#12343B;--tang:#F2A154;--cream:#FBF6EC;--sand:#F1E7D3;--acc:#9F410F;--soft:#3F5559;--line:#E3D8C0}
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{margin:0;background:var(--cream);color:var(--sea);font-family:'Noto Sans KR','Malgun Gothic',Arial,sans-serif;font-size:17px;line-height:1.6;word-break:keep-all;overflow-wrap:break-word;display:flex;flex-direction:column}
+  header{flex:none;background:var(--sea);color:var(--cream);border-bottom:3px solid var(--tang)}
+  header .in{max-width:640px;margin:0 auto;padding:12px 20px;display:flex;justify-content:space-between;align-items:center}
+  header a{color:var(--cream);text-decoration:none;font-family:'Noto Serif KR',Georgia,serif;font-weight:700;font-size:19px}
+  header a.skip{font-family:inherit;font-size:15px;font-weight:500;opacity:.85}
+  .intro{flex:none;max-width:640px;width:100%;margin:0 auto;padding:12px 20px 0}
+  .intro h1{font-family:'Noto Serif KR',Georgia,serif;font-size:22px;margin:0}
+  .intro p{margin:2px 0 0;font-size:14.5px;color:var(--soft)}
+  #log{flex:1;overflow-y:auto;max-width:640px;width:100%;margin:0 auto;padding:12px 20px;display:flex;flex-direction:column;gap:12px}
+  .msg{display:flex;gap:10px;align-items:flex-end;max-width:100%}
+  .msg.me{justify-content:flex-end}
+  .face{flex:none;width:36px;height:36px;border-radius:50%;background:var(--tang);color:var(--sea);display:grid;place-items:center;font-family:'Noto Serif KR',serif;font-weight:700;font-size:17px}
+  .bub{max-width:82%;padding:10px 14px;border-radius:18px;white-space:pre-wrap}
+  .bot .bub{background:#fff;border:1.5px solid var(--line);border-bottom-left-radius:6px}
+  .me .bub{background:var(--sea);color:var(--cream);border-bottom-right-radius:6px}
+  .bub.err{background:#FFF1C9;border-color:#C98A00;color:#6b4a00}
+  .bub.wait{color:var(--soft)}
+  .dots i{display:inline-block;width:6px;height:6px;margin-left:3px;border-radius:50%;background:var(--soft);animation:dot 1.2s infinite ease-in-out}
+  .dots i:nth-child(2){animation-delay:.2s}.dots i:nth-child(3){animation-delay:.4s}
+  @keyframes dot{0%,80%,100%{opacity:.25}40%{opacity:1}}
+  @media (prefers-reduced-motion:reduce){.dots i{animation:none;opacity:.6}}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin:2px 0 0 46px}
+  .chip{font:inherit;font-size:14.5px;border:1.5px solid var(--line);background:#fff;color:var(--sea);border-radius:999px;padding:6px 14px;cursor:pointer;min-height:40px}
+  .chip:focus-visible,#send:focus-visible,#q:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+  .note{flex:none;max-width:640px;width:100%;margin:0 auto;padding:0 20px 6px;font-size:13px;color:var(--soft)}
+  form{flex:none;background:var(--sand);border-top:1.5px solid var(--line)}
+  form .in{max-width:640px;margin:0 auto;padding:10px 20px;display:flex;gap:10px}
+  #q{flex:1;min-width:0;font:inherit;min-height:48px;padding:0 14px;border:1.5px solid var(--line);border-radius:14px;background:#fff;color:var(--sea)}
+  #send{font:inherit;font-weight:700;min-height:48px;padding:0 20px;border-radius:14px;border:0;background:var(--sea);color:var(--cream);cursor:pointer}
+  #send[disabled],#q[disabled]{opacity:.5;cursor:not-allowed}
+</style>
+</head>
+<body>
+<header><div class="in"><a href="index.html">숨비 할망 Agent</a><a class="skip" href="index.html">처음 화면</a></div></header>
+<div class="intro"><h1>할망에게 물어보기</h1><p>물어보는 말에 답만 해 줘요. 저장된 단어장 정보로만 답해요.</p></div>
+<main id="log" role="log" aria-live="polite" aria-label="대화"></main>
+<p class="note" id="note"></p>
+<form id="f" autocomplete="off"><div class="in"><label for="q" style="position:absolute;left:-9999px">궁금한 제주어 물어보기</label><input id="q" type="text" maxlength="200" placeholder="예: 고맙수다가 무슨 뜻이야?"><button id="send" type="submit">보내기</button></div></form>
+<script src="config.js"></script>
+<script>
+(function(){
+  var CFG=window.HALMANG_CONFIG||{aiEnabled:false};
+  var $=function(s){return document.querySelector(s)};
+  var log=$('#log'),q=$('#q'),send=$('#send'),HIST=[],busy=false,ALLOW=null;
+  var ON=CFG.aiEnabled&&CFG.endpoint&&!(CFG.features&&CFG.features.chat===false);
+  $('#note').textContent=ON?'단어는 모두 사전 확인 전이에요. 답은 AI가 단어장만 보고 쓴 거예요.':'지금은 AI를 연결하지 않아서 답하지 못해요. 내 컴퓨터 테스트에서만 동작해요.';
+  function add(who,text,cls){
+    var m=document.createElement('div');m.className='msg '+who;
+    if(who==='bot'){var f=document.createElement('div');f.className='face';f.setAttribute('aria-hidden','true');f.textContent='할';m.appendChild(f)}
+    var b=document.createElement('div');b.className='bub'+(cls?' '+cls:'');
+    if(typeof text==='string')b.textContent=text;else b.appendChild(text);
+    m.appendChild(b);log.appendChild(m);log.scrollTop=log.scrollHeight;return m;
+  }
+  add('bot','혼저옵서예! 나는 숨비 할망이여. 궁금한 제주어를 물어봐요.');
+  var cw=document.createElement('div');cw.className='chips';
+  ['혼저옵서가 무슨 뜻이야?','식당에서 쓰는 말은?','제일 쉬운 말은?'].forEach(function(t){
+    var c=document.createElement('button');c.type='button';c.className='chip';c.textContent=t;c.addEventListener('click',function(){ask(t)});cw.appendChild(c)});
+  log.appendChild(cw);
+  /* 답 검사에 쓸 자료: 단어장(words.json)에 있는 제주어 글자 */
+  fetch('words.json').then(function(r){return r.json()}).then(function(d){
+    var a=[];d.words.forEach(function(w){[w['제주어'],w['다른 표기'],w['예문(제주어)']].forEach(function(s){if(s)a.push(s)})});
+    a.sort(function(x,y){return y.length-x.length});ALLOW=a;
+  }).catch(function(){ALLOW=null});
+  function valid(r){
+    if(!r||typeof r.answer!=='string'||!r.answer.trim()||r.answer.length>700)return null;
+    if(!ALLOW)return null;
+    var t=r.answer;ALLOW.forEach(function(s){t=t.split(s).join('')});
+    if(/(수다|우꽈|수광|읍서|쿠다|햄수|마씸|마씀)/.test(t))return null; /* 자료에 없는 새 제주어 투가 섞이면 버림 */
+    return r.answer.trim();
+  }
+  function ask(text){
+    text=(text||'').trim();if(!text||busy)return;
+    if(cw.parentNode)cw.parentNode.removeChild(cw);
+    add('me',text);q.value='';
+    if(!ON){add('bot','아직 AI가 연결되지 않아서 답할 수 없어요. 내 컴퓨터 테스트에서만 동작해요.','err');return}
+    busy=true;send.disabled=true;q.disabled=true;
+    var w=document.createElement('span');w.innerHTML='생각하는 중<span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>';
+    w.setAttribute('role','status');var wm=add('bot',w,'wait');
+    var ctl=new AbortController(),tm=setTimeout(function(){ctl.abort()},CFG.timeoutMs||15000);
+    fetch(CFG.endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({feature:'chat',question:text,history:HIST.slice(-6)}),signal:ctl.signal})
+      .then(function(r){if(!r.ok)throw new Error('http '+r.status);return r.json()})
+      .then(function(j){
+        clearTimeout(tm);var a=valid(j);wm.parentNode.removeChild(wm);
+        if(a){add('bot',a);HIST.push({role:'user',text:text},{role:'bot',text:a})}
+        else add('bot','답을 확인하지 못했어요. 다시 물어봐 주세요.','err');
+      },function(){clearTimeout(tm);wm.parentNode.removeChild(wm);add('bot','지금은 대답할 수 없어요. 조금 뒤에 다시 물어봐 주세요.','err')})
+      .then(function(){busy=false;send.disabled=false;q.disabled=false;q.focus()});
+  }
+  $('#f').addEventListener('submit',function(e){e.preventDefault();ask(q.value)});
+})();
+</script>
+</body>
+</html>
