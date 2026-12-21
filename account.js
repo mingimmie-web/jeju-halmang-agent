@@ -160,20 +160,62 @@
       },function(){return null});
     });
   }
-  /* 추천 카드(.rec[data-wid])에 '찜하기' 버튼 붙이기 (로그인했을 때만) */
+  /* 단어 카드([data-wid])에 '찜하기' 버튼 붙이기.
+     - 로그인했으면: 누르면 찜, 다시 누르면 찜 취소. 이미 찜한 말은 '찜했어요'로 보여 줘요.
+     - 로그인 없이 쓰는 중이면: 버튼을 누르면 로그인 창이 열려요 (아무것도 저장하지 않음).
+     - 서버가 꺼져 있으면 버튼을 붙이지 않아요.
+     버튼은 카드 안의 [data-favat] 자리에, 없으면 카드 끝에 붙어요. */
+  var favs=null; // 단어 번호 → 찜 기록 번호 (로그인한 사람 것만)
+  function loadFavs(){
+    if(!me){favs=null;return Promise.resolve()}
+    return SB.client.from('records').select('id,content').eq('kind','찜').then(function(r){
+      favs={};(r.data||[]).forEach(function(x){var w=x.content&&x.content['단어 번호'];if(w)favs[w]=x.id});
+    },function(){favs={}});
+  }
+  function favLabel(b,on){
+    var name=b.getAttribute('data-name');
+    b.textContent=on?'♥ 찜했어요':'♡ 찜하기';b.setAttribute('aria-pressed',on?'true':'false');
+    b.setAttribute('aria-label',name+(on?' 찜했어요. 누르면 찜을 취소해요':' 찜하기'));
+  }
+  function favClick(b){
+    var id=parseInt(b.getAttribute('data-wid'),10);
+    if(!me){openForm();return}
+    b.disabled=true;
+    if(favs&&favs[id]){
+      SB.client.from('records').delete().eq('id',favs[id]).select('id').then(function(r){
+        b.disabled=false;if(!r.error&&r.data&&r.data.length){delete favs[id];syncFav(id);toast('찜을 취소했어요')}
+      },function(){b.disabled=false});
+      return;
+    }
+    save('찜',{'단어 번호':id}).then(function(r){
+      if(!r){b.disabled=false;return}
+      return loadFavs().then(function(){b.disabled=false;if(favs)favs[id]=favs[id]||-1;syncFav(id)});
+    });
+  }
+  function syncFav(id){[].forEach.call(document.querySelectorAll('.favbtn[data-wid="'+id+'"]'),function(x){favLabel(x,!!(favs&&favs[id]))})}
   function favButtons(scope){
     ready.then(function(){
-      if(!serverOn||!me)return;
-      [].forEach.call((scope||document).querySelectorAll('.rec[data-wid]'),function(c){
-        if(c.querySelector('.favbtn'))return;
-        var id=parseInt(c.getAttribute('data-wid'),10),jj=c.querySelector('.jj'),name=jj?jj.textContent:'이 말';
-        var b=document.createElement('button');b.type='button';b.className='btn favbtn';b.textContent='찜하기';b.style.marginTop='8px';
-        b.setAttribute('aria-label',name+' 찜하기');
-        b.addEventListener('click',function(){b.disabled=true;save('찜',{'단어 번호':id}).then(function(r){if(r){b.textContent='찜했어요 ✓'}else{b.disabled=false}})});
-        c.appendChild(b);
+      if(!serverOn)return;
+      return (me&&!favs?loadFavs():Promise.resolve()).then(function(){
+        [].forEach.call((scope||document).querySelectorAll('[data-wid]:not(.favbtn)'),function(c){
+          var id=parseInt(c.getAttribute('data-wid'),10);if(!(id>0)||c.querySelector('.favbtn'))return;
+          var nm=c.querySelector('.jj,h3,.j'),name=nm?nm.textContent:'이 말';
+          var b=document.createElement('button');b.type='button';b.className='btn favbtn';b.setAttribute('data-wid',String(id));b.setAttribute('data-name',name);
+          favLabel(b,!!(favs&&favs[id]));
+          if(!me)b.title='로그인하면 찜할 수 있어요';
+          b.addEventListener('click',function(){favClick(b)});
+          (c.querySelector('[data-favat]')||c).appendChild(b);
+        });
       });
     });
   }
+  /* 로그인·로그아웃하면 화면에 있는 찜 버튼을 다시 맞춰요 */
+  listeners.push(function(){
+    favs=null;
+    (me?loadFavs():Promise.resolve()).then(function(){
+      [].forEach.call(document.querySelectorAll('.favbtn'),function(b){favLabel(b,!!(favs&&favs[b.getAttribute('data-wid')]));if(me)b.removeAttribute('title');else b.title='로그인하면 찜할 수 있어요'});
+    });
+  });
 
   window.HalmangAccount={ready:ready,user:function(){return me},role:function(){return role},serverOn:function(){return serverOn},save:save,favButtons:favButtons,client:function(){return SB&&SB.client},open:function(){openForm()},onChange:function(f){listeners.push(f)}};
 

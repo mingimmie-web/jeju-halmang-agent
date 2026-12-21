@@ -71,7 +71,8 @@
   .card .wimg{float:right;width:76px;margin:0 0 8px 12px;text-align:center}
   .card .wimg img{display:block;width:76px;height:76px;border-radius:18px;object-fit:cover}
   .card .wimg .aimark{display:block;font-size:10.5px;line-height:1.3;margin-top:2px}
-  .card .chk{margin-top:12px}
+  .card .cfoot{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:12px;clear:both}
+  .myrec [data-favat]{display:block;margin-top:6px}
   .cnt{display:inline-block;color:var(--ink-soft)}
   .card.warn{background:var(--tang-50);border:2px dashed var(--tang);box-shadow:none}
   .card .scene,.card .tip{margin:8px 0 0;font-size:15.5px;color:var(--ink-soft)}
@@ -436,18 +437,21 @@
     var h='<h3>취향으로 고른 말</h3><p class="sub">질문에 답한 대로 할망이 고른 말이야.'+sub+'</p><ul>';
     rec.forEach(function(r){
       var img=r.img&&/^images\/thumb\/[a-z-]+\.jpg$/.test(r.img)?r.img:'';
-      h+='<li'+(img?'':' class="noimg"')+'>'+(img?'<div><img src="'+img+'" alt="" width="64" height="64"><span class="ai">AI로 만든 이미지</span></div>':'')+'<div><b class="j">'+esc(r.j)+'</b><span class="m">'+esc(r.m)+'</span>'+(r.ok===true&&nOK<rec.length?'<span class="okb">뜻 사전 확인</span>':'')+'<span class="ln">'+esc(r.line||'')+'</span></div></li>';
+      h+='<li'+(img?'':' class="noimg"')+(r.id>0?' data-wid="'+(+r.id)+'"':'')+'>'+(img?'<div><img src="'+img+'" alt="" width="64" height="64"><span class="ai">AI로 만든 이미지</span></div>':'')+'<div><b class="j">'+esc(r.j)+'</b><span class="m">'+esc(r.m)+'</span>'+(r.ok===true&&nOK<rec.length?'<span class="okb">뜻 사전 확인</span>':'')+'<span class="ln">'+esc(r.line||'')+'</span><span data-favat></span></div></li>';
     });
     box.innerHTML=h+'</ul><a class="re" href="taste.html">다시 고르기 →</a>';
-    box.hidden=false;
+    box.hidden=false; fav(box);
   })();
+
+  /* 찜 버튼: 단어 번호(data-wid)가 있는 카드에 account.js가 붙여요 */
+  function fav(box){ if(window.HalmangAccount&&box) HalmangAccount.favButtons(box); }
 
   /* 오늘 */
   function card(w){
     var im=thumb(w),ok=isOK(w),line=w['한 줄 소개']||w['사용 장면']||'';
-    return '<div class="card" data-id="'+w.id+'">'+(im?'<figure class="wimg"><img src="'+im+'" alt="" width="76" height="76"><span class="aimark">AI로 만든 이미지</span></figure>':'')
+    return '<div class="card" data-id="'+w.id+'"'+(w.id>0?' data-wid="'+w.id+'"':'')+'>'+(im?'<figure class="wimg"><img src="'+im+'" alt="" width="76" height="76"><span class="aimark">AI로 만든 이미지</span></figure>':'')
       +'<p class="tag">할망이 고른 말</p><h3>'+esc(w['제주어'])+'</h3><p class="mean">'+esc(w['표준어 뜻']||'')+'</p>'+(line?'<p class="small use">'+esc(line)+'</p>':'')
-      +'<span class="chk'+(ok?' ok':'')+'">'+(ok?'뜻 사전 확인':'사전 확인 전')+'</span></div>';
+      +'<div class="cfoot" data-favat><span class="chk'+(ok?' ok':'')+'">'+(ok?'뜻 사전 확인':'사전 확인 전')+'</span></div></div>';
   }
   function chkNote(list){var n=list.filter(isOK).length;
     return !n?'아직 사전 확인 전인 말이야.':n===list.length?'뜻은 사전에서 확인했어. 한 줄 설명은 아직 확인 전이야.':'초록 표시는 뜻을 사전에서 확인한 말이야.'}
@@ -459,7 +463,7 @@
     var html='<h3 style="font-size:24px;margin-bottom:6px">'+esc(s)+'에 가면 이 말부터</h3><p class="wcg" id="wcg"></p><p class="wload" id="wload" role="status" hidden><span class="spin" aria-hidden="true"></span><span>할망이 설명을 쓰는 중이야…</span></p><p class="lead" style="margin-bottom:14px">많이 알아도 입에 안 붙으면 소용없어. '+(list.length>1?'두 마디':'한 마디')+'만 알려 줄게. <span class="cnt">단어장에 '+esc(s)+' 말이 '+total+'개 있어.</span></p><div class="grid2">'+list.map(card).join('')+'</div><p class="notice">'+chkNote(list)+'</p>';
     html+='<div class="actions">'+(total>list.length?'<button class="btn s" type="button" id="morew">다른 말 두 마디 더</button>':'')+'<a class="btn" href="#quiz">배운 말 복습하기</a></div>';
     if(learned.length>=goal) html+='<p class="goal done" style="margin-top:18px">오늘 목표를 다 채웠네! 폭삭 속았수다 <small style="font-weight:400">(수고 많으셨습니다)</small></p>';
-    $('#suggest').innerHTML=html;
+    $('#suggest').innerHTML=html; fav($('#suggest'));
     var mb=$('#morew'); if(mb)mb.addEventListener('click',function(){showPlace(s);var h=$('#suggest h3');if(h)h.scrollIntoView({block:'nearest'})});
     wcFill(s,list);
   }
@@ -485,7 +489,7 @@
       +'<div class="grid2">'+list.map(card).join('')+'</div>'
       +'<div class="actions"><a class="btn p" href="#quiz">배운 말 복습하기</a><button class="btn g" id="nofound">못 찾았을 때 보기</button></div>'
       +'<p class="notice">고맙수다, 잘 먹고 와! <span>(고맙습니다)</span></p>';
-    $('#nofound').addEventListener('click',notFoundState);
+    $('#nofound').addEventListener('click',notFoundState); fav(out);
   }
   function notFoundState(){
     out.innerHTML='<div class="talk halmang"><img class="pic" src="images/halmang/think.png" alt="" width="96" height="92"><div class="say">흠… 이건 잘 안 보이네<small>음… 이건 잘 안 보이네요.</small></div></div><div class="card warn"><p class="tag">확실하지 않음</p><h3 style="font-size:24px">할망도 잘 모르겠네</h3><p class="small">글자가 흐려서 그런가 봐. 다시 찍어 볼래, 아니면 할망한테 물어볼래?</p><p class="src">단어장에서 찾지 못했어</p></div>'
