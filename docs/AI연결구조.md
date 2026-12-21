@@ -95,3 +95,11 @@
 | (기능 ②) 켬 + wordCard 끔 | 요청을 보내지 않고 고정 카드 |
 
 모의 응답으로 시험한 것이며, 실제 AI와 서버로는 시험하지 않았습니다.
+
+## 중간 서버 (2026-12-21 만듦, 아직 꺼 둠)
+- 파일: `api/ai.js`(Vercel 서버 함수), `vercel.json`(`prompts/system-prompt.md`·`words.json`을 함수에 같이 올림).
+- 키: Vercel 환경 변수 `ANTHROPIC_API_KEY`에만 둡니다. 코드·GitHub·`config.js`에는 쓰지 않습니다.
+- 모델: 기본 `claude-haiku-5-5`(싸고 빠름). 바꾸려면 환경 변수 `ANTHROPIC_MODEL`.
+- 안전장치: 허용된 주소에서 온 요청만, 한 사람이 10분에 20번까지, 서버 하루 400번까지(`AI_DAILY_CAP`로 바꿈), 요청 크기·질문 길이 제한. 챗봇 자료는 서버가 `words.json`에서 직접 붙임.
+- 켜는 법: Vercel에 키를 넣고 다시 배포한 뒤 `config.js`를 `aiEnabled: true, endpoint: '/api/ai'`로 바꿔 올립니다. 끄려면 `aiEnabled: false`.
+- AI가 답하지 못하면(키 없음·시간 초과·이상한 답) 화면은 지금처럼 규칙 답으로 대신합니다.

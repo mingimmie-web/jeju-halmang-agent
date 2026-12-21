@@ -1,0 +1,8 @@
+{
+  "functions": {
+    "api/ai.js": {
+      "includeFiles": "{prompts/system-prompt.md,words.json}",
+      "maxDuration": 30
+    }
+  }
+}
