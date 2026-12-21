@@ -21,9 +21,9 @@ const server=http.createServer(async(req,res)=>{
     }
     if(req.method==='GET'&&p==='/api/status') return send(res,200,JSON.stringify({agentAlive:agentAlive()}),TYPES['.json']);
     if(req.method==='POST'&&p==='/api/ai'){
-      let body='';for await(const c of req){body+=c;if(body.length>300000)return send(res,413,'too large')}
+      let body='';for await(const c of req){body+=c;if(body.length>900000)return send(res,413,'too large')}
       let j;try{j=JSON.parse(body)}catch(e){return send(res,400,'bad json')}
-      if(!j||(j.feature!=='recommend'&&j.feature!=='word-card'&&j.feature!=='chat'))return send(res,400,'unknown feature');
+      if(!j||(j.feature!=='recommend'&&j.feature!=='word-card'&&j.feature!=='chat'&&j.feature!=='photo'))return send(res,400,'unknown feature');
       if(j.feature==='chat'){
         // 챗봇: 질문만 받고, 답의 근거 자료(words.json)는 서버가 직접 붙임 (화면이 보낸 자료는 쓰지 않음)
         if(typeof j.question!=='string'||!j.question.trim()||j.question.length>200)return send(res,400,'bad question');
@@ -32,6 +32,7 @@ const server=http.createServer(async(req,res)=>{
         const words=JSON.parse(fs.readFileSync(path.join(ROOT,'words.json'),'utf8')).words.map(w=>{const o={};F.forEach(k=>{if(w[k]!==undefined&&w[k]!=='')o[k]=w[k]});return o});
         j={feature:'chat',question:j.question.trim(),history:hist,'자료':words};
       }
+      if(j.feature==='photo'&&!(typeof j.image==='string'&&/^data:image\/(jpeg|png|webp);base64,/.test(j.image)))return send(res,400,'bad image');
       // 답변 담당 에이전트가 없으면 85초를 기다리지 않고 바로 실패로 돌려줌 (화면은 곧바로 규칙 답으로 바뀜)
       if(!agentAlive())return send(res,503,'no agent');
       const id=Date.now().toString(36)+Math.random().toString(36).slice(2,6);

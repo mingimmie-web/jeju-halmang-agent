@@ -100,7 +100,7 @@ var WORDS=[{"id":1,"j":"혼저옵서","m":"어서 오세요","s":["식당","시�
   function fromBook(w){
     if(!w||!w.id||!w['제주어'])return null;
     var im=typeof w['이미지']==='string'&&/^images\/[a-z-]+\.png$/.test(w['이미지'])?w['이미지'].replace(/^images\/(.*)\.png$/,'images/thumb/$1.jpg'):'';
-    var o={id:w.id,j:w['제주어'],m:w['표준어 뜻']||'',s:w['상황']||[],d:w['난이도']||'보통',u:w['어울리는 사용자']||[],t:w['분위기 태그']||[],i:w['한 줄 소개']||'',f:w['확인 우선순위']==='먼저 확인',mn:!!w['메뉴판·간판에 나오는 말'],ok:w['확인 상태']==='확인 완료'};
+    var o={id:w.id,j:w['제주어'],m:w['표준어 뜻']||'',s:w['상황']||[],d:w['난이도']||'보통',u:w['어울리는 사용자']||[],t:w['분위기 태그']||[],i:w['한 줄 소개']||'',f:w['확인 상태']!=='확인 완료'&&w['확인 우선순위']==='먼저 확인',mn:!!w['메뉴판·간판에 나오는 말'],ok:w['확인 상태']==='확인 완료'};
     if(im)o.img=im;
     return o;
   }
@@ -189,7 +189,7 @@ var WORDS=[{"id":1,"j":"혼저옵서","m":"어서 오세요","s":["식당","시�
     function fail(){msg.textContent='자동 복사가 안 돼요. 아래 글을 눌러서 직접 복사해 주세요.';var b=$('#cbox');b.innerHTML='<textarea class="copybox" readonly></textarea>';var ta=b.firstChild;ta.value=txt;ta.focus();ta.select()}
     if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(function(){msg.textContent='복사했어요! 카톡에 붙여 넣어 보세요.'},fail)}else fail();
   });
-  function buildRequest(){return {feature:'recommend',profile:profile(),'이미 보여 준 말':SHOWN.slice(),candidates:WORDS.map(function(w){return {id:w.id,'제주어':w.j,'뜻':w.m,'상황':w.s,'난이도':w.d,'태그':w.t,'먼저 확인':w.f}})}}
+  function buildRequest(){return {feature:'recommend',profile:profile(),'이미 보여 준 말':SHOWN.slice(),candidates:WORDS.map(function(w){var c={id:w.id,'제주어':w.j,'뜻':w.m,'상황':w.s,'난이도':w.d,'태그':w.t};if(w.f)c['먼저 확인']=true;return c})}}
   /* AI 답 검사: 형식이 틀리거나 후보에 없는 단어가 있으면 버리고 규칙 추천으로 대신함 */
   function validate(r){
     if(!r||!Array.isArray(r.words)||!r.words.length||r.words.length>(CFG.maxWords||3))return null;

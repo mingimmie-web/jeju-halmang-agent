@@ -8,8 +8,8 @@ const path = require('path');
 
 const MODEL = process.env.ANTHROPIC_MODEL || 'claude-haiku-5-5';
 const ROOT = path.resolve(__dirname, '..');
-const FEATURES = ['recommend', 'word-card', 'chat'];
-const MAX_BODY = 60000;
+const FEATURES = ['recommend', 'word-card', 'chat', 'photo'];
+const MAX_BODY = 60000, MAX_PHOTO = 900000;
 const PER_IP = 20, WINDOW_MS = 10 * 60 * 1000;           // 한 사람이 10분에 20번까지
 const DAILY_CAP = parseInt(process.env.AI_DAILY_CAP || '400', 10); // 서버 하나가 하루에 부르는 AI 최대 횟수(비용 안전장치)
 const ALLOWED = (process.env.AI_ALLOWED_HOSTS || 'jeju-halmang-agent.vercel.app,localhost,127.0.0.1').split(',');
@@ -68,7 +68,7 @@ module.exports = async function handler(req, res) {
 
   let body = req.body;
   if (typeof body === 'string') { try { body = JSON.parse(body); } catch (e) { body = null; } }
-  if (!body || typeof body !== 'object' || JSON.stringify(body).length > MAX_BODY) { res.statusCode = 400; return res.end('bad request'); }
+  if (!body || typeof body !== 'object' || JSON.stringify(body).length > (body.feature === 'photo' ? MAX_PHOTO : MAX_BODY)) { res.statusCode = 400; return res.end('bad request'); }
   if (FEATURES.indexOf(body.feature) < 0) { res.statusCode = 400; return res.end('unknown feature'); }
 
   let payload = body;
@@ -79,8 +79,15 @@ module.exports = async function handler(req, res) {
     payload = { feature: 'chat', question: body.question.trim(), history: hist, '자료': chatMaterial(body.question, hist) };
   }
 
+  let content = JSON.stringify(payload);
+  if (body.feature === 'photo') {
+    const m = /^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/=]+)$/.exec(String(body.image || ''));
+    if (!m) { res.statusCode = 400; return res.end('bad image'); }
+    content = [{ type: 'image', source: { type: 'base64', media_type: m[1], data: m[2] } }, { type: 'text', text: '{"feature":"photo"}' }];
+  }
+
   const ip = String(req.headers['x-forwarded-for'] || req.socket && req.socket.remoteAddress || 'x').split(',')[0].trim();
-  if (limited(ip)) { res.statusCode = 429; return res.end('too many requests'); }
+  if (limited(ip) || (body.feature === 'photo' && (limited(ip), limited(ip)))) { res.statusCode = 429; return res.end('too many requests'); }
 
   try {
     const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 25000);
@@ -89,10 +96,10 @@ module.exports = async function handler(req, res) {
       headers: { 'content-type': 'application/json', 'x-api-key': key, 'anthropic-version': '2023-06-01' },
       body: JSON.stringify({
         model: MODEL,
-        max_tokens: body.feature === 'chat' ? 400 : 900,
+        max_tokens: body.feature === 'chat' ? 400 : body.feature === 'photo' ? 500 : 900,
         temperature: 0.4,
         system: systemPrompt(),
-        messages: [{ role: 'user', content: JSON.stringify(payload) }]
+        messages: [{ role: 'user', content }]
       }),
       signal: ctl.signal
     });

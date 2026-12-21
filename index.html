@@ -498,11 +498,77 @@
     out.innerHTML='<div class="talk halmang"><img class="pic" src="images/halmang/think.png" alt="" width="96" height="92"><div class="say">흠… 이건 잘 안 보이네<small>음… 이건 잘 안 보이네요.</small></div></div><div class="card warn"><p class="tag">확실하지 않음</p><h3 style="font-size:24px">할망도 잘 모르겠네</h3><p class="small">글자가 흐려서 그런가 봐. 다시 찍어 볼래, 아니면 할망한테 물어볼래?</p><p class="src">단어장에서 찾지 못했어</p></div>'
       +'<p style="margin-top:14px"><label class="btn p" for="file" style="cursor:pointer">글자만 다시 찍기</label></p>';
   }
+  /* ── 사진 속 제주어: AI는 글자만 읽고, 뜻은 우리 단어장에서만 찾아 보여 줘요 ── */
+  function photoOn(){return !!(CFG&&CFG.aiEnabled&&CFG.endpoint&&!(CFG.features&&CFG.features.photo===false))}
+  function shrink(f){ /* 긴 쪽 1000px, JPEG로 줄이기 (용량 제한 안에 들 때까지 화질을 낮춤) */
+    return new Promise(function(ok,no){
+      var u=URL.createObjectURL(f),im=new Image();
+      im.onload=function(){
+        var s=Math.min(1,1000/Math.max(im.width,im.height)),c=document.createElement('canvas');
+        c.width=Math.max(1,Math.round(im.width*s));c.height=Math.max(1,Math.round(im.height*s));
+        c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);
+        var q=0.78,d=c.toDataURL('image/jpeg',q);while(d.length>420000&&q>0.4){q-=0.1;d=c.toDataURL('image/jpeg',q)}
+        d.length>420000?no():ok(d);
+      };
+      im.onerror=function(){URL.revokeObjectURL(u);no()};im.src=u;
+    });
+  }
+  function nz(s){return String(s||'').replace(/[\s「」'"’‘“”?？!.,~·\-]/g,'')}
+  function matchBook(texts){
+    var found=[],miss=[];
+    texts.forEach(function(t){
+      var n=nz(t),hit=null,bl=0;if(n.length<1)return;
+      BOOK.forEach(function(w){
+        [w['제주어']].concat(String(w['다른 표기']||'').split(/[,\/]\s*/)).forEach(function(f){
+          var m=nz(f);if(m.length>=2&&n.indexOf(m)>-1&&m.length>bl){hit=w;bl=m.length}
+        });
+      });
+      if(hit){if(found.indexOf(hit)<0)found.push(hit)}else if(miss.indexOf(t)<0)miss.push(t);
+    });
+    return {found:found,miss:miss};
+  }
+  function photoFail(msg){
+    out.innerHTML='<div class="talk halmang"><img class="pic" src="images/halmang/think.png" alt="" width="96" height="92"><div class="say">'+esc(msg)+'<small>잠시 뒤에 다시 올려 봐.</small></div></div>'
+      +'<p style="margin-top:14px"><label class="btn p" for="file" style="cursor:pointer">다시 올리기</label></p>';
+  }
+  function photoResult(r){
+    var texts=(r&&Array.isArray(r.texts)?r.texts:[]).filter(function(t){return typeof t==='string'&&t.trim()&&t.length<=40}).slice(0,30);
+    if(!texts.length){notFoundState();return}
+    BOOKP.then(function(){
+      var m=matchBook(texts),h='';
+      if(m.found.length){learn(m.found);h+='<h3 style="font-size:24px;margin-bottom:6px">사진에서 이 말을 찾았어</h3><p class="lead" style="margin-bottom:12px">글자는 AI가 읽었고, 뜻은 우리 단어장에서 찾았어.</p><div class="grid2">'+m.found.map(card).join('')+'</div><p class="notice">'+chkNote(m.found)+'</p>'}
+      else h+='<h3 style="font-size:24px;margin-bottom:6px">단어장에 있는 말은 못 찾았어</h3>';
+      if(m.miss.length)h+='<div class="card warn" style="margin-top:14px"><p class="tag">단어장에 없는 글자</p><p class="small">'+m.miss.map(esc).join(' · ')+'</p><p class="small" style="margin-top:6px">할망이 뜻을 지어내지 않고, 단어장에 없는 말은 모른다고 할게.</p></div>';
+      if(r&&r.unclear)h+='<p class="small" style="margin-top:10px">일부는 흐려서 잘 안 보였어. 글자만 크게 다시 찍으면 더 잘 읽어.</p>';
+      out.innerHTML=h+'<div class="actions"><a class="btn p" href="#quiz">배운 말 복습하기</a></div>';fav(out);
+    });
+  }
+  function sendPhoto(f){
+    waitingState();
+    shrink(f).then(function(data){
+      var ctl=new AbortController(),tm=setTimeout(function(){ctl.abort()},CFG.timeoutMs||60000);
+      return fetch(CFG.endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({feature:'photo',image:data}),signal:ctl.signal})
+        .then(function(r){clearTimeout(tm);if(!r.ok)throw new Error('http '+r.status);return r.json()})
+        .then(photoResult);
+    }).catch(function(){photoFail('AI가 지금 글자를 읽지 못했어')});
+  }
+  function consentState(f){
+    out.innerHTML='<div class="card"><p class="tag">보내기 전에 알려 줄게</p><h3 style="font-size:22px">사진을 AI에게 보내도 될까?</h3><p class="small">글자를 읽는 동안만 AI 서버로 가고, 우리는 저장하지 않아. 사람 얼굴이나 개인 정보가 나온 사진은 올리지 마.</p><div class="actions"><button class="btn p" id="phok">보내서 읽기</button><button class="btn g" id="phno">그만두기</button></div></div>';
+    $('#phok').addEventListener('click',function(){try{localStorage.setItem('halmang-photo-ok','1')}catch(e){}sendPhoto(f)});
+    $('#phno').addEventListener('click',function(){out.innerHTML='<p class="empty">사진을 올리면 할망이 한 글자씩 읽어 줄게.</p>';$('#preview').hidden=true});
+  }
   function handleFile(f){
     if(!f||!/^image\//.test(f.type)) return;
     var img=$('#preview'); if(img.src) URL.revokeObjectURL(img.src);
     img.src=URL.createObjectURL(f); img.hidden=false;
+    if(photoOn()){var ok=false;try{ok=localStorage.getItem('halmang-photo-ok')==='1'}catch(e){}ok?sendPhoto(f):consentState(f);return}
     waitingState(); clearTimeout(timer); timer=setTimeout(resultState,1400);
+  }
+  /* AI가 켜져 있으면 '준비 중' 표시와 낡은 안내 문구를 고쳐요 */
+  if(photoOn()){
+    [].forEach.call(document.querySelectorAll('.soon'),function(e){e.remove()});
+    var dm=document.querySelector('.demo .wrap>div');if(dm)dm.innerHTML='<b>화면 시안이에요.</b> 사진은 글자를 읽을 때만 AI에게 보내고 저장하지 않아요. 제주어 뜻은 단어장에 있는 것만 알려 줘요.';
+    var ls=document.querySelector('.cta .later small');if(ls)ls.textContent='메뉴판·간판 사진 읽기';
   }
   $('#file').addEventListener('change',function(e){handleFile(e.target.files[0])});
   var drop=$('#drop');
