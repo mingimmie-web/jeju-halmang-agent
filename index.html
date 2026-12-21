@@ -367,13 +367,16 @@
   var learned = store.get('learned',[]);
   function showGoal(){ var g='오늘 '+learned.length+'마디 / '+goal+'마디'; $('#goalbar').textContent = g; $('#goalmini').textContent = '오늘 '+learned.length+' / '+goal+'마디'; sendLearned(); }
   /* 로그인했을 때만 '배움' 기록을 서버에 저장 (로그인 없이 쓰면 아무것도 저장하지 않음). 같은 내용은 다시 보내지 않음 */
+  function today(){var d=new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
   function sendLearned(){
     if(!window.HalmangAccount||!learned.length)return;
-    var d=new Date(),day=d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2),sig=day+'|'+learned.join(',')+'|'+goal;
+    var day=today(),q=store.get('quiz',null),hasQ=q&&q.day===day,sig=day+'|'+learned.join(',')+'|'+goal+(hasQ?'|'+q.score+'/'+q.n+'/'+q.wrong.join(','):'');
     HalmangAccount.ready.then(function(){
       if(!HalmangAccount.user())return;
       var k='halmang-sent-'+HalmangAccount.user();try{if(sessionStorage.getItem(k)===sig)return}catch(e){}
-      HalmangAccount.save('배움',{'날짜':day,'배운 말':learned.slice(),'목표':goal}).then(function(r){if(r){try{sessionStorage.setItem(k,sig)}catch(e){}}});
+      var body={'날짜':day,'배운 말':learned.slice(-30),'목표':goal};
+      if(hasQ){body['퀴즈 점수']=q.score;body['문항 수']=q.n;if(q.wrong.length)body['틀린 말']=q.wrong}
+      HalmangAccount.save('배움',body).then(function(r){if(r){try{sessionStorage.setItem(k,sig)}catch(e){}}});
     });
   }
   showGoal();
@@ -448,7 +451,7 @@
   }
   function chkNote(list){var n=list.filter(isOK).length;
     return !n?'아직 사전 확인 전인 말이야.':n===list.length?'뜻은 사전에서 확인했어. 한 줄 설명은 아직 확인 전이야.':'초록 표시는 뜻을 사전에서 확인한 말이야.'}
-  function learn(list){list.forEach(function(w){ if(learned.indexOf(w['제주어'])<0) learned.push(w['제주어']); });store.set('learned',learned); showGoal();}
+  function learn(list){list.forEach(function(w){ if(learned.indexOf(w['제주어'])<0) learned.push(w['제주어']); });store.set('learned',learned); showGoal(); if(qState==='ready'||qState==='empty')startQuiz();}
   function showPlace(s){
     var list=pickFor(s,2),total=placeWords(s).length;
     if(!list.length){$('#suggest').innerHTML='<p class="empty">'+esc(s)+'에서 쓰는 말이 아직 단어장에 없어.</p>';return}
@@ -500,25 +503,46 @@
   ['dragleave','drop'].forEach(function(t){drop.addEventListener(t,function(e){e.preventDefault();drop.classList.remove('over')})});
   drop.addEventListener('drop',function(e){handleFile(e.dataTransfer.files[0])});
 
-  /* 복습 퀴즈 */
-  var keys=Object.keys(W);
+  /* 복습 퀴즈: 오늘 배운 말(장소 버튼·사진·질문 4개에서 받은 말)로 문제를 내요.
+     배운 말이 없으면 자주 쓰는 말(W)로 연습할 수 있어요. 보기는 단어장의 다른 뜻에서 골라요. */
   function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
-  var qs=[], qi=0, wrong=[], answered=false;
-  function startQuiz(){
-    qs=shuffle(keys).slice(0,5); qi=0; wrong=[]; showQ();
+  function bookOf(j){for(var n=0;n<BOOK.length;n++){if(BOOK[n]['제주어']===j)return BOOK[n]}return null}
+  function asQ(j,m){var w=bookOf(j);return w&&w['표준어 뜻']?w:(m?{id:0,'제주어':j,'표준어 뜻':m}:null)}
+  function todayPool(){
+    var seen={},p=[];
+    function add(w){if(w&&!seen[w['제주어']]){seen[w['제주어']]=1;p.push(w)}}
+    learned.forEach(function(j){add(asQ(j))});
+    var rec=store.get('rec',null);if(Array.isArray(rec))rec.forEach(function(r){if(r&&r.j)add(asQ(r.j,r.m))});
+    return p;
+  }
+  function practicePool(){return Object.keys(W).map(function(j){return asQ(j,W[j].ko)})}
+  function lastSyl(t){for(var i=t.length-1;i>=0;i--){var c=t.charCodeAt(i);if(c>=0xAC00&&c<=0xD7A3)return c}return 0}
+  function iraneun(t){var c=lastSyl(t);return c&&(c-0xAC00)%28!==0?'이라는':'라는'}
+  var qs=[], qi=0, wrong=[], answered=false, qState='loading', qMode='today';
+  function startQuiz(mode){
+    var pool=mode==='practice'?practicePool():todayPool();
+    if(!pool.length){qState='empty';emptyQ();return}
+    qMode=mode==='practice'?'practice':'today';
+    qs=shuffle(pool).slice(0,5); qi=0; wrong=[]; qState='ready'; showQ();
+  }
+  function emptyQ(){
+    $('#quizbox').innerHTML='<div class="halmang" style="margin-bottom:12px"><img class="pic" src="images/halmang/think.png" alt="" width="96" height="92"><div class="say">아직 오늘 배운 말이 없네<small>위에서 있는 곳을 누르거나, 질문 4개로 말을 받아 봐.</small></div></div>'
+      +'<div class="actions"><a class="btn p" href="#today">있는 곳 고르기</a><button class="btn" type="button" id="practice">자주 쓰는 말로 연습하기</button></div>';
+    $('#practice').addEventListener('click',function(){startQuiz('practice')});
   }
   function showQ(){
     answered=false;
-    var k=qs[qi], correct=W[k].ko;
-    var others=shuffle(keys.filter(function(x){return x!==k}).map(function(x){return W[x].ko})).slice(0,3);
-    var opts=shuffle([correct].concat(others));
-    $('#quizbox').innerHTML='<p class="progress">이 말은 무슨 뜻일까? ('+(qi+1)+' / '+qs.length+')</p><div class="qtrack" aria-hidden="true"><i style="width:'+Math.round((qi+1)/qs.length*100)+'%"></i></div><p class="qword">'+esc(k)+'</p><div class="opts">'+opts.map(function(o){return '<button class="opt" data-a="'+esc(o)+'">'+esc(o)+'</button>'}).join('')+'</div><p id="fb" class="small" style="color:var(--soft)"></p>';
+    var w=qs[qi], k=w['제주어'], correct=w['표준어 뜻'];
+    var pool={};BOOK.concat(practicePool()).forEach(function(x){var m=x&&x['표준어 뜻'];if(m&&m!==correct)pool[m]=1});
+    var opts=shuffle([correct].concat(shuffle(Object.keys(pool)).slice(0,3)));
+    var head=qMode==='today'?'오늘 배운 말 복습':'자주 쓰는 말 연습';
+    $('#quizbox').innerHTML='<p class="progress">'+head+' · 이 말은 무슨 뜻일까? ('+(qi+1)+' / '+qs.length+')</p><div class="qtrack" aria-hidden="true"><i style="width:'+Math.round((qi+1)/qs.length*100)+'%"></i></div><p class="qword">'+esc(k)+'</p><div class="opts">'+opts.map(function(o){return '<button class="opt" data-a="'+esc(o)+'">'+esc(o)+'</button>'}).join('')+'</div><p id="fb" class="small" style="color:var(--soft)"></p>';
     $$('.opt').forEach(function(b){b.addEventListener('click',function(){
-      if(answered) return; answered=true;
+      if(answered) return; answered=true; qState='busy';
       var ok=b.getAttribute('data-a')===correct;
       $$('.opt').forEach(function(x){ if(x.getAttribute('data-a')===correct) x.classList.add('ok'); });
-      if(!ok){b.classList.add('no'); wrong.push(k);}
-      $('#fb').textContent= ok ? '맞았어! 잘 기억했네.' : '아깝다. 이 말은 “'+correct+'”이라는 뜻이야. 내일 또 만나자.';
+      if(!ok){b.classList.add('no'); wrong.push(w);}
+      $('#fb').textContent= ok ? '맞았어! 잘 기억했네.' : '아깝다. 이 말은 “'+correct+'”'+iraneun(correct)+' 뜻이야. 다시 만나면 기억날 거야.';
       var nx=document.createElement('p'); nx.style.marginTop='14px';
       nx.innerHTML='<button class="btn p" id="next">'+(qi+1<qs.length?'다음 말':'결과 보기')+'</button>';
       $('#quizbox').appendChild(nx);
@@ -526,12 +550,20 @@
     })});
   }
   function endQ(){
+    qState='end';
     var score=qs.length-wrong.length;
-    var list=wrong.length?'<p class="small" style="margin-top:8px">다시 볼 말: '+wrong.map(function(k){return esc(k)+' ('+esc(W[k].ko)+')'}).join(', ')+'</p>':'';
-    $('#quizbox').innerHTML='<div class="halmang" style="margin-bottom:10px"><img class="pic" src="images/halmang/good.png" alt="" width="96" height="88"><div class="say">오늘도 폭삭 속았수다<small>(수고 많으셨습니다)</small></div></div><p class="mean" style="margin-top:10px">'+score+' / '+qs.length+'개 맞혔어. 오늘 목표를 다 채웠네! 틀린 말은 다음에 다시 알려 줄게.</p>'+list+'<div class="actions"><button class="btn p" id="again">한 번 더 풀기</button><a class="btn" href="#top">오늘은 여기까지</a></div>';
-    $('#again').addEventListener('click',startQuiz);
+    var list=wrong.length?'<p class="small" style="margin-top:8px">다시 볼 말: '+wrong.map(function(w){return esc(w['제주어'])+' ('+esc(w['표준어 뜻'])+')'}).join(', ')+'</p>':'';
+    var msg=score===qs.length?'다 맞혔어! 할망이 놀랐네.':wrong.length===qs.length?'괜찮아, 처음엔 다 그래. 한 번 더 보면 입에 붙을 거야.':'틀린 말은 한 번 더 풀면서 다시 보자.';
+    var pic=score===qs.length?'wow':'good';
+    $('#quizbox').innerHTML='<div class="halmang" style="margin-bottom:10px"><img class="pic" src="images/halmang/'+pic+'.png" alt="" width="96" height="90"><div class="say">오늘도 폭삭 속았수다<small>(수고 많으셨습니다)</small></div></div><p class="mean" style="margin-top:10px">'+score+' / '+qs.length+'개 맞혔어. '+msg+(qMode==='today'&&learned.length>=goal?' 오늘 목표도 다 채웠네!':'')+'</p>'+list+'<div class="actions"><button class="btn p" id="again">한 번 더 풀기</button><a class="btn" href="#top">오늘은 여기까지</a></div>';
+    $('#again').addEventListener('click',function(){startQuiz(qMode)});
+    if(qMode==='today'){
+      store.set('quiz',{day:today(),score:score,n:qs.length,wrong:wrong.map(function(w){return w.id}).filter(function(id){return id>0})});
+      sendLearned();
+    }
   }
-  startQuiz();
+  $('#quizbox').innerHTML='<p class="wload" role="status"><span class="spin" aria-hidden="true"></span><span>오늘 배운 말을 모으는 중이야…</span></p>';
+  BOOKP.then(function(){startQuiz()});
 
   /* 나 (시작과 설정) */
   var pl=store.get('place',null); if(pl){var pb=$('.chip[data-s="'+pl+'"]'); if(pb) pb.click(); store.set('place',null);}
