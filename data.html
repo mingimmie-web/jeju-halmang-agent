@@ -57,7 +57,7 @@
 </style>
 </head>
 <body>
-<header><div class="wrap"><h1>제주어 단어장 데이터 </h1><p>words.json의 내용을 표로 정리한 페이지예요. 숨비 할망 Agent의 단어장 100개입니다.</p></div></header>
+<header><div class="wrap"><h1>제주어 단어장 데이터 </h1><p>words.json의 내용을 표로 정리한 페이지예요. 숨비 할망의 단어장 100개입니다.</p></div></header>
 <main class="wrap">
   <div class="warn"><b>뜻(표준어 뜻)은 100개 모두 확인했어요.</b> 우리말샘(국립국어원)·제주도청 제주어사전으로 대조했고, 사전에서 못 찾은 말은 직접 확인했어요. <b>한 줄 소개·사용 장면·높임·예문은 AI가 쓴 초안</b>이라 아직 확인 전이에요.</div>
   <div class="stats" id="stats"></div>
@@ -74,7 +74,7 @@
     <tbody id="tb"></tbody>
   </table></div>
 </main>
-<footer><div class="wrap">숨비 할망 Agent · 제주어 단어장 초안 · 데이터 원본: words.json</div></footer>
+<footer><div class="wrap">숨비 할망 · 제주어 단어장 초안 · 데이터 원본: words.json</div></footer>
 <script>
 fetch('words.json').then(function(r){return r.json()}).then(function(D){
   var W=D.words;

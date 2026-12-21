@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>취향 입력 · 숨비 할망 Agent</title>
+<title>취향 입력 · 숨비 할망</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@400;500;700;800&family=Jua&display=swap">
@@ -157,7 +157,7 @@ var WORDS=[{"id":1,"j":"혼저옵서","m":"어서 오세요","s":["식당","시�
     var out=[kind+josa(kind)+' 위한 오늘의 제주어 '+COPY.length+'마디',''];
     var nOK=COPY.filter(function(r){return r.ok}).length,mix=nOK&&nOK<COPY.length;
     COPY.forEach(function(r,n){out.push((n+1)+'. '+r.j+' · '+r.m+(mix&&r.ok?' ✓':''));out.push('   '+r.line)});
-    out.push('',!nOK?'(사전 확인 전인 말이에요)':!mix?'(모두 뜻을 사전에서 확인한 말이에요)':'(✓ 표시는 뜻을 사전에서 확인한 말이에요)','숨비 할망 Agent · '+SITE_URL);
+    out.push('',!nOK?'(사전 확인 전인 말이에요)':!mix?'(모두 뜻을 사전에서 확인한 말이에요)':'(✓ 표시는 뜻을 사전에서 확인한 말이에요)','숨비 할망 · '+SITE_URL);
     return out.join('\n');
   }
   function actionRow(withCopy){return '<div class="copyrow"><button class="btn" id="again" type="button">다시 받기</button><button class="btn" id="change" type="button">입력 바꾸기</button>'+(withCopy?'<button class="btn" id="copy" type="button">결과 복사하기</button>':'')+'</div><div class="cmsg" id="cmsg" role="status"></div><div id="cbox"></div>'}
