@@ -161,6 +161,12 @@
       WORDS.forEach(function(w){forms(w).forEach(function(f){var n=norm(f);if(n.length>=1&&t.indexOf(n)>-1&&n.length>bl){best=w;bl=n.length}})});
       return best;
     }
+    /* AI 답에서 「」로 감싼 첫 단어를 단어장에서 찾기 (비슷한 말을 알려 줄 때 찜 버튼을 그 단어에 달아요) */
+    function bracketWord(text){
+      if(!WORDS)return null;var m=/「([^」]+)」/.exec(String(text||''));if(!m)return null;var k=norm(m[1]),hit=null;
+      WORDS.forEach(function(w){if(!hit&&forms(w).some(function(f){return norm(f)===k}))hit=w});
+      return hit;
+    }
     function intent(t){
       if(/예문|문장|말로\s*어떻게/.test(t))return 'ex';
       if(/누구|높임|존댓|어른|손윗|웃어른/.test(t))return 'who';
@@ -249,7 +255,7 @@
       add('bot',text,cls,true);
       HIST.push({role:'user',text:asked},{role:'bot',text:text});save();
       noteEl.textContent=aiUsed?NOTE_AI():(ON?NOTE_FALL():NOTE_RULE());
-      var w=word||findWord(asked)||(cls?null:findWord(text.slice(0,24)));
+      var w=word||findWord(asked)||(cls?null:(bracketWord(text)||findWord(text.slice(0,24))));
       if(w)lastWord=w;
       if(actsEl&&actsEl.parentNode){actsEl.parentNode.removeChild(actsEl);actsEl=null}
       if(w&&!cls&&text!==NONE&&text!==PLAN){actions(w);followChips()}else{if(text===NONE&&!w)add('bot','이렇게 물어봐 볼래? 아래 버튼을 눌러도 돼.');mainChips()}

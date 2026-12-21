@@ -43,7 +43,7 @@ function originOk(req) {
 
 /* 챗봇 자료: 질문에 나온 단어는 전부, 나머지는 짧게(번호·말·뜻·상황·난이도·태그·확인 상태) */
 const FULL = ['id', '제주어', '다른 표기', '표준어 뜻', '상황', '난이도', '분위기 태그', '사용 장면', '높임·대상', '예문(제주어)', '예문 풀이', '확인 상태'];
-const SHORT = ['id', '제주어', '표준어 뜻', '상황', '난이도', '분위기 태그', '메뉴판·간판에 나오는 말', '확인 상태'];
+const SHORT = ['id', '제주어', '다른 표기', '표준어 뜻', '상황', '난이도', '분위기 태그', '메뉴판·간판에 나오는 말', '확인 상태'];
 function pick(w, keys) { const o = {}; keys.forEach(k => { if (w[k] !== undefined && w[k] !== '') o[k] = w[k]; }); return o; }
 function chatMaterial(question, history) {
   const text = (question + ' ' + history.map(h => h.text).join(' ')).replace(/[\s「」'"’‘“”?？!.,~]/g, '');
