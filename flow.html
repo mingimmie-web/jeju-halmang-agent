@@ -74,60 +74,60 @@
 <body>
 <main>
   <h1>숨비 할망 Agent 메뉴 구조도</h1>
-  <p class="sub">핵심 페르소나 지은(제주 여행자)이 스마트폰 하단 탭으로 쓰는 구성 (확정)</p>
+  <p class="sub">지금 사이트의 실제 화면 구성 (2026-12-21 기준). 휴대폰은 아래 메뉴, 컴퓨터는 위 메뉴로 오늘·사진·복습·나 네 곳을 오가요.</p>
 
   <div class="legend">
-    <span><i class="sw solid"></i>꼭 필요 (4개)</span>
-    <span><i class="sw dash"></i>있으면 좋음 (점선)</span>
-    <span><i class="sw add"></i>다른 페르소나 점검으로 추가한 메뉴 (파랑 테두리)</span>
+    <span><i class="sw solid"></i>지금 쓸 수 있음</span>
+    <span><i class="sw dash"></i>준비 중 · 나중에 (점선)</span>
+    <span><i class="sw add"></i>로그인하면 / 관리자만 (파랑 테두리)</span>
   </div>
 
-  <div class="stage" role="img" aria-label="숨비 할망 Agent 아래 오늘, 사진, 복습, 찾기, 나 다섯 개 탭이 있고 각 탭 아래에 기능이 이어지는 나무 모양 구조도. 나 탭과 찾기 탭 아래의 번역·할망 대화, 목표 설정, 내 단어장은 다른 페르소나 점검으로 추가한 메뉴">
+  <div class="stage" role="img" aria-label="숨비 할망 Agent 첫 화면(오늘) 아래로 오늘, 사진, 복습, 나 메뉴와 모든 화면 오른쪽 아래의 할망 챗봇이 있는 나무 모양 구조도. 오늘 아래에 장소 버튼 6개, 질문 4개, 찜하기. 사진 아래에 사진 속 제주어와 단어장에 없는 글자 표시(둘 다 준비 중). 복습 아래에 복습 퀴즈와 퀴즈 점수 저장. 나 아래에 하루 목표, 내 기록(로그인하면), 관리자 메뉴(관리자만). 챗봇 아래에 할망에게 물어보기, 단어 찾기와 오늘의 제주어, AI 답(준비 중)">
     <svg width="960" height="680" viewBox="0 0 960 680" aria-hidden="true">
       <g fill="none" stroke="#12343B" stroke-width="3">
         <path d="M480 74 V112"/><path d="M95 112 H855"/>
         <path d="M95 112 V150"/><path d="M285 112 V150"/><path d="M475 112 V150"/><path d="M665 112 V150"/><path d="M855 112 V150"/>
-        <path d="M95 210 V256"/><path d="M95 364 V396"/>
-        <path d="M285 210 V256"/>
-        <path d="M475 210 V256"/>
-        <path d="M665 210 V256"/>
+        <path d="M95 210 V256"/><path d="M95 364 V396"/><path d="M95 504 V536"/>
+        <path d="M475 210 V256"/><path d="M475 364 V396"/>
+        <path d="M665 210 V256"/><path d="M665 364 V396"/><path d="M665 504 V536"/>
         <path d="M855 210 V256"/><path d="M855 364 V396"/>
       </g>
       <g fill="none" stroke="#3F5559" stroke-width="3" stroke-dasharray="8 7">
-        <path d="M95 504 V536"/><path d="M285 364 V396"/><path d="M475 364 V396"/><path d="M665 364 V396"/><path d="M855 504 V536"/>
+        <path d="M285 210 V256"/><path d="M285 364 V396"/><path d="M855 504 V536"/>
       </g>
     </svg>
     <div class="node root" style="left:330px;top:10px;width:300px;height:64px">숨비 할망 Agent</div>
 
-    <div class="node tab" style="left:10px;top:150px;height:60px">오늘</div>
+    <div class="node tab" style="left:10px;top:150px;height:60px">오늘 (첫 화면)</div>
     <div class="node tab" style="left:200px;top:150px;height:60px">사진</div>
     <div class="node tab" style="left:390px;top:150px;height:60px">복습</div>
-    <div class="node tab" style="left:580px;top:150px;height:60px">찾기</div>
-    <div class="node tab add" style="left:770px;top:150px;height:60px">나</div>
+    <div class="node tab" style="left:580px;top:150px;height:60px">나</div>
+    <div class="node tab add" style="left:770px;top:150px;height:60px">할망 챗봇</div>
 
-    <div class="node must" style="left:10px;top:256px;height:108px"><span class="tag">꼭 필요 5</span><b>상황 고르기 버튼</b>식당·시장·바다, 집·이웃 누르기</div>
-    <div class="node must" style="left:10px;top:396px;height:108px"><span class="tag">꼭 필요 1</span><b>일정에 맞는 제주어 제안</b>뜻·예문 카드</div>
-    <div class="node nice" style="left:10px;top:536px;height:108px"><span class="tag">있으면 좋음</span><b>바로 써 먹는 한마디 카드</b></div>
+    <div class="node must" style="left:10px;top:256px;height:108px"><span class="tag">index.html</span><b>장소 버튼 6개</b>식당·시장·바다·집·이웃·나들이 → 그림 카드 두 마디씩</div>
+    <div class="node must" style="left:10px;top:396px;height:108px"><span class="tag">taste.html</span><b>질문 4개</b>취향 4가지로 말 3개 추천, 결과 복사</div>
+    <div class="node add" style="left:10px;top:536px;height:108px"><span class="tag">로그인하면</span><b>♡ 찜하기</b>장소 카드·질문 4개 결과·챗봇 답의 단어</div>
 
-    <div class="node must" style="left:200px;top:256px;height:108px"><span class="tag">꼭 필요 2</span><b>사진으로 번역하기</b>간판·메뉴판 풀이</div>
-    <div class="node nice" style="left:200px;top:396px;height:108px"><span class="tag">있으면 좋음</span><b>출처와 확실도 표시</b>없으면 “확실하지 않음”</div>
+    <div class="node nice" style="left:200px;top:256px;height:108px"><span class="tag">준비 중 (AI 키를 넣으면 켜짐)</span><b>사진 속 제주어</b>AI는 글자만 읽고, 뜻은 단어장에서</div>
+    <div class="node nice" style="left:200px;top:396px;height:108px"><span class="tag">준비 중</span><b>단어장에 없는 글자</b>따로 표시, 뜻은 지어내지 않음</div>
 
-    <div class="node must" style="left:390px;top:256px;height:108px"><span class="tag">꼭 필요 3</span><b>복습 퀴즈</b>오늘 배운 말, 틀린 말</div>
-    <div class="node nice" style="left:390px;top:396px;height:108px"><span class="tag">있으면 좋음</span><b>공유 카드</b>오늘의 한마디 저장</div>
+    <div class="node must" style="left:390px;top:256px;height:108px"><span class="tag">지금 쓸 수 있음</span><b>복습 퀴즈</b>오늘 배운 말로 문제, 없으면 자주 쓰는 말</div>
+    <div class="node add" style="left:390px;top:396px;height:108px"><span class="tag">로그인하면</span><b>퀴즈 점수 저장</b>틀린 말도 함께 기록</div>
 
-    <div class="node add" style="left:580px;top:256px;height:108px"><span class="tag">추가 (기존 기능)</span><b>번역 · 할망과 대화</b>모르는 말을 직접 물어보기</div>
-    <div class="node nice" style="left:580px;top:396px;height:108px"><span class="tag">있으면 좋음</span><b>들은 말 찾기</b>들은 소리로 뜻 찾기</div>
+    <div class="node must" style="left:580px;top:256px;height:108px"><span class="tag">지금 쓸 수 있음</span><b>하루 목표 정하기</b>5~10마디, 이 기기에 저장</div>
+    <div class="node add" style="left:580px;top:396px;height:108px"><span class="tag">로그인하면 · mine.html</span><b>내 기록</b>배운 말·퀴즈 점수·찜</div>
+    <div class="node add" style="left:580px;top:536px;height:108px"><span class="tag">관리자만 · admin.html</span><b>관리자 메뉴</b>회원 목록, 단어 고치기</div>
 
-    <div class="node add" style="left:770px;top:256px;height:108px"><span class="tag">추가 (기존 기능)</span><b>유형·하루 목표 설정</b>여행자·학생·이주민, 5~10개</div>
-    <div class="node add" style="left:770px;top:396px;height:108px"><span class="tag">추가 (새 메뉴)</span><b>내 단어장</b>배운 말 모아 보기, 과제용</div>
-    <div class="node nice" style="left:770px;top:536px;height:108px"><span class="tag">나중에</span><b>수업용 모드</b>큰 화면, 함께 퀴즈</div>
+    <div class="node must" style="left:770px;top:256px;height:108px"><span class="tag">모든 화면 오른쪽 아래</span><b>할망에게 물어보기</b>할망 얼굴 버튼, 첫 화면 질문칸</div>
+    <div class="node must" style="left:770px;top:396px;height:108px"><span class="tag">지금 쓸 수 있음</span><b>단어 찾기 · 오늘의 제주어</b>이름 일부·뜻으로 찾기, 찜·담기 버튼</div>
+    <div class="node nice" style="left:770px;top:536px;height:108px"><span class="tag">준비 중</span><b>AI 답</b>지금은 단어장 규칙으로 답함</div>
   </div>
 
   <section class="why">
     <h2>왜 이렇게 구성했나</h2>
-    <p>지은은 걸어 다니며 한 손으로 쓰므로, 화면 아래 탭 세 개(오늘, 사진, 복습)로 하루의 흐름인 “준비 → 길에서 → 저녁에 되새기기”를 그대로 따르게 했습니다.</p>
-    <p>꼭 필요한 기능 4개는 모두 이 세 탭 안에 들어가고, 일정을 쓰는 대신 상황을 눌러 바로 제안을 받도록 “오늘” 탭의 맨 앞에 두었습니다.</p>
-    <p>있으면 좋음 기능은 점선으로 두어 나중에 떼어 낼 수 있게 했고, 다른 페르소나를 점검해 “찾기”와 “나” 탭(파랑 테두리)을 더했습니다. 근거는 아래 흐름도 뒤의 점검표입니다.</p>
+    <p>지은은 걸어 다니며 한 손으로 쓰므로, 메뉴(오늘, 사진, 복습)로 하루의 흐름인 “준비 → 길에서 → 저녁에 되새기기”를 그대로 따르게 했고, “나”에서 하루 목표를 정합니다.</p>
+    <p>첫 화면이 곧 “오늘”입니다. 일정을 쓰는 대신 있는 곳(장소 버튼 6개)을 눌러 바로 말을 받거나, 처음이라면 질문 4개로 내게 맞는 말 3개를 받습니다.</p>
+    <p>처음 계획의 “찾기” 탭은 따로 두지 않고, 모든 화면 오른쪽 아래의 할망 챗봇으로 만들었습니다. 로그인은 하지 않아도 되며, 로그인하면 아래쪽 로그인 표시에서 “내 기록”으로 가고, 관리자 계정에만 “관리자 메뉴”가 보입니다. 사진 속 제주어는 만들어 두었지만 AI 키를 넣기 전이라 지금 공개 사이트에서는 ‘준비 중’입니다.</p>
   </section>
 
   <section class="flowwrap">
@@ -210,11 +210,16 @@
       <li><span class="n">5</span><div><b>상황 버튼을 눌렀다가 원하던 것이 아님</b>식당 상황의 말이 나오지만 메뉴판 풀이는 아니라서, 사진 탭으로 되돌아가야 합니다. 식당 카드 맨 아래에 “메뉴판 사진으로 풀기”를 붙입니다.</div></li>
     </ol>
     <p class="sub" style="margin-top:14px">이 흐름은 설문이나 실제 사용 관찰이 아니라 기획서와 페르소나를 바탕으로 한 가설입니다. 사용해 보는 시험에서 실제로 헤매는 곳을 확인해야 합니다.</p>
+    <div class="situation">
+      <p><b>지금 반영 상태 (2026-12-21)</b></p>
+      <p>① 첫 화면에 “사진 속 제주어” 바로가기를 두었습니다. ② 사진을 처음 보낼 때 한 번 동의를 받고, 휴대폰은 카메라·앨범, 컴퓨터는 파일 선택·끌어다 놓기로 올립니다. ③ 읽는 동안 “할망이 읽는 중이야”를 보여 줍니다. ④ 단어장에 없는 글자는 “단어장에 없는 글자”로 따로 보여 주고 뜻을 지어내지 않습니다. 글자를 하나도 못 읽으면 “글자만 다시 찍기”와 할망에게 물어보기를 권합니다. ⑤ 식당 카드에 사진 바로가기는 아직 없습니다.</p>
+      <p><b>주의</b>: 사진 읽기는 AI가 글자만 읽고 뜻은 단어장에서 찾도록 만들어 두었지만, AI 키를 넣기 전이라 지금 공개 사이트에서는 ‘준비 중’입니다. 그동안 지은은 “식당” 버튼이나 할망 챗봇으로 몸국·빙떡의 뜻을 찾을 수 있습니다.</p>
+    </div>
   </section>
 
   <section class="flowwrap">
     <h2>다른 페르소나가 같은 흐름을 따라가면</h2>
-    <p class="sub">도윤, 민서, 선우가 지은과 같은 길(앱 열기 → 오늘 탭 → 상황 또는 사진 → 결과)로 가 본 점검입니다. 설문이나 관찰이 아닌 가설입니다.</p>
+    <p class="sub">도윤, 민서, 선우가 지은과 같은 길(앱 열기 → 오늘 탭 → 상황 또는 사진 → 결과)로 가 본 점검입니다(2026-12-17, 처음 계획 때). 설문이나 관찰이 아닌 가설입니다. 실제로 만든 결과는 표 아래 요약에 있습니다.</p>
     <table class="check">
       <tr><th>페르소나</th><th>가려는 일</th><th>막히는 곳</th><th>그래서 추가한 메뉴</th></tr>
       <tr>
@@ -237,29 +242,29 @@
       </tr>
     </table>
     <div class="situation" style="margin-top:18px">
-      <p><b>추가한 메뉴 요약</b></p>
-      <p>① <b>나 탭</b>(새 탭): 유형·하루 목표 설정(시험판에 이미 있는 기능), 내 단어장(새 기능 제안), 수업용 모드(나중에).</p>
-      <p>② <b>찾기 탭</b>에 번역·할망과 대화(시험판에 이미 있는 기능)를 넣어, 모르는 말을 직접 물어볼 길을 만들었습니다.</p>
-      <p>③ <b>오늘 탭 상황 버튼</b>에 집·이웃을 더했습니다. 메뉴가 아니라 선택지 내용의 추가입니다.</p>
-      <p><b>정하지 않은 것</b>: 선우에게 중요한 “출처와 확실도 표시”(K)는 지은 기준으로는 있으면 좋음이라 그대로 두었습니다. 교사 그룹을 첫 사용자로 삼는다면 꼭 필요로 올려야 합니다.</p>
+      <p><b>추가한 메뉴 요약 (지금 만든 모습, 2026-12-21)</b></p>
+      <p>① <b>나</b>: 하루 목표 설정(5~10마디)이 있습니다. 유형(여행자·학생·이주민)은 질문 4개의 첫 질문으로 고릅니다. “내 단어장”은 로그인하면 보는 <b>내 기록</b>(배운 말·퀴즈 점수·찜)으로 만들었습니다. 수업용 모드는 아직 없습니다.</p>
+      <p>② <b>찾기 탭</b>은 따로 두지 않고, 모든 화면 오른쪽 아래의 <b>할망 챗봇</b>(할망에게 물어보기)으로 만들었습니다. 첫 화면에도 질문칸이 있습니다.</p>
+      <p>③ <b>오늘 탭 상황 버튼</b>에 집·이웃에 이어 나들이까지 더해 6개가 되었습니다(식당·시장·바다·집·이웃·나들이).</p>
+      <p><b>출처와 확실도 표시(K)</b>: 단어장 100개의 뜻을 모두 확인했고, 카드마다 “뜻 사전 확인” 표시를 합니다. 한 줄 소개·예문은 아직 확인 전입니다.</p>
     </div>
   </section>
 
   <section class="flowwrap">
     <h2>휴대폰과 웹사이트, 두 형태 모두</h2>
-    <p class="sub">같은 메뉴 구조(오늘, 사진, 복습, 찾기, 나)를 화면 크기에 따라 다르게 배치하는 반응형 웹사이트입니다.</p>
+    <p class="sub">같은 메뉴 구조(오늘, 사진, 복습, 나)를 화면 크기에 따라 다르게 배치하는 반응형 웹사이트입니다. 할망 챗봇은 두 화면 모두 오른쪽 아래에 있습니다. 안드로이드 앱(APK)도 같은 사이트를 불러옵니다.</p>
     <div class="devices">
       <div class="dev">
         <h3>휴대폰 (하단 탭)</h3>
         <div class="phone">
           <div class="screenbody">본문<br>한 줄로 쌓기<br>큰 버튼</div>
-          <div class="tabbar"><span>오늘</span><span>사진</span><span>복습</span><span>찾기</span><span>나</span></div>
+          <div class="tabbar"><span>오늘</span><span>사진</span><span>복습</span><span>나</span></div>
         </div>
       </div>
       <div class="dev">
         <h3>웹사이트 (상단 메뉴)</h3>
         <div class="browser">
-          <div class="topbar"><b>숨비 할망</b><span>오늘</span><span>사진</span><span>복습</span><span>찾기</span><span>나</span></div>
+          <div class="topbar"><b>숨비 할망</b><span>오늘</span><span>사진</span><span>복습</span><span>나</span></div>
           <div class="cols"><div>상황 버튼<br>목표</div><div>카드 2~3열<br>사진 옆에 결과</div></div>
         </div>
       </div>
@@ -269,8 +274,8 @@
       <tr><td><span class="n">M</span></td><td>휴대폰, 지은</td><td>밝은 야외에서 한 손으로 쓰는데 글자와 버튼이 작으면 놓침</td><td>큰 글자와 큰 버튼, 하단 탭은 엄지 영역</td></tr>
       <tr><td><span class="n">N</span></td><td>웹사이트, 지은</td><td>컴퓨터에는 촬영 버튼이 없어 사진 번역이 막힘</td><td>파일 선택과 끌어다 놓기로 사진 올리기</td></tr>
       <tr><td><span class="n">O</span></td><td>웹사이트, 선우</td><td>교실 큰 화면에서 좁은 화면이 작게 떠서 읽기 어려움</td><td>넓은 화면에서 글꼴을 키우고 카드를 열로 배치</td></tr>
-      <tr><td><span class="n">P</span></td><td>휴대폰, 도윤·민서</td><td>과제 작성과 말 모음을 작은 화면에서 보기 불편</td><td>내 단어장은 컴퓨터에서 표로 (후순위)</td></tr>
-      <tr><td><span class="n">Q</span></td><td>둘 다, 모두</td><td>휴대폰에서 배운 말이 컴퓨터에서 이어지지 않음</td><td>처음에는 기기별 저장, 이어 쓰기는 나중에</td></tr>
+      <tr><td><span class="n">P</span></td><td>휴대폰, 도윤·민서</td><td>과제 작성과 말 모음을 작은 화면에서 보기 불편</td><td>로그인하면 내 기록에서 배운 말·찜을 모아 봄 (컴퓨터에서도 같은 기록)</td></tr>
+      <tr><td><span class="n">Q</span></td><td>둘 다, 모두</td><td>휴대폰에서 배운 말이 컴퓨터에서 이어지지 않음</td><td>로그인하면 배운 말·퀴즈 점수·찜이 저장돼 다른 기기에서도 이어짐. 하루 목표는 기기마다 저장</td></tr>
     </table>
     <style>
       .devices{display:flex;gap:40px;flex-wrap:wrap;align-items:flex-start;margin:12px 0}

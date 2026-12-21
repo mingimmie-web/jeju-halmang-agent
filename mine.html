@@ -74,7 +74,7 @@
       if(c['틀린 말'])row('틀린 말',words(c['틀린 말']))}
     if(r['종류']==='찜'){row('찜한 말',words([c['단어 번호']]));if(c['메모'])row('메모',c['메모'])}
     box.appendChild(dl);
-    box.appendChild(el('span','chk','단어는 모두 사전 확인 전이에요.'));
+    box.appendChild(el('span','chk ok','단어 뜻은 사전에서 확인했어요.'));
     var act=el('div');act.style.marginTop='10px';
     if(confirmId===r['번호']){
       act.appendChild(el('p','warn','이 기록을 지우면 되돌릴 수 없어요. 지울까요?'));
