@@ -6,7 +6,7 @@ const http=require('http'),fs=require('fs'),path=require('path');
 const ROOT=path.resolve(__dirname,'..'), Q=path.join(__dirname,'queue');
 fs.mkdirSync(Q,{recursive:true});
 const PORT=parseInt(process.env.PORT||'8787',10), WAIT_MS=85000;
-const TYPES={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css','.json':'application/json; charset=utf-8','.png':'image/png','.jpg':'image/jpeg','.svg':'image/svg+xml'};
+const TYPES={'.mp4':'video/mp4','.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css','.json':'application/json; charset=utf-8','.png':'image/png','.jpg':'image/jpeg','.svg':'image/svg+xml'};
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const send=(res,code,body,type)=>{res.writeHead(code,{'Content-Type':type||'text/plain; charset=utf-8','Cache-Control':'no-store'});res.end(body)};
 function agentAlive(){try{return Date.now()-fs.statSync(path.join(Q,'heartbeat')).mtimeMs<20000}catch(e){return false}}
@@ -55,8 +55,11 @@ const server=http.createServer(async(req,res)=>{
     if(req.method==='GET'){
       let f=p==='/'?'/index.html':p;
       // 루트의 화면 파일과 images/, images/thumb/, images/halmang/ 만 보여 줌 (docs, prompts, devserver, .git 등은 안 보임)
-      if(!/^\/(images\/((thumb|halmang)\/)?)?[A-Za-z0-9._-]+\.(html|js|css|json|png|jpg|svg)$/.test(f)||f.startsWith('/.'))return send(res,404,'not found');
+      if(!/^\/(images\/((thumb|halmang)\/)?)?[A-Za-z0-9._-]+\.(html|js|css|json|png|jpg|svg|mp4)$/.test(f)||f.startsWith('/.'))return send(res,404,'not found');
       const fp=path.join(ROOT,f);if(!fp.startsWith(ROOT)||!fs.existsSync(fp))return send(res,404,'not found');
+      if(fp.endsWith('.mp4')){const size=fs.statSync(fp).size,m=/bytes=(\d*)-(\d*)/.exec(req.headers.range||'');
+        if(m){const a=m[1]?+m[1]:0,b=m[2]?Math.min(+m[2],size-1):size-1;res.writeHead(206,{'Content-Type':'video/mp4','Accept-Ranges':'bytes','Content-Range':'bytes '+a+'-'+b+'/'+size,'Content-Length':b-a+1});return fs.createReadStream(fp,{start:a,end:b}).pipe(res)}
+        res.writeHead(200,{'Content-Type':'video/mp4','Accept-Ranges':'bytes','Content-Length':size});return fs.createReadStream(fp).pipe(res)}
       return send(res,200,fs.readFileSync(fp),TYPES[path.extname(fp)]||'application/octet-stream');
     }
     send(res,405,'method not allowed');
