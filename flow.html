@@ -4,19 +4,21 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>숨비 할망 Agent 메뉴 구조도</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700&family=Noto+Serif+KR:wght@700&display=swap">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@400;500;700;800&family=Jua&display=swap">
+<link rel="stylesheet" href="soda.css">
 <style>
-  :root{--dark:#12343B;--cream:#FBF6EC;--sand:#F1E7D3;--acc:#B34A12;--accl:#F2A154;--soft:#3F5559}
+  :root{--dark:#2E2016;--cream:#EAF6FB;--sand:#DDEFF7;--acc:#B5460C;--accl:#FF9A4D;--soft:#6E5A4B}
   *{box-sizing:border-box}
-  body{margin:0;background:var(--cream);color:var(--dark);font-family:'Noto Sans KR','Malgun Gothic',Arial,sans-serif;line-height:1.6}
+  body{margin:0;background:var(--cream);color:var(--dark);font-family:var(--font);line-height:1.6}
   main{max-width:1160px;margin:0 auto;padding:40px 24px 56px}
   .why{max-width:760px}
   .sw.add{background:#DCEFF2;border:3px solid #1B6B7A}
   .node.add{background:#DCEFF2;color:var(--dark);border:3px solid #1B6B7A}
   .node.add .tag{color:#1B6B7A}
   .tab.add{background:#DCEFF2;font-size:19px}
-  h1{font-family:'Noto Serif KR',Georgia,serif;font-size:32px;margin:0 0 6px}
-  h2{font-family:'Noto Serif KR',Georgia,serif;font-size:22px;margin:0 0 8px}
+  h1{font-family:var(--display);font-weight:400;font-size:32px;margin:0 0 6px}
+  h2{font-family:var(--display);font-weight:400;font-size:22px;margin:0 0 8px}
   .sub{color:var(--soft);margin:0 0 20px;font-size:17px}
   .legend{display:flex;gap:28px;flex-wrap:wrap;margin:0 0 20px;font-size:16px}
   .legend span{display:flex;align-items:center;gap:10px}
@@ -31,7 +33,7 @@
   .nice{background:var(--cream);color:var(--dark);border:3px dashed var(--soft)}
   .tag{font-size:13px;font-weight:700;color:var(--accl)}
   .nice .tag{color:var(--acc)}
-  .root{background:var(--dark);color:var(--cream);font-family:'Noto Serif KR',Georgia,serif;font-size:20px;font-weight:700;align-items:center;border-radius:16px}
+  .root{background:var(--dark);color:var(--cream);font-family:var(--display);font-weight:400;font-size:20px;font-weight:700;align-items:center;border-radius:16px}
   .tab{background:var(--accl);color:var(--dark);font-weight:700;font-size:19px;align-items:center;border:2px solid var(--dark)}
   .tab.nice{background:var(--cream);border:3px dashed var(--soft)}
   .why{margin:24px 0 0;font-size:17px}
@@ -69,6 +71,32 @@
   table.check th{background:var(--dark);color:var(--cream)}
   table.check .n{display:inline-flex;width:22px;height:22px;border-radius:50%;background:var(--red);color:#fff;font-weight:700;font-size:13px;align-items:center;justify-content:center;margin-right:6px}
   @media (max-width:1100px){.stage2,.stage{overflow-x:auto}}
+  /* 귤 소다 맞춤: 하늘색 바탕, 흰 카드, 귤색 포인트 */
+  .stage{background:var(--sand);box-shadow:var(--shadow)}
+  .must{background:#fff;color:var(--dark);border:2px solid var(--accl);box-shadow:var(--shadow)}
+  .must .tag{color:var(--acc)}
+  .nice{background:rgba(255,255,255,.55);color:var(--dark);border:2.5px dashed var(--soft)}
+  .root{background:var(--accl);color:var(--dark);border:2px solid var(--accl);box-shadow:var(--shadow-tang)}
+  .tab{background:var(--tang-100);color:var(--dark);border:2px solid var(--accl);font-family:var(--display);font-weight:400}
+  .tab.nice{background:rgba(255,255,255,.55);border:2.5px dashed var(--soft)}
+  .sw.solid{background:#fff;border:2px solid var(--accl)}
+  .sw.add,.node.add,.tab.add{background:var(--sky);border:2.5px solid var(--sky-ink)}
+  .node.add .tag{color:var(--sky-ink)}
+  .tab.add{color:var(--sky-ink)}
+  .stage2{background:#fff;border:1.5px solid var(--line);box-shadow:var(--shadow)}
+  .lane{border-right:2px dashed var(--line)}
+  .lane:nth-child(odd){background:#F7FCFE}
+  .lane h3{background:var(--sand);border-bottom:1.5px solid var(--line);font-family:var(--display);font-weight:400;font-size:18px}
+  .situation{background:#fff;box-shadow:var(--shadow)}
+  .fn{background:#fff;color:var(--dark);border:2px solid var(--accl)}
+  .fn.go{background:var(--accl)}
+  .sw2.n{background:#fff;border:2px solid var(--accl)}
+  .lbl{background:#fff}
+  table.check{background:#fff}
+  table.check th,table.check td{border:1.5px solid var(--line)}
+  table.check th{background:var(--tang-100);color:var(--dark)}
+  .legend2 span,.legend span{color:var(--dark)}
+
 </style>
 </head>
 <body>
@@ -84,7 +112,7 @@
 
   <div class="stage" role="img" aria-label="숨비 할망 Agent 첫 화면(오늘) 아래로 오늘, 사진, 복습, 나 메뉴와 모든 화면 오른쪽 아래의 할망 챗봇이 있는 나무 모양 구조도. 오늘 아래에 장소 버튼 6개, 질문 4개, 찜하기. 사진 아래에 사진 속 제주어와 단어장에 없는 글자 표시(둘 다 준비 중). 복습 아래에 복습 퀴즈와 퀴즈 점수 저장. 나 아래에 하루 목표, 내 기록(로그인하면), 관리자 메뉴(관리자만). 챗봇 아래에 할망에게 물어보기, 단어 찾기와 오늘의 제주어, AI 답(준비 중)">
     <svg width="960" height="680" viewBox="0 0 960 680" aria-hidden="true">
-      <g fill="none" stroke="#12343B" stroke-width="3">
+      <g fill="none" stroke="#2E2016" stroke-width="3">
         <path d="M480 74 V112"/><path d="M95 112 H855"/>
         <path d="M95 112 V150"/><path d="M285 112 V150"/><path d="M475 112 V150"/><path d="M665 112 V150"/><path d="M855 112 V150"/>
         <path d="M95 210 V256"/><path d="M95 364 V396"/><path d="M95 504 V536"/>
@@ -92,7 +120,7 @@
         <path d="M665 210 V256"/><path d="M665 364 V396"/><path d="M665 504 V536"/>
         <path d="M855 210 V256"/><path d="M855 364 V396"/>
       </g>
-      <g fill="none" stroke="#3F5559" stroke-width="3" stroke-dasharray="8 7">
+      <g fill="none" stroke="#6E5A4B" stroke-width="3" stroke-dasharray="8 7">
         <path d="M285 210 V256"/><path d="M285 364 V396"/><path d="M855 504 V536"/>
       </g>
     </svg>
@@ -153,7 +181,7 @@
           <marker id="ah" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0 0 L10 4 L0 8 Z" fill="#12343B"/></marker>
           <marker id="ahr" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0 0 L10 4 L0 8 Z" fill="#C62828"/></marker>
         </defs>
-        <g fill="none" stroke="#12343B" stroke-width="3" marker-end="url(#ah)">
+        <g fill="none" stroke="#2E2016" stroke-width="3" marker-end="url(#ah)">
           <path d="M245 110 H295"/>
           <path d="M405 150 V190"/>
           <path d="M515 240 H565"/>

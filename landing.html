@@ -5,127 +5,125 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>숨비 할망 Agent — 지금 필요한 제주어, 할망이 알려 줘요</title>
 <meta name="description" content="있는 곳을 고르거나 할망에게 물어보면, 다정한 길동무 숨비 할망이 지금 필요한 제주어를 알려 줘요. 뜻을 확인한 단어 100개, 휴대폰과 컴퓨터에서 모두 열려요.">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700&family=Noto+Serif+KR:wght@700&display=swap">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@400;500;700;800&family=Jua&display=swap">
+<link rel="stylesheet" href="soda.css">
 <style>
-  :root{--sea:#12343B;--tang:#F2A154;--cream:#FBF6EC;--sand:#F1E7D3;--acc:#9F410F;--soft:#3F5559;--softl:#CFE0DC}
-  *{box-sizing:border-box}
+  /* 귤 소다 디자인: 색·글꼴은 soda.css 변수를 따라요 (하늘색 바탕, 귤색 버튼, 귤색 위 글자는 진한 갈색) */
   html{scroll-behavior:smooth}
-  body{margin:0;background:var(--cream);color:var(--sea);font-family:'Noto Sans KR','Malgun Gothic',Arial,sans-serif;font-size:17px;line-height:1.65;word-break:keep-all;overflow-wrap:break-word}
-  h1,h2,h3{font-family:'Noto Serif KR',Georgia,serif;margin:0;line-height:1.3}
   p{margin:0}
   img{display:block;max-width:100%;height:auto}
-  :focus-visible{outline:3px solid var(--acc);outline-offset:3px}
   .wrap{max-width:1080px;margin:0 auto;padding:0 20px}
-  .eyebrow{font-size:15px;font-weight:700;color:var(--acc);letter-spacing:1px;margin-bottom:8px}
+  .eyebrow{display:inline-block;font-size:14px;font-weight:800;color:var(--acc);background:var(--tang-100);border-radius:999px;padding:4px 12px;margin-bottom:10px}
 
   /* 버튼 */
-  .btn{font:inherit;font-weight:700;font-size:19px;min-height:52px;padding:0 32px;border-radius:14px;border:2px solid var(--sea);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;background:var(--sea);color:var(--cream)}
-  .btn:hover{filter:brightness(1.1)}
-  .btn.tang{background:var(--tang);color:var(--sea);border-color:var(--tang)}
-  .btn.big{min-height:64px;font-size:22px;padding:0 40px;gap:10px;box-shadow:0 6px 0 #b9712f}
-  .btn.big:active{transform:translateY(3px);box-shadow:0 3px 0 #b9712f}
+  .btn{font-size:18px;min-height:52px;padding:0 28px}
+  .btn.tang{background:var(--tang);border-color:var(--tang);color:var(--ink);font-family:var(--display);font-weight:400;box-shadow:var(--shadow-tang)}
+  .btn.big{min-height:64px;font-size:22px;padding:0 36px;gap:10px;border-radius:22px}
   .cta{display:flex;flex-wrap:wrap;align-items:center;gap:14px 24px}
-  .more{color:var(--cream);font-weight:700;font-size:17px;padding:10px 4px;min-height:44px;display:inline-flex;align-items:center}
-  .btn.sm{min-height:44px;font-size:16px;padding:0 20px}
+  .more{color:var(--ink);font-weight:700;font-size:17px;padding:10px 4px;min-height:44px;display:inline-flex;align-items:center;text-decoration-color:var(--tang);text-decoration-thickness:2px;text-underline-offset:4px}
+  .btn.sm{min-height:44px;font-size:16px;padding:0 20px;box-shadow:none}
 
   /* 맨 위 */
-  .top{background:var(--sea);color:var(--cream);border-bottom:3px solid var(--tang)}
-  .top .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:8px;padding-bottom:8px}
-  .brand{font-family:'Noto Serif KR',Georgia,serif;font-weight:700;font-size:20px}
-  .hero{background:var(--sea);color:var(--cream);padding:48px 0 72px;overflow:hidden}
+  .top{position:sticky;top:0;z-index:10;background:rgba(234,246,251,.92);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+  .top .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:10px;padding-bottom:10px}
+  .brand{font-family:var(--display);font-size:24px;color:var(--tang-deep)}
+  .hero{padding:44px 0 72px;overflow:hidden;background:radial-gradient(circle at 85% 20%,#FFFFFF 0,rgba(255,255,255,0) 45%),var(--bg)}
   .hero .wrap{display:grid;grid-template-columns:1fr 1.15fr;gap:40px;align-items:center}
-  .hero .eyebrow{color:var(--tang);font-size:17px}
-  .hero h1{font-size:56px;margin-bottom:12px}
-  .hero .one{font-family:'Noto Serif KR',Georgia,serif;font-weight:700;font-size:28px;color:var(--tang);margin-bottom:14px;line-height:1.4;text-wrap:balance}
-  .hero .sub{font-size:19px;margin-bottom:30px;max-width:460px}
+  .hero h1{font-size:56px;margin-bottom:10px;color:var(--ink)}
+  .hero .one{font-family:var(--display);font-size:30px;color:var(--tang-deep);margin-bottom:14px;line-height:1.35;text-wrap:balance}
+  .hero .sub{font-size:19px;margin-bottom:28px;max-width:460px;color:var(--ink-soft)}
   .kw{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:28px}
-  .kw span{border:2px solid var(--tang);border-radius:999px;padding:3px 16px;font-weight:700;font-size:15px}
-  .hero .note{font-size:15px;color:var(--softl);margin-top:14px}
+  .kw span{background:var(--surface);border-radius:999px;padding:4px 16px;font-weight:700;font-size:15px}
+  .hero .note{font-size:15px;color:var(--ink-soft);margin-top:14px}
 
   /* 기기 틀 */
-  .browser{background:#fff;border:3px solid var(--sea);border-radius:14px;overflow:hidden;box-shadow:0 18px 40px rgba(0,0,0,.28)}
-  .browser .bar{background:var(--sand);border-bottom:3px solid var(--sea);display:flex;align-items:center;gap:7px;padding:8px 12px}
-  .browser .bar i{width:11px;height:11px;border-radius:50%;background:var(--soft);opacity:.55;display:block}
-  .browser .bar span{flex:1;margin-left:8px;background:var(--cream);border-radius:8px;font-size:13px;color:var(--soft);padding:2px 10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .phone{background:var(--sea);border:3px solid var(--sea);border-radius:34px;padding:10px;width:100%;max-width:240px;box-shadow:0 18px 40px rgba(18,52,59,.28);position:relative}
-  .phone::before{content:"";position:absolute;top:5px;left:50%;width:56px;height:5px;margin-left:-28px;border-radius:5px;background:#3d5c62}
+  .browser{background:#fff;border:1.5px solid var(--line);border-radius:20px;overflow:hidden;box-shadow:0 20px 44px rgba(31,95,153,.16)}
+  .browser .bar{background:var(--band);display:flex;align-items:center;gap:7px;padding:9px 14px}
+  .browser .bar i{width:11px;height:11px;border-radius:50%;background:var(--tang);opacity:.7;display:block}
+  .browser .bar i+i{background:var(--lemon-ink);opacity:.35}
+  .browser .bar i+i+i{background:var(--mint-ink);opacity:.4}
+  .browser .bar span{flex:1;margin-left:8px;background:#fff;border-radius:999px;font-size:13px;color:var(--ink-soft);padding:2px 12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .phone{background:var(--ink);border:3px solid var(--ink);border-radius:34px;padding:10px;width:100%;max-width:240px;box-shadow:0 20px 44px rgba(31,95,153,.22);position:relative}
+  .phone::before{content:"";position:absolute;top:5px;left:50%;width:56px;height:5px;margin-left:-28px;border-radius:5px;background:#5a4636}
   .phone img{border-radius:24px;width:100%;aspect-ratio:1/2;object-fit:cover;object-position:top}
   .devices{position:relative;padding-bottom:40px}
-  .devices .phone{background:#0b2227;border-color:var(--tang)}
-  .devices .phone{position:absolute;right:-6px;bottom:-12px;width:34%;max-width:none;padding:6px;border-radius:24px}
+  .devices .phone{border-color:var(--tang);position:absolute;right:-6px;bottom:-12px;width:34%;max-width:none;padding:6px;border-radius:24px}
   .devices .phone::before{display:none}
   .devices .phone img{border-radius:17px}
 
   /* 구역 */
-  .sec{padding:56px 0}
-  .sec.alt{background:var(--sand)}
-  .sec h2{font-size:34px;margin-bottom:10px}
-  .lead{color:var(--soft);max-width:640px;margin-bottom:30px}
+  .sec{padding:60px 0}
+  .sec.alt{background:var(--band)}
+  .sec h2{font-size:36px;margin-bottom:10px}
+  .lead{color:var(--ink-soft);max-width:640px;margin-bottom:30px}
   .center{text-align:center}
   .center .lead{margin-left:auto;margin-right:auto}
 
   /* 페르소나 */
   .people{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
-  .person{background:var(--cream);border:2px solid var(--sea);border-radius:20px;padding:20px 22px;display:grid;grid-template-columns:56px 1fr;gap:4px 14px;align-items:center}
+  .person{background:var(--surface);border-radius:24px;padding:20px 22px;box-shadow:var(--shadow);display:grid;grid-template-columns:56px 1fr;gap:4px 14px;align-items:center}
   .person .head{grid-column:2}
   .person .body{grid-column:1/-1;margin-top:6px}
-  .avatar{width:56px;height:56px;border-radius:50%;background:var(--tang);border:3px solid var(--sea);display:flex;align-items:center;justify-content:center;font-family:'Noto Serif KR',Georgia,serif;font-weight:700;font-size:24px}
-  .person h3{font-size:22px;line-height:1.2}
+  .avatar{width:56px;height:56px;border-radius:50%;background:var(--tang-100);color:var(--acc);display:flex;align-items:center;justify-content:center;font-family:var(--display);font-size:26px}
+  .person:nth-child(2) .avatar{background:var(--sky);color:var(--sky-ink)}
+  .person:nth-child(3) .avatar{background:var(--mint);color:var(--mint-ink)}
+  .person h3{font-size:24px;line-height:1.2}
   .person .who{font-size:15px;font-weight:700;color:var(--acc)}
   .person .say{font-weight:700;margin-bottom:6px}
-  .person .small{font-size:16px;color:var(--soft)}
-  .fine{font-size:15px;color:var(--soft);margin-top:18px}
+  .person .small{font-size:16px;color:var(--ink-soft)}
+  .fine{font-size:15px;color:var(--ink-soft);margin-top:18px}
 
   /* 기능 */
-  .feat{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:center;padding:24px 0}
-  .feat+.feat{border-top:2px dashed #c9bb9c}
+  .feat{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:center;padding:28px 0}
+  .feat+.feat{border-top:2px dashed var(--line)}
   .feat.rev .shot{order:2}
-  .feat .num{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:50%;background:var(--sea);color:var(--cream);font-weight:700;font-size:20px;margin-bottom:12px}
-  .feat h3{font-size:30px;margin-bottom:10px}
-  .feat p{font-size:18px;color:var(--soft);max-width:440px}
+  .feat .num{display:inline-flex;align-items:center;justify-content:center;width:46px;height:46px;border-radius:50%;background:var(--tang);color:var(--ink);font-family:var(--display);font-size:22px;margin-bottom:12px;box-shadow:0 6px 14px rgba(232,100,28,.22)}
+  .feat h3{font-size:32px;margin-bottom:10px}
+  .feat p{font-size:18px;color:var(--ink-soft);max-width:440px}
   .shot{display:flex;justify-content:center}
   .duo{gap:16px;align-items:flex-start}
   .duo figure{margin:0;flex:1 1 0;max-width:230px;text-align:center}
   .duo .phone{max-width:none}
-  .duo figcaption{margin-top:12px;font-weight:700;font-size:16px;color:var(--soft)}
+  .duo figcaption{margin-top:12px;font-weight:700;font-size:16px;color:var(--ink-soft)}
   .feat.tstart{align-items:start}
   .tlead{margin-top:6px}
   .newlink{margin:16px 0 0}
-  .tlist{margin:14px 0 12px;padding-left:20px;color:var(--soft);font-size:17px}
+  .tlist{margin:14px 0 12px;padding-left:20px;color:var(--ink-soft);font-size:17px}
   .tlist li{margin:4px 0}
   .tnote{font-size:15px;margin:0 0 20px}
   .shot .browser{width:100%}
 
   /* 숫자 */
   .nums{display:grid;grid-template-columns:1fr 1fr;gap:20px;max-width:820px;margin:0 auto}
-  .numcard{background:var(--cream);border:2px solid var(--sea);border-radius:22px;padding:28px 24px;text-align:center}
-  .big{font-family:'Noto Serif KR',Georgia,serif;font-weight:700;font-size:80px;line-height:1.1;color:var(--sea)}
+  .numcard{background:var(--surface);border-radius:26px;padding:28px 24px;text-align:center;box-shadow:var(--shadow)}
+  .big{font-family:var(--display);font-size:80px;line-height:1.1;color:var(--tang-deep)}
   .big small{font-size:32px;margin-left:4px}
   .numcard .label{font-weight:700;font-size:19px;margin-top:6px}
-  .numcard .sub{font-size:16px;color:var(--soft)}
+  .numcard .sub{font-size:16px;color:var(--ink-soft)}
 
   /* 맨 아래 */
-  .final{background:var(--sea);color:var(--cream);text-align:center;padding:72px 0}
-  .final h2{font-size:34px;margin-bottom:10px}
-  .final p{color:var(--softl);margin-bottom:26px}
-  footer{background:#0d2a30;color:var(--softl);font-size:15px;padding:22px 0}
-  footer a{color:var(--tang)}
+  .final{background:linear-gradient(135deg,var(--tang-100) 0%,var(--tang-50) 60%,#FFFFFF 100%);text-align:center;padding:72px 0}
+  .final h2{font-size:36px;margin-bottom:10px}
+  .final p{color:var(--ink-soft);margin-bottom:26px}
+  footer{background:var(--band);color:var(--ink-soft);font-size:15px;padding:22px 0;border-top:1px solid var(--line)}
+  footer a{color:var(--acc)}
 
   @media (max-width:860px){
-    .hero{padding:32px 0 52px}
+    .hero{padding:30px 0 52px}
     .hero .wrap{grid-template-columns:1fr;gap:34px}
-    .hero h1{font-size:40px}
-    .hero .one{font-size:23px}
+    .hero h1{font-size:42px}
+    .hero .one{font-size:25px}
     .sec{padding:48px 0}
-    .sec h2{font-size:27px}
+    .sec h2{font-size:29px}
     .people{grid-template-columns:1fr}
     .feat{grid-template-columns:1fr;gap:24px;padding:30px 0}
     .feat.rev .shot{order:0}
-    .feat h3{font-size:25px}
+    .feat h3{font-size:27px}
     .nums{grid-template-columns:1fr}
     .big{font-size:64px}
     .final{padding:52px 0}
-    .final h2{font-size:27px}
+    .final h2{font-size:29px}
     .devices .phone{right:-2px}
   }
   @media (max-width:600px){
@@ -139,7 +137,7 @@
     .btn{width:100%}
     .cta{flex-direction:column;align-items:stretch;gap:6px}
     .more{justify-content:center}
-    .brand{font-size:17px}
+    .brand{font-size:20px}
     .top .btn{width:auto}
   }
   @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
@@ -170,10 +168,10 @@
       <div class="devices">
         <div class="browser">
           <div class="bar"><i></i><i></i><i></i><span>숨비 할망 Agent · 혼저옵서, 제주어</span></div>
-          <img src="images/hero-pc.png" alt="컴퓨터 화면: 숨비 할망 Agent 첫 화면. 제목, 한 줄 소개, 할망의 인사 말풍선이 보인다." width="2560" height="1440">
+          <img src="images/hero-pc.png" alt="컴퓨터 화면: 숨비 할망 Agent 첫 화면. 제목, 질문 4개 버튼, 할망에게 물어보기 입력칸, 손 흔드는 할망과 인사 말풍선이 보인다." width="2560" height="1440">
         </div>
         <div class="phone">
-          <img src="images/today-phone.png" alt="휴대폰 화면: 식당을 고르자 혼저옵서(어서 오세요) 카드가 나온다." width="780" height="1560">
+          <img src="images/today-phone.png" alt="휴대폰 화면: 식당을 고르자 혼저옵서(어서 오세요) 카드가 그림, 뜻 사전 확인 표시와 함께 나온다." width="780" height="1560">
         </div>
       </div>
     </div>
@@ -231,7 +229,7 @@
           <p>메뉴판이나 간판 사진을 올리면 AI가 사진 속 글자만 읽고, 뜻은 단어장에서만 찾아 카드로 보여 줘요. 단어장에 없는 글자는 따로 알려 주고 뜻을 지어내지 않아요. 기능은 만들어 두었고 AI 키를 넣으면 켜져요. 지금 공개 사이트에서는 ‘준비 중’이라, 사진을 올리면 글자 대신 식당에서 꼭 듣는 말을 먼저 알려 줘요.</p>
         </div>
         <div class="shot">
-          <div class="phone"><img src="images/photo-phone.png" alt="휴대폰 화면: 올린 샘플 메뉴판 사진 아래로 ‘사진은 잘 받았어’ 안내와 제주어 카드가 보인다." width="780" height="1560"></div>
+          <div class="phone"><img src="images/photo-phone.png" alt="휴대폰 화면: 올린 샘플 메뉴판 사진 아래로 ‘사진은 잘 받았어’ 안내와 혼저옵서 카드가 보인다. AI를 켜기 전의 모습이다." width="780" height="1560"></div>
         </div>
       </div>
       <div class="feat">
@@ -241,7 +239,7 @@
           <p>오늘 배운 말로 퀴즈를 내요. 아직 배운 말이 없으면 자주 쓰는 말로 연습해요. 틀려도 괜찮아요, 할망이 다시 알려 줄게요.</p>
         </div>
         <div class="shot">
-          <div class="phone"><img src="images/quiz-phone.png" alt="휴대폰 화면: ‘놀멍 쉬멍’이 무슨 뜻일까 퀴즈에서 정답 ‘놀면서 쉬면서’가 초록색으로 표시되고 ‘맞았어! 잘 기억했네.’가 보인다." width="780" height="1560"></div>
+          <div class="phone"><img src="images/quiz-phone.png" alt="휴대폰 화면: 오늘 배운 말 복습 퀴즈에서 ‘고맙수다’의 뜻 ‘고맙습니다’를 골라 초록색으로 표시되고 ‘맞았어! 잘 기억했네.’가 보인다." width="780" height="1560"></div>
         </div>
       </div>
     </div>
@@ -266,7 +264,7 @@
         </div>
         <div class="shot duo">
           <figure><div class="phone"><img src="images/feature-taste-input.png" alt="휴대폰 화면: 질문 2/4 ‘어디서 쓸 말이 필요해요?’에서 식당이 선택되어 있다." width="780" height="1560" loading="lazy"></div><figcaption>① 질문에 답해요</figcaption></figure>
-          <figure><div class="phone"><img src="images/feature-taste-result.png" alt="휴대폰 화면: 할망이 고른 말 3개 중 고기국수와 몸국 카드가 그림과 함께 보인다." width="780" height="1560" loading="lazy"></div><figcaption>② 말 3개를 받아요</figcaption></figure>
+          <figure><div class="phone"><img src="images/feature-taste-result.png" alt="휴대폰 화면: 할망이 고른 말 3개 중 고기국수와 옥돔 카드가 그림, 뜻 사전 확인 표시, 찜하기 버튼과 함께 보인다." width="780" height="1560" loading="lazy"></div><figcaption>② 말 3개를 받아요</figcaption></figure>
         </div>
       </div>
     </div>
