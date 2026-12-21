@@ -68,6 +68,11 @@
   .card .mean{font-weight:700;font-size:18px;margin:2px 0 6px}
   .card .small{font-size:15.5px;color:var(--ink-soft)}
   .card .src{display:inline-block;font-size:13px;font-weight:700;background:var(--lemon);color:var(--lemon-ink);border-radius:999px;padding:3px 10px;margin-top:12px}
+  .card .wimg{float:right;width:76px;margin:0 0 8px 12px;text-align:center}
+  .card .wimg img{display:block;width:76px;height:76px;border-radius:18px;object-fit:cover}
+  .card .wimg .aimark{display:block;font-size:10.5px;line-height:1.3;margin-top:2px}
+  .card .chk{margin-top:12px}
+  .cnt{display:inline-block;color:var(--ink-soft)}
   .card.warn{background:var(--tang-50);border:2px dashed var(--tang);box-shadow:none}
   .card .scene,.card .tip{margin:8px 0 0;font-size:15.5px;color:var(--ink-soft)}
   .aitag{display:inline-block;margin:10px 0 0 6px;font-size:13px;font-weight:700;background:var(--lemon);color:var(--lemon-ink);border-radius:999px;padding:3px 10px}
@@ -317,7 +322,7 @@
   };
   function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 
-  /* 단어 (기획서에 있는 표현) */
+  /* 복습 퀴즈용 단어 (기획서에 있는 표현). 장소 버튼은 아래 단어장(BOOK)에서 골라요 */
   var W = {
     '혼저옵서':{ko:'어서 오세요',use:'식당에 들어서면 이 말로 맞아 줘.'},
     '고맙수다':{ko:'고맙습니다',use:'고마울 때 건네는 말이야.'},
@@ -328,14 +333,34 @@
     '오름':{ko:'산, 산봉우리',use:'제주 곳곳에 솟은 작은 산을 이르는 말이야.'},
     '질레':{ko:'길',use:'길을 묻거나 알려 줄 때 써.'}
   };
-  var S = {
-    '식당':['혼저옵서','고맙수다'],
-    '시장':['하영'],
-    '바다':['놀멍 쉬멍'],
-    '집':['밥 먹언?'],
-    '이웃':['폭삭 속았수다'],
-    '나들이':['오름','질레']
-  };
+
+  /* 단어장: Supabase 단어장(없으면 words.json)을 읽어요. 둘 다 안 되면 위 W로 만든 작은 예비 목록을 써요 */
+  var FALLBACK_PLACE={'혼저옵서':['식당'],'고맙수다':['식당'],'하영':['시장'],'놀멍 쉬멍':['바다'],'밥 먹언?':['집'],'폭삭 속았수다':['이웃'],'오름':['나들이'],'질레':['나들이']};
+  var BOOK=Object.keys(W).map(function(j,n){return {id:-(n+1),'제주어':j,'표준어 뜻':W[j].ko,'한 줄 소개':W[j].use,'상황':FALLBACK_PLACE[j],'난이도':'쉬움','확인 상태':'확인 필요'}});
+  var BOOKP=(window.HalmangSB&&HalmangSB.loadWords?HalmangSB.loadWords():Promise.reject(0)).then(function(list){
+    list=(list||[]).filter(function(w){return w&&w.id&&w['제주어']&&Array.isArray(w['상황'])});
+    if(list.length)BOOK=list;
+  }).catch(function(){});
+  function isOK(w){return w['확인 상태']==='확인 완료'}
+  var DIFF={'쉬움':0,'보통':1,'어려움':2};
+  /* 장소마다 이미 보여 준 말 (이 화면을 보는 동안만 기억) */
+  var seenAt={};
+  /* 고르는 순서: 아직 안 배운 말 → 뜻을 사전에서 확인한 말 → 쉬운 말 → 번호 순 */
+  function placeWords(s){
+    return BOOK.filter(function(w){return w['상황'].indexOf(s)>=0}).sort(function(a,b){
+      var la=learned.indexOf(a['제주어'])>=0?1:0,lb=learned.indexOf(b['제주어'])>=0?1:0;
+      return la-lb||(isOK(b)?1:0)-(isOK(a)?1:0)||(DIFF[a['난이도']]===undefined?1:DIFF[a['난이도']])-(DIFF[b['난이도']]===undefined?1:DIFF[b['난이도']])||a.id-b.id;
+    });
+  }
+  function pickFor(s,n,keep){
+    var all=placeWords(s),seen=seenAt[s]||[];
+    var rest=all.filter(function(w){return seen.indexOf(w.id)<0});
+    if(rest.length<n){seen=[];rest=all}
+    var out=rest.slice(0,n);
+    if(!keep)seenAt[s]=seen.concat(out.map(function(w){return w.id}));
+    return out;
+  }
+  function thumb(w){var im=w['이미지'];return typeof im==='string'&&/^images\/[a-z-]+\.png$/.test(im)?im.replace(/^images\/(.*)\.png$/,'images/thumb/$1.jpg'):''}
 
   /* 목표와 배운 말 */
   var goal = store.get('goal',5);
@@ -355,12 +380,11 @@
 
   /* AI 단어 카드 설명 (config.js의 aiEnabled가 true일 때만. 실패하면 고정 문구 그대로) */
   var CFG=window.HALMANG_CONFIG||{aiEnabled:false};
-  var MAT={"혼저옵서":{"id":1,"제주어":"혼저옵서","뜻":"어서 오세요","난이도":"쉬움","태그":["인사","환영"],"사용 장면":"가게나 집에 손님이 들어올 때 주인이 건네는 인사","높임·대상":"손님에게 하는 높임말","예문":"혼저 옵서예.","예문 출처":"초안(처음 작성)","확인 상태":"확인 필요"},"고맙수다":{"id":2,"제주어":"고맙수다","뜻":"고맙습니다","난이도":"쉬움","태그":["감사","인사"],"사용 장면":"계산하고 나올 때나 도움을 받았을 때","높임·대상":"높임말","예문":"고맙수다, 삼춘.","예문 출처":"초안(처음 작성)","확인 상태":"확인 필요"},"하영":{"id":3,"제주어":"하영","뜻":"많이","난이도":"쉬움","태그":["일상","음식"],"사용 장면":"음식을 더 권하거나 “많이 주세요” 할 때","높임·대상":"높임·반말 구분 없는 부사(뒤 말의 어미가 정함)","예문":"하영 먹읍서.","예문 출처":"초안(처음 작성)","확인 상태":"확인 필요"},"놀멍 쉬멍":{"id":4,"제주어":"놀멍 쉬멍","뜻":"놀면서 쉬면서","난이도":"보통","태그":["여유","일상"],"사용 장면":"일정을 느긋하게 잡자고 하거나 천천히 가라고 권할 때","높임·대상":"친근한 권유(손윗사람에게는 높임 어미를 붙임)","예문":"놀멍 쉬멍 갑서.","예문 출처":"초안(처음 작성)","확인 상태":"확인 필요"},"밥 먹언?":{"id":5,"제주어":"밥 먹언?","뜻":"밥 먹었니?","난이도":"보통","태그":["안부","일상"],"사용 장면":"집이나 이웃에서 식사 여부로 안부를 물을 때","높임·대상":"반말(손윗사람에게는 쓰지 않음)","예문":"삼춘, 밥 먹었수광?","예문 출처":"AI 작성","확인 상태":"확인 필요"},"폭삭 속았수다":{"id":6,"제주어":"폭삭 속았수다","뜻":"수고 많으셨습니다","난이도":"보통","태그":["인사","감사"],"사용 장면":"일을 마친 사람에게 고마움과 위로를 전할 때","높임·대상":"높임말","예문":"오늘도 폭삭 속았수다.","예문 출처":"AI 작성","확인 상태":"확인 필요"}};
   var wcCache={}, wcToken=0;
   function wcRequest(s,list){
     var t=store.get('taste',null)||{};
     var p={place:s,goal:goal}; if(t.kind)p.kind=t.kind;
-    return {feature:'word-card',profile:p,words:list.map(function(j){return MAT[j]})};
+    return {feature:'word-card',profile:p,words:list.map(function(w){return {id:w.id,'제주어':w['제주어'],'뜻':w['표준어 뜻'],'난이도':w['난이도'],'태그':w['분위기 태그']||[],'사용 장면':w['사용 장면']||'','높임·대상':w['높임·대상']||'','예문':w['예문(제주어)']||'','예문 출처':w['예문 출처']||'','확인 상태':w['확인 상태']}})};
   }
   /* 답 검사: 보낸 단어의 id만, 길이 제한, 새 제주어 투(…수다/우꽈/읍서 등)가 섞이면 버림 */
   function wcValidate(r,req){
@@ -380,8 +404,7 @@
   function wcApply(v,list){
     if(v.greeting){var g=$('#wcg');if(g)g.textContent=v.greeting}
     v.cards.forEach(function(c){
-      var j=list.filter(function(k){return MAT[k].id===c.id})[0];
-      var el=document.querySelector('#suggest .card[data-j="'+j+'"]'); if(!el)return;
+      var el=document.querySelector('#suggest .card[data-id="'+c.id+'"]'); if(!el)return;
       var u=el.querySelector('.use'); if(u)u.textContent=c.scene;
       if(c.tip){var p=document.createElement('p');p.className='tip';p.textContent=c.tip;u.insertAdjacentElement('afterend',p)}
       var b=document.createElement('span');b.className='aitag';b.textContent='AI 작성 · 확인 필요';el.appendChild(b);
@@ -417,22 +440,33 @@
   })();
 
   /* 오늘 */
-  function card(j){
-    var w=W[j];
-    return '<div class="card" data-j="'+esc(j)+'"><p class="tag">할망이 고른 말</p><h3>'+esc(j)+'</h3><p class="mean">'+esc(w.ko)+'</p><p class="small use">'+esc(w.use)+'</p><p class="src">단어장에서 찾았어 (사전 검증 전)</p></div>';
+  function card(w){
+    var im=thumb(w),ok=isOK(w),line=w['한 줄 소개']||w['사용 장면']||'';
+    return '<div class="card" data-id="'+w.id+'">'+(im?'<figure class="wimg"><img src="'+im+'" alt="" width="76" height="76"><span class="aimark">AI로 만든 이미지</span></figure>':'')
+      +'<p class="tag">할망이 고른 말</p><h3>'+esc(w['제주어'])+'</h3><p class="mean">'+esc(w['표준어 뜻']||'')+'</p>'+(line?'<p class="small use">'+esc(line)+'</p>':'')
+      +'<span class="chk'+(ok?' ok':'')+'">'+(ok?'뜻 사전 확인':'사전 확인 전')+'</span></div>';
+  }
+  function chkNote(list){var n=list.filter(isOK).length;
+    return !n?'아직 사전 확인 전인 말이야.':n===list.length?'뜻은 사전에서 확인했어. 한 줄 설명은 아직 확인 전이야.':'초록 표시는 뜻을 사전에서 확인한 말이야.'}
+  function learn(list){list.forEach(function(w){ if(learned.indexOf(w['제주어'])<0) learned.push(w['제주어']); });store.set('learned',learned); showGoal();}
+  function showPlace(s){
+    var list=pickFor(s,2),total=placeWords(s).length;
+    if(!list.length){$('#suggest').innerHTML='<p class="empty">'+esc(s)+'에서 쓰는 말이 아직 단어장에 없어.</p>';return}
+    learn(list);
+    var html='<h3 style="font-size:24px;margin-bottom:6px">'+esc(s)+'에 가면 이 말부터</h3><p class="wcg" id="wcg"></p><p class="wload" id="wload" role="status" hidden><span class="spin" aria-hidden="true"></span><span>할망이 설명을 쓰는 중이야…</span></p><p class="lead" style="margin-bottom:14px">많이 알아도 입에 안 붙으면 소용없어. '+(list.length>1?'두 마디':'한 마디')+'만 알려 줄게. <span class="cnt">단어장에 '+esc(s)+' 말이 '+total+'개 있어.</span></p><div class="grid2">'+list.map(card).join('')+'</div><p class="notice">'+chkNote(list)+'</p>';
+    html+='<div class="actions">'+(total>list.length?'<button class="btn s" type="button" id="morew">다른 말 두 마디 더</button>':'')+'<a class="btn" href="#quiz">배운 말 복습하기</a></div>';
+    if(learned.length>=goal) html+='<p class="goal done" style="margin-top:18px">오늘 목표를 다 채웠네! 폭삭 속았수다 <small style="font-weight:400">(수고 많으셨습니다)</small></p>';
+    $('#suggest').innerHTML=html;
+    var mb=$('#morew'); if(mb)mb.addEventListener('click',function(){showPlace(s);var h=$('#suggest h3');if(h)h.scrollIntoView({block:'nearest'})});
+    wcFill(s,list);
   }
   $$('.chip').forEach(function(b){
     b.addEventListener('click',function(){
       $$('.chip').forEach(function(x){x.setAttribute('aria-pressed','false')});
       b.setAttribute('aria-pressed','true');
-      var s=b.getAttribute('data-s'), list=S[s];
-      list.forEach(function(j){ if(learned.indexOf(j)<0) learned.push(j); });
-      store.set('learned',learned); showGoal();
-      var html='<h3 style="font-size:24px;margin-bottom:6px">'+esc(s)+'에 가면 이 말부터</h3><p class="wcg" id="wcg"></p><p class="wload" id="wload" role="status" hidden><span class="spin" aria-hidden="true"></span><span>할망이 설명을 쓰는 중이야…</span></p><p class="lead" style="margin-bottom:14px">많이 알아도 입에 안 붙으면 소용없어. '+(list.length>1?'두 마디':'한 마디')+'만 알려 줄게.</p><div class="grid2">'+list.map(card).join('')+'</div>';
-      html+='<div class="actions"><a class="btn s" href="#photo">사진으로 풀기</a><a class="btn" href="#quiz">배운 말 복습하기</a></div>';
-      if(learned.length>=goal) html+='<p class="goal done" style="margin-top:18px">오늘 목표를 다 채웠네! 폭삭 속았수다 <small style="font-weight:400">(수고 많으셨습니다)</small></p>';
-      $('#suggest').innerHTML=html;
-      wcFill(s,list);
+      var s=b.getAttribute('data-s');
+      $('#suggest').innerHTML='<p class="wload" role="status"><span class="spin" aria-hidden="true"></span><span>단어장을 펼치는 중이야…</span></p>';
+      BOOKP.then(function(){ if(b.getAttribute('aria-pressed')==='true') showPlace(s); });
     });
   });
 
@@ -441,11 +475,11 @@
   function waitingState(){
     out.innerHTML='<div class="talk halmang"><img class="pic" src="images/halmang/think.png" alt="" width="96" height="92"><div class="say">할망이 읽는 중이야<small>안경 좀 쓰고… 조금만 기다려 줘.</small></div></div>';
   }
-  function resultState(){
-    S['식당'].forEach(function(j){ if(learned.indexOf(j)<0) learned.push(j); });
-    store.set('learned',learned); showGoal();
+  function resultState(){ BOOKP.then(resultState0) }
+  function resultState0(){
+    var list=pickFor('식당',2,true); learn(list);
     out.innerHTML='<h3 style="font-size:24px;margin-bottom:6px">사진은 잘 받았어</h3><p class="lead" style="margin-bottom:12px">할망이 아직 글자는 못 읽어. 대신 식당에서 꼭 듣는 말부터 알려 줄게.</p>'
-      +'<div class="grid2">'+S['식당'].map(card).join('')+'</div>'
+      +'<div class="grid2">'+list.map(card).join('')+'</div>'
       +'<div class="actions"><a class="btn p" href="#quiz">배운 말 복습하기</a><button class="btn g" id="nofound">못 찾았을 때 보기</button></div>'
       +'<p class="notice">고맙수다, 잘 먹고 와! <span>(고맙습니다)</span></p>';
     $('#nofound').addEventListener('click',notFoundState);
