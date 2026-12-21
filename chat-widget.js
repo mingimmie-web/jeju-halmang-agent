@@ -35,6 +35,9 @@
       '.chips{display:flex;flex-wrap:wrap;gap:6px;margin-left:38px}'+
       '.chip{font:inherit;font-size:14px;border:1.5px solid var(--line);background:#fff;color:var(--sea);border-radius:999px;padding:5px 12px;cursor:pointer;min-height:38px}'+
       '.chip:hover{border-color:var(--tang)}.chip.more{background:var(--t100);border-color:var(--t100)}'+
+      '.acts{display:flex;flex-wrap:wrap;gap:6px;margin-left:38px}'+
+      '.act{font:inherit;font-size:14px;font-weight:700;border:1.5px solid var(--tang);background:var(--t100);color:var(--acc);border-radius:999px;padding:5px 12px;cursor:pointer;min-height:38px}'+
+      '.act[aria-pressed=true]{background:var(--tang);color:var(--sea)}'+
       '.note{flex:none;margin:0;padding:0 14px 6px;font-size:12.5px;color:var(--soft)}'+
       'form{flex:none;display:flex;gap:8px;padding:10px 12px;background:#fff;border-top:1px solid var(--line)}'+
       'input{flex:1;min-width:0;font:inherit;min-height:46px;padding:0 12px;border:1.5px solid var(--line);border-radius:16px;background:var(--cream);color:var(--sea)}'+
@@ -51,7 +54,7 @@
         '<div class="hd"><b>할망에게 물어보기</b><button class="close" type="button" id="x" aria-label="대화창 닫기">×</button></div>'+
         '<div class="log" id="log" role="log" aria-live="polite" aria-label="대화"></div>'+
         '<p class="note" id="note"></p>'+
-        '<form id="f" autocomplete="off"><label for="q" style="position:absolute;left:-9999px">궁금한 제주어 물어보기</label><input id="q" type="text" maxlength="200" placeholder="예: 고맙수다가 무슨 뜻이야?"><button class="send" id="send" type="submit">보내기</button></form>'+
+        '<form id="f" autocomplete="off"><label for="q" style="position:absolute;left:-9999px">궁금한 제주어 물어보기</label><input id="q" type="text" maxlength="200" placeholder="예: 그림자, 지름떡, 고맙수다 뜻은?"><button class="send" id="send" type="submit">보내기</button></form>'+
       '</section></div>';
     var $=function(s){return root.querySelector(s)};
     var fab=$('#fab'),panel=$('#panel'),log=$('#log'),q=$('#q'),send=$('#send'),noteEl=$('#note');
@@ -117,6 +120,31 @@
       setChips(list);
     }
 
+    /* ── 찾은 단어를 찜하거나 오늘 배운 말에 담는 버튼 ── */
+    var actsEl=null;
+    function learnedList(){try{var v=JSON.parse(localStorage.getItem('learned')||'[]');return Array.isArray(v)?v:[]}catch(e){return []}}
+    function actions(w){
+      if(actsEl&&actsEl.parentNode)actsEl.parentNode.removeChild(actsEl);
+      actsEl=document.createElement('div');actsEl.className='acts';
+      var A=window.HalmangAccount;
+      if(A&&A.serverOn&&A.serverOn()&&w.id>0){
+        var fb=document.createElement('button');fb.type='button';fb.className='act';
+        function setFav(on){fb.textContent=on?'♥ 찜했어요':'♡ 찜하기';fb.setAttribute('aria-pressed',on?'true':'false');fb.setAttribute('aria-label',w['제주어']+(on?' 찜했어요. 누르면 찜을 취소해요':' 찜하기'))}
+        setFav(false);A.isFav(w.id).then(setFav);
+        fb.addEventListener('click',function(){fb.disabled=true;A.toggleFav(w.id).then(function(on){fb.disabled=false;if(on===null)return;setFav(on)},function(){fb.disabled=false})});
+        actsEl.appendChild(fb);
+      }
+      var lb=document.createElement('button');lb.type='button';lb.className='act';
+      function setLearn(on){lb.textContent=on?'✓ 배운 말에 담았어요':'오늘 배운 말에 담기';lb.setAttribute('aria-pressed',on?'true':'false')}
+      setLearn(learnedList().indexOf(w['제주어'])>-1);
+      lb.addEventListener('click',function(){
+        var L=learnedList();if(L.indexOf(w['제주어'])<0){L.push(w['제주어']);try{localStorage.setItem('learned',JSON.stringify(L))}catch(e){}}
+        setLearn(true);try{window.dispatchEvent(new Event('halmang-learned'))}catch(e){}
+      });
+      actsEl.appendChild(lb);
+      log.appendChild(actsEl);log.scrollTop=log.scrollHeight;
+    }
+
     /* ── 규칙 기반 답: 단어장(words.json)에서 바로 찾기 ── */
     function josa(w,a,b){var c=w.charCodeAt(w.length-1);if(c<0xAC00||c>0xD7A3)return b;return (c-0xAC00)%28?a:b}
     function ida(v){return josa(String(v),'이','')}
@@ -175,6 +203,13 @@
         var label=lab.length===1?lab[0][1]:'조건('+lab.map(function(x){return x[0]}).join('·')+')에 맞는 말을';
         return {text:listAnswer(label,items)};
       }
+      /* 이름 일부나 우리말 뜻으로 찾기: '지름', '그림자'처럼 짧게 써도 찾아요 */
+      var toks=(t.match(/[가-힣]{2,}/g)||[]).filter(function(x){return !/^(제주어|제주어로|제주말|제주말로|무슨|뜻이|뜻은|뭐야|뭐예요|알려|알려줘|찾아|찾아줘|있어|있나|어떻게|단어|말이야|뭐라고)$/.test(x)});
+      if(toks.length){
+        var hits=WORDS.filter(function(x){return toks.some(function(k){return forms(x).some(function(f){return norm(f).indexOf(k)>-1})||String(x['표준어 뜻']||'').indexOf(k)>-1})});
+        if(hits.length===1)return {text:wordAnswer(hits[0],'mean'),word:hits[0]};
+        if(hits.length>1)return {text:'이런 말이 있단다. 궁금한 말을 눌러 봐.'+(hits.length>6?' ('+hits.length+'개 중 6개만 보여 줄게)':''),cands:hits.slice(0,6)};
+      }
       if(/^(안녕|하이|hello|hi)/i.test(t.trim()))return {text:'어서 오렴, 길손이구나. 궁금한 제주어를 물어봐.'};
       return {text:NONE};
     }
@@ -208,20 +243,22 @@
       noteEl.textContent=aiUsed?NOTE_AI():(ON?NOTE_FALL():NOTE_RULE());
       var w=word||findWord(asked)||(cls?null:findWord(text.slice(0,24)));
       if(w)lastWord=w;
-      if(w&&!cls&&text!==NONE&&text!==PLAN)followChips();else mainChips();
+      if(actsEl&&actsEl.parentNode){actsEl.parentNode.removeChild(actsEl);actsEl=null}
+      if(w&&!cls&&text!==NONE&&text!==PLAN){actions(w);followChips()}else mainChips();
       busy=false;send.disabled=false;q.disabled=false;if(!panel.hidden)q.focus();
     }
     function ask(text){
       text=(text||'').trim();if(busy)return;
       if(!text){add('bot','궁금한 제주어를 써 주거나 아래 버튼을 눌러 봐.');q.focus();return}
       if(chipsEl&&chipsEl.parentNode){chipsEl.parentNode.removeChild(chipsEl);chipsEl=null}
+      if(actsEl&&actsEl.parentNode){actsEl.parentNode.removeChild(actsEl);actsEl=null}
       add('me',text,'',true);q.value='';
       busy=true;send.disabled=true;q.disabled=true;
       var w=document.createElement('span');w.innerHTML='생각하는 중<span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>';
       w.setAttribute('role','status');var wm=add('bot',w,'wait');
       function rule(){
         var r=ruleAnswer(text);
-        setTimeout(function(){if(wm.parentNode)wm.parentNode.removeChild(wm);done(r.text,text,false,r.err?'err':'',r.word)},ON?0:350);
+        setTimeout(function(){if(wm.parentNode)wm.parentNode.removeChild(wm);done(r.text,text,false,r.err?'err':'',r.word);if(r.cands)setChips(r.cands.map(function(c){return {t:c['제주어'],q:c['제주어']+'의 뜻은?'}}))},ON?0:350);
       }
       if(!ON){rule();return}
       var ctl=new AbortController(),tm=setTimeout(function(){ctl.abort()},CFG.timeoutMs||15000);

@@ -381,6 +381,8 @@
     });
   }
   showGoal();
+  /* 챗봇에서 '배운 말에 담기'를 누르면 목표 칸과 퀴즈를 새로 맞춰요 */
+  window.addEventListener('halmang-learned',function(){learned=store.get('learned',[]);showGoal();if(qState==='ready'||qState==='empty')startQuiz()});
 
   /* AI 단어 카드 설명 (config.js의 aiEnabled가 true일 때만. 실패하면 고정 문구 그대로) */
   var CFG=window.HALMANG_CONFIG||{aiEnabled:false};

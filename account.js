@@ -192,6 +192,26 @@
       return loadFavs().then(function(){b.disabled=false;if(favs)favs[id]=favs[id]||-1;syncFav(id)});
     });
   }
+  /* 챗봇 같은 다른 화면에서 쓰는 찜 켜고 끄기. 로그인 전이면 로그인 창을 열고 null, 아니면 지금 찜 상태(true/false)를 돌려줘요 */
+  function isFav(id){return ready.then(function(){if(!serverOn||!me)return false;return (favs?Promise.resolve():loadFavs()).then(function(){return !!(favs&&favs[id])})})}
+  function toggleFav(id){
+    return ready.then(function(){
+      if(!serverOn)return null;
+      if(!me){openForm();return null}
+      return (favs?Promise.resolve():loadFavs()).then(function(){
+        if(favs&&favs[id]){
+          return SB.client.from('records').delete().eq('id',favs[id]).select('id').then(function(r){
+            if(!r.error&&r.data&&r.data.length){delete favs[id];syncFav(id);toast('찜을 취소했어요');return false}
+            return true;
+          },function(){return true});
+        }
+        return save('찜',{'단어 번호':id}).then(function(r){
+          if(!r)return false;
+          return loadFavs().then(function(){if(favs)favs[id]=favs[id]||-1;syncFav(id);return true});
+        });
+      });
+    });
+  }
   function syncFav(id){[].forEach.call(document.querySelectorAll('.favbtn[data-wid="'+id+'"]'),function(x){favLabel(x,!!(favs&&favs[id]))})}
   function favButtons(scope){
     ready.then(function(){
@@ -217,7 +237,7 @@
     });
   });
 
-  window.HalmangAccount={ready:ready,user:function(){return me},role:function(){return role},serverOn:function(){return serverOn},save:save,favButtons:favButtons,client:function(){return SB&&SB.client},open:function(){openForm()},onChange:function(f){listeners.push(f)}};
+  window.HalmangAccount={ready:ready,user:function(){return me},role:function(){return role},serverOn:function(){return serverOn},save:save,favButtons:favButtons,isFav:isFav,toggleFav:toggleFav,client:function(){return SB&&SB.client},open:function(){openForm()},onChange:function(f){listeners.push(f)}};
 
   function init(){
     document.body.appendChild(host);place();window.addEventListener('resize',place);
