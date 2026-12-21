@@ -3,116 +3,193 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>할망 길동무 콘셉트 보드</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700&family=Noto+Serif+KR:wght@700&display=swap">
+<title>숨비 할망 콘셉트 보드 · 귤 소다</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@400;500;700;800&family=Jua&display=swap">
+<link rel="stylesheet" href="soda.css">
 <style>
-  :root{--sea:#12343B;--tang:#F2A154;--cream:#FBF6EC;--acc:#B34A12;--soft:#3F5559;--sand:#F1E7D3}
-  *{box-sizing:border-box}
-  body{margin:0;background:var(--cream);color:var(--sea);font-family:'Noto Sans KR','Malgun Gothic',Arial,sans-serif;font-size:17px;line-height:1.6}
-  main{max-width:1180px;margin:0 auto;padding:32px 24px 40px}
-  header{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 24px;margin-bottom:20px}
-  h1{font-family:'Noto Serif KR',Georgia,serif;font-size:36px;margin:0}
-  .tagline{color:var(--soft);margin:0;font-size:18px}
-  .kw{display:flex;gap:10px;margin-left:auto}
-  .kw span{background:var(--sea);color:var(--cream);border-radius:999px;padding:4px 16px;font-weight:700;font-size:16px}
-  h2{font-family:'Noto Serif KR',Georgia,serif;font-size:20px;margin:0 0 12px}
-  .grid{display:grid;grid-template-columns:1fr 1fr;gap:24px}
-  .panel{background:#fff9ee;border:2px solid var(--sea);border-radius:20px;padding:20px 22px}
+  main{max-width:1180px;margin:0 auto;padding:28px 22px 44px}
+  /* 머리 */
+  .top{display:grid;grid-template-columns:1fr auto;gap:18px;align-items:center;background:linear-gradient(135deg,#FFFFFF 0%,var(--band) 100%);border-radius:30px;padding:24px 28px;box-shadow:var(--shadow);margin-bottom:22px}
+  .eyebrow{display:inline-block;background:var(--tang-100);color:var(--acc);font-weight:800;font-size:13px;border-radius:999px;padding:4px 12px;margin-bottom:8px}
+  .top h1{font-size:40px;color:var(--ink)}
+  .top h1 em{font-style:normal;color:var(--tang-deep)}
+  .tagline{color:var(--ink-soft);margin:6px 0 12px;font-size:17px}
+  .kw{display:flex;flex-wrap:wrap;gap:8px}
+  .kw span{font-weight:700;font-size:15px;border-radius:999px;padding:5px 14px}
+  .kw span:nth-child(1){background:var(--tang-100);color:var(--acc)}
+  .kw span:nth-child(2){background:var(--sky);color:var(--sky-ink)}
+  .kw span:nth-child(3){background:var(--mint);color:var(--mint-ink)}
+  .kw span:nth-child(4){background:var(--lemon);color:var(--lemon-ink)}
+  .top figure{margin:0;text-align:center}
+  .top figure img{width:170px;height:auto;display:block}
+  /* 판 */
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+  .panel{background:var(--surface);border-radius:26px;padding:22px 24px;box-shadow:var(--shadow)}
   .full{grid-column:1/-1}
+  .panel h2{font-size:23px;margin-bottom:12px}
+  .panel h2 small{font-family:var(--font);font-size:14px;color:var(--ink-soft);font-weight:500;margin-left:6px}
+  .note{font-size:14px;color:var(--ink-soft);margin:12px 0 0}
   /* 색 */
   .swatches{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
-  .sw{border-radius:14px;border:2px solid var(--sea);overflow:hidden}
-  .chip{height:78px}
-  .sw p{margin:0;padding:8px 10px;font-size:14px;line-height:1.4;background:#fff9ee}
-  .sw b{display:block;font-size:15px}
-  /* 버튼 */
-  .btns{display:flex;flex-wrap:wrap;gap:12px}
-  .btn{font:inherit;font-weight:700;font-size:18px;min-height:48px;padding:0 24px;border-radius:14px;border:2px solid var(--sea);cursor:pointer}
-  .btn.p{background:var(--sea);color:var(--cream)}
-  .btn.s{background:var(--tang);color:var(--sea)}
-  .btn.g{background:transparent;color:var(--sea)}
-  .btn.d{background:transparent;color:var(--soft);border:3px dashed var(--soft)}
-  .note{font-size:14px;color:var(--soft);margin:10px 0 0}
+  .sw{border-radius:18px;overflow:hidden;border:1.5px solid var(--line);background:var(--surface)}
+  .sw .c{height:84px;display:flex;align-items:flex-end;padding:8px 10px;font-family:var(--display);font-size:18px}
+  .sw p{margin:0;padding:8px 10px 10px;font-size:13.5px;line-height:1.45;color:var(--ink-soft)}
+  .sw b{display:block;font-size:15px;color:var(--ink)}
+  .pastel{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+  .pastel span{font-weight:700;font-size:14px;border-radius:999px;padding:6px 14px}
+  /* 글꼴 */
+  .fonts{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .font{border:1.5px solid var(--line);border-radius:18px;padding:14px 16px}
+  .font .big{font-size:34px;line-height:1.2;margin:4px 0}
+  .font .lab{font-size:13px;font-weight:800;color:var(--acc)}
+  .font p{margin:0;font-size:14px;color:var(--ink-soft)}
+  /* 버튼·칩 */
+  .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+  .row+.row{margin-top:12px}
+  .chip{font:inherit;font-weight:700;font-size:16px;min-height:44px;padding:0 18px;border-radius:999px;border:2px solid transparent;background:var(--surface);color:var(--ink)}
+  .chip.a{background:var(--tang-100)}.chip.b{background:var(--lemon);color:var(--lemon-ink)}.chip.c{background:var(--sky);color:var(--sky-ink)}
+  .chip.d{background:var(--lav);color:var(--lav-ink)}.chip.e{background:var(--mint);color:var(--mint-ink)}.chip.f{border-color:var(--line)}
+  .chip.on{background:var(--tang);border-color:var(--ink);box-shadow:0 6px 14px rgba(232,100,28,.25)}
+  .chip.on::before{content:"✓ "}
+  .btn.soon{border:2px dashed var(--ink-soft);color:var(--ink-soft);background:transparent}
   /* 카드 */
   .cards{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-  .card{background:var(--cream);border:2px solid var(--sea);border-radius:18px;padding:16px 18px}
-  .card .tag{font-size:13px;font-weight:700;color:var(--acc);margin:0 0 4px}
-  .card h3{font-family:'Noto Serif KR',Georgia,serif;font-size:26px;margin:0 0 2px}
+  .card{background:var(--surface);border:1.5px solid var(--line);border-radius:24px;padding:18px 18px 14px;box-shadow:var(--shadow);overflow:hidden}
+  .card .wimg{float:right;width:76px;margin:0 0 8px 12px;text-align:center}
+  .card .wimg img{display:block;width:76px;height:76px;border-radius:18px;object-fit:cover}
+  .card .wimg .aimark{display:block;font-size:10.5px;line-height:1.3;margin-top:2px}
+  .card .tag{font-size:13px;font-weight:800;color:var(--acc);margin:0 0 2px}
+  .card h3{font-size:28px;margin:0 0 2px}
   .card .mean{font-weight:700;margin:0 0 6px}
-  .card .small{font-size:15px;color:var(--soft);margin:0}
-  .card .src{font-size:13px;color:var(--soft);margin:8px 0 0;border-top:1px dashed var(--soft);padding-top:6px}
-  .card.warn{background:var(--sand);border-style:dashed}
+  .card .small{font-size:14.5px;color:var(--ink-soft);margin:0}
+  .card .foot{clear:both;display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)}
+  .card.warn{background:var(--tang-50);border-style:dashed;border-color:var(--tang)}
   /* 말풍선 */
-  .talk{display:flex;gap:14px;align-items:flex-start;margin-bottom:12px}
-  .face{flex:none;width:50px;height:50px;border-radius:50%;background:var(--tang);border:2px solid var(--sea);display:flex;align-items:center;justify-content:center;font-family:'Noto Serif KR',Georgia,serif;font-weight:700;font-size:20px}
-  .bubble{background:var(--sea);color:var(--cream);border-radius:6px 18px 18px 18px;padding:10px 16px;font-size:17px}
-  .bubble small{display:block;color:#CFE0DC;font-size:13px;margin-top:2px}
-  .when{font-size:13px;font-weight:700;color:var(--acc);margin:0 0 2px}
-  footer{margin-top:18px;font-size:14px;color:var(--soft)}
-  @media (max-width:820px){.grid,.cards{grid-template-columns:1fr}.swatches{grid-template-columns:1fr 1fr}.kw{margin-left:0}}
+  .talk{display:flex;gap:10px;align-items:flex-start;margin-bottom:12px}
+  .talk img{flex:none;width:58px;height:58px;object-fit:contain}
+  .bubble{background:var(--bg);border-radius:6px 20px 20px 20px;padding:10px 16px;font-weight:700;font-size:16px}
+  .bubble small{display:block;color:var(--ink-soft);font-weight:400;font-size:13.5px;margin-top:2px}
+  .when{display:block;font-size:12.5px;font-weight:800;color:var(--acc);margin-bottom:2px}
+  /* 챗봇 입구 */
+  .entry{display:grid;grid-template-columns:1fr auto;gap:16px;align-items:end}
+  .fabdemo{position:relative;display:flex;align-items:flex-end;gap:10px}
+  .tip{background:var(--surface);border-radius:18px 18px 4px 18px;box-shadow:var(--shadow);padding:10px 14px;font-weight:700;font-size:15px;border:1.5px solid var(--line)}
+  .tip small{display:block;font-weight:400;font-size:13px;color:var(--ink-soft)}
+  .fab{width:64px;height:64px;border-radius:50%;background:var(--surface);border:3px solid var(--tang);box-shadow:var(--shadow-tang);overflow:hidden;flex:none}
+  .fab img{width:100%;height:100%;object-fit:cover}
+  footer{margin-top:20px;font-size:14px;color:var(--ink-soft)}
+  footer a{color:var(--acc)}
+  @media (max-width:820px){
+    .grid,.cards,.fonts,.entry{grid-template-columns:minmax(0,1fr)}
+    .panel{min-width:0;padding:20px 18px}
+    .fabdemo .tip{flex:1;min-width:0}
+    .swatches{grid-template-columns:1fr 1fr}
+    .top{grid-template-columns:1fr;padding:20px}
+    .top figure{order:-1}.top figure img{width:120px;margin:0 auto}
+    .top h1{font-size:32px}
+    .fabdemo{justify-content:flex-end}
+  }
 </style>
 </head>
 <body>
 <main>
-  <header>
-    <h1>할망 길동무</h1>
-    <p class="tagline">지금 필요한 제주어를 바로 알려 주는, 다정한 길동무 숨비 할망</p>
-    <div class="kw"><span>따뜻한</span><span>곁에 있는</span><span>믿음직한</span></div>
-  </header>
+  <section class="top" aria-labelledby="t">
+    <div>
+      <span class="eyebrow">콘셉트 보드 · 귤 소다</span>
+      <h1 id="t">숨비 할망, <em>귤 소다</em>처럼 상큼하게</h1>
+      <p class="tagline">제주 하늘처럼 맑은 하늘색 바탕에 귤색 하나로 포인트를 줘요. 친근하고 가벼워서 20대 여행자도 편하게 쓰는 제주어 길동무예요.</p>
+      <div class="kw"><span>따뜻한</span><span>맑은</span><span>믿음직한</span><span>가벼운</span></div>
+    </div>
+    <figure><img src="images/halmang/hello.png" alt="손을 흔드는 숨비 할망" width="170"><span class="aimark">AI로 만든 그림</span></figure>
+  </section>
 
   <div class="grid">
-    <section class="panel">
-      <h2>어울리는 색 4개</h2>
+    <section class="panel full" aria-labelledby="c-t">
+      <h2 id="c-t">색 <small>기준 파일: soda.css</small></h2>
       <div class="swatches">
-        <div class="sw"><div class="chip" style="background:#12343B"></div><p><b>진한 청록</b>바다 · 글자, 버튼<br>#12343B</p></div>
-        <div class="sw"><div class="chip" style="background:#F2A154"></div><p><b>감귤</b>제주 · 탭, 포인트<br>#F2A154</p></div>
-        <div class="sw"><div class="chip" style="background:#FBF6EC"></div><p><b>크림</b>종이 · 바탕<br>#FBF6EC</p></div>
-        <div class="sw"><div class="chip" style="background:#B34A12"></div><p><b>짙은 주황</b>작은 강조 글자<br>#B34A12</p></div>
+        <div class="sw"><div class="c" style="background:#EAF6FB;color:#2E2016">하늘</div><p><b>하늘색 바탕</b>모든 화면의 바탕<br>#EAF6FB</p></div>
+        <div class="sw"><div class="c" style="background:#FF9A4D;color:#2E2016">귤</div><p><b>귤색</b>주요 버튼, 고른 칸<br>#FF9A4D</p></div>
+        <div class="sw"><div class="c" style="background:#2E2016;color:#FFFFFF">갈색</div><p><b>진한 갈색</b>글자, 귤색 위 글자<br>#2E2016</p></div>
+        <div class="sw"><div class="c" style="background:#FFFFFF;color:#2E2016">흰색</div><p><b>흰 카드</b>카드, 말풍선, 입력칸<br>#FFFFFF</p></div>
       </div>
-      <p class="note">글자는 청록 또는 크림으로 써서 바탕과 대비를 충분히 줍니다. 감귤색 위에는 항상 진한 청록 글자를 씁니다.</p>
-      <p class="note">※ 위 4색은 처음 콘셉트 때 정한 색이에요. 지금 사이트는 ‘귤 소다’ 디자인으로 바뀌었어요: 하늘색 바탕(#EAF6FB), 귤색 버튼(#FF9A4D), 귤색 위에는 진한 갈색 글자(#2E2016), 글꼴은 Jua(제목)·Gothic A1(본문). 기준 파일은 soda.css예요.</p>
+      <div class="pastel" aria-label="장소마다 쓰는 옅은 색">
+        <span style="background:var(--tang-100);color:var(--acc)">식당 · 살구</span>
+        <span style="background:var(--lemon);color:var(--lemon-ink)">시장 · 레몬</span>
+        <span style="background:var(--sky);color:var(--sky-ink)">바다 · 하늘</span>
+        <span style="background:var(--lav);color:var(--lav-ink)">집 · 라벤더</span>
+        <span style="background:var(--mint);color:var(--mint-ink)">이웃 · 민트</span>
+        <span style="background:#fff;border:1.5px solid var(--line)">나들이 · 흰색</span>
+      </div>
+      <p class="note">귤색 위 글자는 흰색이 아니라 <b>진한 갈색</b>이에요(글자가 잘 보이게). 작은 강조 글자는 짙은 귤색(#B5460C), 큰 제목 강조만 진한 귤색(#D9580F)을 써요. 장소 버튼은 장소마다 옅은 색을 하나씩 정해서 한눈에 구별돼요.</p>
     </section>
 
-    <section class="panel">
-      <h2>버튼 예시</h2>
-      <div class="btns">
-        <button class="btn p">사진으로 풀기</button>
-        <button class="btn s">식당</button>
-        <button class="btn g">다시 찍기</button>
-        <button class="btn d">들은 말 찾기 (나중에)</button>
+    <section class="panel" aria-labelledby="f-t">
+      <h2 id="f-t">글꼴</h2>
+      <div class="fonts">
+        <div class="font"><span class="lab">제목 · Jua</span><p class="big" style="font-family:var(--display)">혼저옵서</p><p>둥글고 귀여운 손글씨 느낌. 제목·버튼·제주어 단어에 써요.</p></div>
+        <div class="font"><span class="lab">본문 · Gothic A1</span><p class="big" style="font-size:24px;font-weight:700">어서 오세요</p><p>깔끔하고 읽기 쉬운 고딕. 설명과 안내 글에 써요.</p></div>
       </div>
-      <p class="note">주요 행동은 진한 청록, 선택지는 감귤, 보조는 테두리만. 점선은 “있으면 좋음(나중에)” 기능입니다. 높이 48px로 손가락으로 누르기 쉽게 합니다.</p>
     </section>
 
-    <section class="panel">
-      <h2>카드 예시</h2>
+    <section class="panel" aria-labelledby="b-t">
+      <h2 id="b-t">버튼과 장소 칸</h2>
+      <div class="row">
+        <button class="btn p" type="button">질문 4개로 시작</button>
+        <button class="btn" type="button">다른 말 두 마디 더</button>
+        <button class="btn soon" type="button">사진 속 제주어 (준비 중)</button>
+      </div>
+      <div class="row">
+        <button class="chip a on" type="button">식당</button><button class="chip b" type="button">시장</button><button class="chip c" type="button">바다</button><button class="chip d" type="button">집</button><button class="chip e" type="button">이웃</button><button class="chip f" type="button">나들이</button>
+      </div>
+      <p class="note">주요 행동은 귤색, 보조는 흰 버튼, 준비 중인 기능은 점선이에요. 고른 칸은 귤색과 ✓ 표시. 높이 44~50px로 손가락으로 누르기 쉽게 해요.</p>
+    </section>
+
+    <section class="panel" aria-labelledby="k-t">
+      <h2 id="k-t">단어 카드</h2>
       <div class="cards">
         <div class="card">
-          <p class="tag">오늘의 제주어</p>
+          <figure class="wimg"><img src="images/welcome.png" alt="" width="76" height="76"><span class="aimark">AI로 만든 이미지</span></figure>
+          <p class="tag">식당에 가면 이 말부터</p>
           <h3>혼저옵서</h3>
           <p class="mean">어서 오세요</p>
-          <p class="small">식당에 들어서면 이 말로 맞아 줘요.</p>
-          <p class="src">출처: 단어장 · 뜻 사전 확인</p>
+          <p class="small">가게에 들어서면 이 말로 맞아 줘요.</p>
+          <div class="foot"><span class="chk ok">뜻 사전 확인</span><button class="btn favbtn" type="button" aria-pressed="true">♥ 찜함</button></div>
         </div>
         <div class="card warn">
-          <p class="tag">확실하지 않음</p>
-          <h3>이 글자는 잘 모르겠어요</h3>
-          <p class="small">지어내지 않고 솔직히 말해요. 다시 찍어 보거나 할망에게 물어볼 수 있어요.</p>
-          <p class="src">단어장에서 찾지 못했어요</p>
+          <p class="tag">단어장에 없는 글자</p>
+          <h3>잘 모르겠어</h3>
+          <p class="small">할망은 지어내지 않고 솔직히 말해요. 다른 말로 물어보거나 단어장에서 찾아볼 수 있어요.</p>
+          <div class="foot"><span class="chk">뜻을 지어내지 않아요</span></div>
         </div>
       </div>
+      <p class="note">카드는 흰 바탕에 둥근 모서리(24px)와 옅은 그림자. 그림은 AI로 만들었다고 꼭 적어요.</p>
     </section>
 
-    <section class="panel">
-      <h2>안내 문구 예시 (숨비 할망)</h2>
-      <div class="talk"><div class="face">할</div><div class="bubble"><span class="when" style="color:#F2A154">처음 인사</span>혼저옵서예! 오늘은 어디 가 볼까?<small>어서 오세요! 오늘은 어디 가 볼까?</small></div></div>
-      <div class="talk"><div class="face">할</div><div class="bubble"><span class="when" style="color:#F2A154">기다리는 중</span>할망이 메뉴판을 읽는 중이야. 조금만 기다려 줘.</div></div>
-      <div class="talk"><div class="face">할</div><div class="bubble"><span class="when" style="color:#F2A154">모를 때</span>할망도 그건 잘 모르겠네. 글자만 다시 찍어 볼까?</div></div>
-      <div class="talk" style="margin-bottom:0"><div class="face">할</div><div class="bubble"><span class="when" style="color:#F2A154">목표를 채웠을 때</span>오늘 목표를 다 채웠네! 폭삭 속았수다.<small>수고 많으셨습니다.</small></div></div>
+    <section class="panel" aria-labelledby="s-t">
+      <h2 id="s-t">할망 말투</h2>
+      <div class="talk"><img src="images/halmang/hello-s.png" alt="" width="58" height="58"><div class="bubble"><span class="when">처음 인사</span>혼저옵서예! 오늘은 어디 가 볼까?<small>어서 오세요! 오늘은 어디 가 볼까?</small></div></div>
+      <div class="talk"><img src="images/halmang/think.png" alt="" width="58" height="58"><div class="bubble"><span class="when">모를 때</span>할망도 그건 잘 모르겠네. 다른 말로 물어봐 줄래?</div></div>
+      <div class="talk" style="margin-bottom:0"><img src="images/halmang/good.png" alt="" width="58" height="58"><div class="bubble"><span class="when">목표를 채웠을 때</span>오늘 목표를 다 채웠네! 폭삭 속았수다.<small>수고 많으셨습니다.</small></div></div>
+    </section>
+
+    <section class="panel full" aria-labelledby="e-t">
+      <h2 id="e-t">할망에게 물어보기 (챗봇 입구)</h2>
+      <div class="entry">
+        <div class="askbar" style="margin-top:0">
+          <label for="demo-q">할망에게 물어보기</label>
+          <div class="askrow"><input id="demo-q" type="text" placeholder="예: 고맙수다 뜻은? 그림자는 제주어로?"><button class="btn p" type="button">물어보기</button></div>
+        </div>
+        <div class="fabdemo" aria-hidden="true">
+          <div class="tip">궁금한 제주어 있어? 물어봐!<small>누르면 할망이 답해 줘요</small></div>
+          <div class="fab"><img src="images/halmang/hello-s.png" alt=""></div>
+        </div>
+      </div>
+      <p class="note">첫 화면의 질문칸과 오른쪽 아래 할망 얼굴 버튼, 두 곳에서 챗봇을 열어요. 처음 온 사람에게만 말풍선으로 알려 줘요. (이 보드 안의 질문칸은 모양 예시라 동작하지 않아요. 진짜 챗봇은 오른쪽 아래 버튼이에요.)</p>
     </section>
   </div>
 
-  <footer>할망은 단어장에 있는 말만 씁니다. 단어장 100개는 뜻을 모두 확인했어요(우리말샘·제주어사전, 사전에 없는 말은 직접 확인). 한 줄 소개·예문은 아직 확인 전이에요. 이 보드의 제주어(혼저옵서, 혼저옵서예, 폭삭 속았수다)는 모두 단어장에 있는 말입니다. 근거는 docs/콘셉트.md입니다.</footer>
+  <footer>할망은 단어장에 있는 말만 써요. 단어장 100개는 뜻을 모두 확인했어요(우리말샘·제주어사전, 사전에 없는 말은 직접 확인). 한 줄 소개·예문은 아직 확인 전이에요. 이 보드의 제주어(혼저옵서, 혼저옵서예, 폭삭 속았수다)는 모두 단어장에 있는 말이에요. 근거: docs/콘셉트.md · <a href="flow.html">메뉴 구조도</a> · <a href="index.html">서비스 열기</a></footer>
 </main>
 <script src="chat-widget.js" defer></script>
 </body>
