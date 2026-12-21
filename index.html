@@ -218,6 +218,7 @@
           <a class="sub" href="#today">있는 곳 고르기<small>그 자리에서 쓰는 말</small></a>
           <a class="sub later" href="#photo">사진 속 제주어<small>메뉴판·간판 (준비 중)</small></a>
         </div>
+        <form class="askbar" id="askbar" autocomplete="off"><label for="askq">할망에게 물어보기</label><div class="askrow"><input id="askq" type="text" maxlength="200" placeholder="예: 고맙수다 뜻은? 그림자는 제주어로?"><button class="btn p" type="submit">물어보기</button></div></form>
       </div>
       <div class="hello" aria-label="숨비 할망의 인사">
         <div class="bubble">혼저옵서예! 나는 바당에서 오십 년 물질한 숨비 할망이여.<small>어서 오세요! 나는 바다에서 오십 년 물질한 숨비 할망이에요.</small></div>
@@ -596,5 +597,11 @@
 })();
 </script>
 <script src="chat-widget.js" defer></script>
+<script>
+/* 첫 화면 질문 입력칸 → 오른쪽 아래 챗봇이 열리며 답해요 */
+(function(){var f=document.getElementById('askbar'),q=document.getElementById('askq');if(!f)return;
+f.addEventListener('submit',function(e){e.preventDefault();var t=q.value.trim();if(!t){q.focus();return}q.value='';
+if(window.__halmangReady)window.dispatchEvent(new CustomEvent('halmang-ask',{detail:t}));else window.__halmangPending=t});})();
+</script>
 </body>
 </html>

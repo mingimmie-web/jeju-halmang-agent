@@ -14,8 +14,13 @@
       ':host{all:initial}'+
       '*{box-sizing:border-box}'+
       '.w{--sea:#2E2016;--tang:#FF9A4D;--cream:#EAF6FB;--sand:#DDEFF7;--acc:#B5460C;--soft:#6E5A4B;--line:#D5E9F2;--t100:#FFE3CC;font-family:"Gothic A1","Malgun Gothic",Arial,sans-serif;font-size:16px;line-height:1.55;color:var(--sea);word-break:keep-all;overflow-wrap:break-word}'+
-      '.fab{position:fixed;right:16px;bottom:var(--b,16px);z-index:2147483000;width:60px;height:60px;border-radius:50%;border:3px solid #fff;background:var(--tang);color:var(--sea);cursor:pointer;display:grid;place-items:center;box-shadow:0 8px 20px rgba(232,100,28,.35)}'+
-      '.fab:hover{filter:brightness(1.05)}.fab svg{width:30px;height:30px}.fab .x{display:none}.fab[aria-expanded=true] .c{display:none}.fab[aria-expanded=true] .x{display:block}'+
+      '.fab{position:fixed;right:16px;bottom:var(--b,16px);z-index:2147483000;width:68px;height:68px;border-radius:50%;border:3px solid #fff;background:var(--tang);overflow:hidden;padding:0;color:var(--sea);cursor:pointer;display:grid;place-items:center;box-shadow:0 8px 20px rgba(232,100,28,.35)}'+
+      '.fab:hover{filter:brightness(1.05)}.fab svg{width:30px;height:30px}.fab .hf{width:100%;height:100%;object-fit:cover;object-position:58% 18%;display:block;background:#FFE3CC}'+
+      '.tip{position:fixed;right:96px;bottom:calc(var(--b,16px) + 12px);z-index:2147483000;max-width:min(230px,calc(100vw - 120px));background:#fff;color:var(--sea);border-radius:18px 18px 4px 18px;padding:10px 34px 10px 14px;box-shadow:0 8px 22px rgba(31,95,153,.22);font-weight:700;font-size:15px;line-height:1.4}'+
+      '.tip[hidden]{display:none}.tip small{display:block;font-weight:400;font-size:12.5px;color:var(--soft)}'+
+      '.tipx{position:absolute;top:2px;right:2px;width:32px;height:32px;border:0;border-radius:50%;background:transparent;color:var(--soft);font-size:20px;line-height:1;cursor:pointer}.tipx:hover{background:var(--cream)}'+
+      '.hd .who{display:flex;align-items:center;gap:10px;min-width:0}.hd .hi{flex:none;width:44px;height:44px;border-radius:50%;object-fit:cover;object-position:58% 18%;background:#FFE3CC;border:2px solid var(--tang)}.hd small{display:block;font-family:"Gothic A1",sans-serif;font-size:13px;color:var(--soft);line-height:1.2}'+
+      '.fab .x{display:none}.fab[aria-expanded=true] .c{display:none}.fab[aria-expanded=true] .x{display:block}'+
       '.fab:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}'+
       '.panel{position:fixed;right:16px;bottom:calc(var(--b,16px) + 72px);z-index:2147483001;width:360px;height:min(520px,calc(100vh - var(--b,16px) - 96px));background:var(--cream);border:0;border-radius:26px;box-shadow:0 18px 48px rgba(31,95,153,.28);display:flex;flex-direction:column;overflow:hidden}'+
       '.panel[hidden]{display:none}'+
@@ -25,15 +30,15 @@
       '.close:hover{background:var(--t100)}'+
       '.log{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:10px}'+
       '.m{display:flex;gap:8px;align-items:flex-end}.m.me{justify-content:flex-end}'+
-      '.face{flex:none;width:30px;height:30px;border-radius:50%;background:var(--tang);color:var(--sea);display:grid;place-items:center;font-family:"Jua",sans-serif;font-size:15px}'+
+      '.face{flex:none;width:34px;height:34px;border-radius:50%;background:#FFE3CC;overflow:hidden;border:2px solid var(--tang)}.face img{width:100%;height:100%;object-fit:cover;object-position:58% 18%;display:block}'+
       '.bub{max-width:82%;padding:8px 12px;border-radius:16px;white-space:pre-wrap;font-size:15.5px}'+
       '.bot .bub{background:#fff;box-shadow:0 3px 10px rgba(31,95,153,.08);border-bottom-left-radius:6px}'+
       '.me .bub{background:var(--tang);color:var(--sea);border-bottom-right-radius:6px}'+
       '.bub.err{background:#FFF1B8;color:#7A5A00}.bub.wait{color:var(--soft)}'+
       '.dots i{display:inline-block;width:6px;height:6px;margin-left:3px;border-radius:50%;background:var(--soft);animation:d 1.2s infinite ease-in-out}.dots i:nth-child(2){animation-delay:.2s}.dots i:nth-child(3){animation-delay:.4s}'+
       '@keyframes d{0%,80%,100%{opacity:.25}40%{opacity:1}}@media (prefers-reduced-motion:reduce){.dots i{animation:none;opacity:.6}}'+
-      '.chips{display:flex;flex-wrap:wrap;gap:6px;margin-left:38px}'+
-      '.chip{font:inherit;font-size:14px;border:1.5px solid var(--line);background:#fff;color:var(--sea);border-radius:999px;padding:5px 12px;cursor:pointer;min-height:38px}'+
+      '.chips{display:flex;flex-wrap:wrap;gap:8px;margin-left:42px}'+
+      '.chip{font:inherit;font-size:15.5px;font-weight:700;border:2px solid var(--line);background:#fff;color:var(--sea);border-radius:999px;padding:8px 15px;cursor:pointer;min-height:46px}'+
       '.chip:hover{border-color:var(--tang)}.chip.more{background:var(--t100);border-color:var(--t100)}'+
       '.acts{display:flex;flex-wrap:wrap;gap:6px;margin-left:38px}'+
       '.act{font:inherit;font-size:14px;font-weight:700;border:1.5px solid var(--tang);background:var(--t100);color:var(--acc);border-radius:999px;padding:5px 12px;cursor:pointer;min-height:38px}'+
@@ -47,11 +52,12 @@
       '</style>'+
       '<div class="w">'+
       '<button class="fab" type="button" id="fab" aria-label="할망에게 물어보기 열기" aria-expanded="false" aria-controls="panel">'+
-        '<svg class="c" viewBox="0 0 32 32" aria-hidden="true"><path d="M5 6h22a3 3 0 0 1 3 3v11a3 3 0 0 1-3 3H15l-6 5v-5H5a3 3 0 0 1-3-3V9a3 3 0 0 1 3-3z" fill="#2E2016"/><circle cx="10" cy="14.5" r="1.8" fill="#FF9A4D"/><circle cx="16" cy="14.5" r="1.8" fill="#FF9A4D"/><circle cx="22" cy="14.5" r="1.8" fill="#FF9A4D"/></svg>'+
+        '<img class="c hf" src="images/halmang/hello-s.png" alt="" width="68" height="68">'+
         '<svg class="x" viewBox="0 0 32 32" aria-hidden="true"><path d="M8 8l16 16M24 8L8 24" stroke="#2E2016" stroke-width="3.5" stroke-linecap="round"/></svg>'+
       '</button>'+
+      '<div class="tip" id="tip" role="note" hidden>궁금한 제주어 있어? 물어봐!<small>누르면 할망이 답해 줘요</small><button class="tipx" type="button" id="tipx" aria-label="안내 말풍선 닫기">×</button></div>'+
       '<section class="panel" id="panel" role="dialog" aria-label="할망에게 물어보기" hidden>'+
-        '<div class="hd"><b>할망에게 물어보기</b><button class="close" type="button" id="x" aria-label="대화창 닫기">×</button></div>'+
+        '<div class="hd"><div class="who"><img class="hi" src="images/halmang/hello-s.png" alt="" width="44" height="44"><div><b>할망에게 물어보기</b><small>뭐든 물어봐! 제주어 뜻을 알려 줄게</small></div></div><button class="close" type="button" id="x" aria-label="대화창 닫기">×</button></div>'+
         '<div class="log" id="log" role="log" aria-live="polite" aria-label="대화"></div>'+
         '<p class="note" id="note"></p>'+
         '<form id="f" autocomplete="off"><label for="q" style="position:absolute;left:-9999px">궁금한 제주어 물어보기</label><input id="q" type="text" maxlength="200" placeholder="예: 그림자, 지름떡, 고맙수다 뜻은?"><button class="send" id="send" type="submit">보내기</button></form>'+
@@ -84,7 +90,7 @@
     function save(){try{sessionStorage.setItem(KEY,JSON.stringify({m:MSGS.slice(-30),h:HIST.slice(-6)}))}catch(e){}}
     function add(who,text,cls,keep){
       var m=document.createElement('div');m.className='m '+who;
-      if(who==='bot'){var f=document.createElement('div');f.className='face';f.setAttribute('aria-hidden','true');f.textContent='할';m.appendChild(f)}
+      if(who==='bot'){var f=document.createElement('div');f.className='face';f.setAttribute('aria-hidden','true');var fi=document.createElement('img');fi.src='images/halmang/hello-s.png';fi.alt='';f.appendChild(fi);m.appendChild(f)}
       var b=document.createElement('div');b.className='bub'+(cls?' '+cls:'');
       if(typeof text==='string')b.textContent=text;else b.appendChild(text);
       m.appendChild(b);log.appendChild(m);log.scrollTop=log.scrollHeight;
@@ -103,7 +109,7 @@
       log.appendChild(chipsEl);log.scrollTop=log.scrollHeight;
     }
     function mainChips(){
-      setChips([{t:'혼저옵서가 무슨 뜻이야?'},{t:'식당에서 쓰는 말은?'},{t:'메뉴판에서 보이는 말은?'},{t:'제일 쉬운 말은?'},{t:'단어 하나 고르기',more:true,fn:function(){pick(0)}}]);
+      setChips([{t:'오늘의 제주어'},{t:'고맙수다 뜻은?'},{t:'식당에서 쓰는 말은?'},{t:'메뉴판에서 보이는 말은?'},{t:'제일 쉬운 말은?'},{t:'단어 하나 고르기',more:true,fn:function(){pick(0)}}]);
     }
     function followChips(){
       setChips([{t:'어디서 써?',q:'그건 어디서 쓰는 말이야?'},{t:'난이도는?',q:'그건 난이도가 어때?'},{t:'누구에게 써?',q:'그건 누구에게 쓰는 말이야?'},{t:'예문 보여 줘'},{t:'다른 말 고르기',more:true,fn:function(){pick(0)}}]);
@@ -187,6 +193,7 @@
       var t=String(text||'');
       if(/코스|일정|계획|짜\s*줘|짜줘|시간표/.test(t))return {text:PLAN};
       if(!WORDS)return {text:'단어장을 불러오지 못해서 지금은 답할 수 없어요.',err:true};
+      if(/오늘의\s*제주어|아무\s*말\s*(이나)?\s*(알려|골라)/.test(t)){var dn=Math.floor(Date.now()/86400000),tw=WORDS[dn%WORDS.length];return {text:'오늘은 이 말을 알려 줄게. '+wordAnswer(tw,'mean'),word:tw}}
       var w=findWord(t),it=intent(t);
       if(/가격|값이|얼마|유래|어원|맛있|맛은|맛이|칼로리|파는\s*곳|어디서\s*(팔|사|파)|영업|주소|사진|만드는\s*법|레시피/.test(t))return {text:NONE,word:w};
       if(w)return {text:wordAnswer(w,it),word:w};
@@ -206,7 +213,8 @@
       /* 이름 일부나 우리말 뜻으로 찾기: '지름', '그림자'처럼 짧게 써도 찾아요 */
       var toks=(t.match(/[가-힣]{2,}/g)||[]).filter(function(x){return !/^(제주어|제주어로|제주말|제주말로|무슨|뜻이|뜻은|뭐야|뭐예요|알려|알려줘|찾아|찾아줘|있어|있나|어떻게|단어|말이야|뭐라고)$/.test(x)});
       if(toks.length){
-        var hits=WORDS.filter(function(x){return toks.some(function(k){return forms(x).some(function(f){return norm(f).indexOf(k)>-1})||String(x['표준어 뜻']||'').indexOf(k)>-1})});
+        var vs=[];toks.forEach(function(k){[k,k.length>=3?k.slice(0,-1):'',k.length>=4?k.slice(0,-2):''].forEach(function(v){if(v.length>=2&&vs.indexOf(v)<0)vs.push(v)})});
+        var hits=WORDS.filter(function(x){return vs.some(function(k){return forms(x).some(function(f){return norm(f).indexOf(k)>-1})||String(x['표준어 뜻']||'').indexOf(k)>-1})});
         if(hits.length===1)return {text:wordAnswer(hits[0],'mean'),word:hits[0]};
         if(hits.length>1)return {text:'이런 말이 있단다. 궁금한 말을 눌러 봐.'+(hits.length>6?' ('+hits.length+'개 중 6개만 보여 줄게)':''),cands:hits.slice(0,6)};
       }
@@ -244,7 +252,7 @@
       var w=word||findWord(asked)||(cls?null:findWord(text.slice(0,24)));
       if(w)lastWord=w;
       if(actsEl&&actsEl.parentNode){actsEl.parentNode.removeChild(actsEl);actsEl=null}
-      if(w&&!cls&&text!==NONE&&text!==PLAN){actions(w);followChips()}else mainChips();
+      if(w&&!cls&&text!==NONE&&text!==PLAN){actions(w);followChips()}else{if(text===NONE&&!w)add('bot','이렇게 물어봐 볼래? 아래 버튼을 눌러도 돼.');mainChips()}
       busy=false;send.disabled=false;q.disabled=false;if(!panel.hidden)q.focus();
     }
     function ask(text){
@@ -279,6 +287,19 @@
     $('#x').addEventListener('click',function(){setOpen(false)});
     root.addEventListener('keydown',function(e){if(e.key==='Escape'&&!panel.hidden)setOpen(false)});
     $('#f').addEventListener('submit',function(e){e.preventDefault();ask(q.value)});
+    /* 처음 오는 사람에게 말풍선으로 알려 주기(한 번 닫으면 다시 안 나옴) */
+    var tipEl=$('#tip');
+    function tipSeen(){try{return localStorage.getItem('halmang-tip-off')==='1'}catch(e){return false}}
+    function tipOff(){tipEl.hidden=true;try{localStorage.setItem('halmang-tip-off','1')}catch(e){}}
+    if(!tipSeen())setTimeout(function(){if(panel.hidden&&!tipSeen())tipEl.hidden=false},1500);
+    $('#tipx').addEventListener('click',tipOff);
+    fab.addEventListener('click',function(){if(!tipEl.hidden)tipOff()});
+    /* 화면 본문의 질문 입력칸에서 온 질문 받기 */
+    function askLater(t,n){if(WORDS||n>8){ask(t);return}setTimeout(function(){askLater(t,(n||0)+1)},400)}
+    function fromPage(t){t=String(t||'').trim();if(!t)return;tipEl.hidden=true;setOpen(true);askLater(t,0)}
+    window.addEventListener('halmang-ask',function(e){fromPage(e&&e.detail)});
+    window.__halmangReady=true;
+    if(window.__halmangPending){var pq=window.__halmangPending;window.__halmangPending=null;fromPage(pq)}
     if(window.HALMANG_CHAT_AUTOOPEN)setOpen(true);
   }
   function init(){

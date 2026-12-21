@@ -44,6 +44,12 @@ h1,h2,h3{font-family:var(--display);font-weight:400;margin:0;line-height:1.3;let
 .chk{display:inline-block;font-size:12.5px;font-weight:700;background:var(--lemon);color:var(--lemon-ink);border-radius:999px;padding:3px 10px}
 .chk.ok{background:var(--mint);color:var(--mint-ink)}
 /* 찜 버튼 (account.js가 단어 카드에 붙임) */
+.askbar{margin-top:14px;background:var(--surface);border-radius:22px;padding:12px 14px;box-shadow:var(--shadow)}
+.askbar label{display:block;font-weight:700;font-size:15px;margin-bottom:6px;color:var(--ink)}
+.askrow{display:flex;gap:8px}
+.askrow input{flex:1;min-width:0;font:inherit;min-height:48px;padding:0 14px;border:2px solid var(--line,#D5E9F2);border-radius:16px;background:#fff;color:var(--ink)}
+.askrow input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.askrow .btn{flex:none;min-height:48px;white-space:nowrap}
 .favbtn{min-height:36px;padding:0 14px;font-size:14px;border-radius:999px}
 .favbtn[aria-pressed="true"]{background:var(--tang-100);border-color:var(--tang);color:var(--acc)}
 .rec .favbtn{margin-top:8px;justify-self:start}
