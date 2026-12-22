@@ -44,6 +44,8 @@
   .facts{display:grid;gap:26px;margin-top:10px}
   .fact{background:var(--surface);border-radius:30px;padding:28px 36px;box-shadow:var(--shadow);font-size:42px;line-height:1.5}
   .fact strong{color:var(--tang-deep)}
+  .fact small{font-size:26px;color:var(--ink-soft);white-space:nowrap}
+  .feat .soon{float:right;margin-top:12px;font-weight:800;font-size:28px;background:var(--tang-100);color:var(--acc);border-radius:999px;padding:6px 20px}
 
   /* 2장 해결 */
   .s2top{display:flex;align-items:center;gap:40px;margin-bottom:28px}
@@ -108,12 +110,9 @@
 
   /* 3장 시연 영상 (직접 발표할 때: → 재생, 끝나면 → 다음 장, 스페이스 멈춤, M 소리) */
   .demo{padding:0;background:#EAF6FB}
-  .demo video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#EAF6FB}
-  .demo .vtip{position:absolute;left:110px;bottom:70px;font-weight:800;font-size:30px;background:var(--tang);color:var(--ink);border-radius:999px;padding:14px 30px;box-shadow:var(--shadow);transition:opacity .3s}
-  .demo.playing .vtip{opacity:0}
-  .demo .vmute{position:absolute;left:110px;bottom:150px;font-weight:800;font-size:26px;background:rgba(46,32,22,.85);color:#fff;border-radius:999px;padding:10px 24px;display:none}
-  .demo.muted .vmute{display:block}
-  #hint{position:fixed;right:18px;bottom:14px;color:#9FB6C0;font:14px 'Gothic A1',sans-serif;opacity:.8}
+  .demo video{pointer-events:none;position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#EAF6FB}
+  /* 조작 안내는 발표 중에 보이지 않게 숨겨요 (쓰는 법은 docs/발표대본_3.md) */
+  #hint{display:none;position:fixed;right:18px;bottom:14px;color:#9FB6C0;font:14px 'Gothic A1',sans-serif;opacity:.8}
   @media print{#hint{display:none}}
 </style>
 </head>
@@ -142,7 +141,7 @@
         <h2>메뉴판 앞에서<br><em>멈칫하는</em> 지은</h2>
         <div class="facts">
           <div class="fact">제주 여행자 지은은 메뉴판과 가게 인사의 <strong>뜻을 몰라</strong> 멈칫해요.</div>
-          <div class="fact">제주어는 2010년 유네스코가 정한 <strong>소멸 위기 언어</strong><br>(5단계 중 4단계)예요.</div>
+          <div class="fact">제주어는 2010년 유네스코가 정한 <strong>소멸 위기 언어</strong><br>(5단계 중 4단계)예요. <small>출처: 한겨레 보도</small></div>
           <div class="fact">아무 AI에게 물으면 그럴듯한 말을 <strong>지어낼 수</strong> 있어요.</div>
         </div>
       </div>
@@ -169,17 +168,16 @@
       <div class="feat"><span class="n">1</span><h3>질문 4개</h3><p>네 가지만 고르면 나에게 맞는 말 3개</p></div>
       <div class="feat"><span class="n">2</span><h3>있는 곳 고르기</h3><p>식당·시장·바다 등 그 자리에서 쓰는 말</p></div>
       <div class="feat"><span class="n">3</span><h3>할망에게 물어보기</h3><p>모르는 말을 물으면 단어장에서 찾아 답</p></div>
-      <div class="feat"><span class="n">4</span><h3>사진 읽기</h3><p>메뉴판 사진 속 글자를 읽고 뜻 카드로</p></div>
+      <div class="feat"><span class="n">4</span><span class="soon">준비 중</span><h3>사진 읽기</h3><p>메뉴판 사진 속 글자를 읽고 뜻 카드로</p></div>
     </div>
-    <div class="promise">약속: 뜻을 사전에서 확인한 <em>단어장 100개</em> 안에서만 답하고, 없는 말은 지어내지 않아요.</div>
+    <div class="promise">뜻을 확인한 <em>단어장 100개</em> 안에서만 답하고, 없는 말은 지어내지 않아요.</div>
     <div class="foot"><span>숨비 할망 Agent · 혼저옵서, 제주어</span><span>3 / 6</span></div>
   </section>
 
   <!-- 3. 시연 영상 (약 57초) -->
   <section class="slide demo" aria-label="3장 시연">
-    <video id="demov" src="images/demo-video.mp4" preload="auto" playsinline></video>
-    <span class="vtip">▶ → 키를 누르면 시연 영상이 시작돼요</span>
-    <span class="vmute">소리 꺼짐 (M)</span>
+    <video id="demov" src="images/demo-video.mp4" preload="auto" playsinline disablepictureinpicture disableremoteplayback></video>
+    
   </section>
 
   <!-- 4. 배운 점 (25초) -->
@@ -188,7 +186,7 @@
     <h2>만들면서 <em>배운 점</em> 3가지</h2>
     <div class="learn">
       <div><span class="k">1</span><p>지어내지 않게 막는 설계가 중요했어요<small>단어장 안에서만 답하기, 뜻 확인 표시, 모르면 모른다고 말하기</small></p></div>
-      <div><span class="k">2</span><p>뜻을 사전으로 하나씩 확인하는 데 시간이 오래 걸렸어요<small>우리말샘·제주도청 제주어사전으로 100개 모두 대조</small></p></div>
+      <div><span class="k">2</span><p>뜻을 사전으로 하나씩 확인하는 데 시간이 오래 걸렸어요<small>80개는 사전, 20개는 믿을 만한 자료를 찾아 직접 확인</small></p></div>
       <div><span class="k">3</span><p>작게 먼저 만들어 확인하는 게 중요했어요<small>그래서 단어 100개로 시험 버전부터 만들었어요</small></p></div>
     </div>
     <div class="foot"><span>숨비 할망 Agent · 혼저옵서, 제주어</span><span>5 / 6</span></div>
